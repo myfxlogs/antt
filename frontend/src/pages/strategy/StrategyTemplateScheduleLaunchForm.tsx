@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { accountApi } from '@/client/account';
 import type { RequiredParamSpec } from '@/client/codeAssist';
 import { RequiredParamsForm } from '@/components/strategy/CodeAssist';
+import { isTradingAccountEnabled } from '@/utils/accountStatus';
 import { buildParametersFromForm } from './StrategyScheduleParams';
 
 // 这个表单是「上线到调度」Modal 的核心。它产出一份可以直接喂给
@@ -82,7 +83,7 @@ type Props = {
 function normalizeAccounts(accounts: any[] | undefined): AccountOption[] {
 	if (!Array.isArray(accounts)) return [];
 	return accounts
-		.filter((a) => a && !a.isDisabled && !a.is_disabled)
+		.filter(isTradingAccountEnabled)
 		.map((a) => {
 			const id = String(a?.id || '');
 			const login = String(a?.login || '').trim();

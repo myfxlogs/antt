@@ -12,7 +12,6 @@ import { scheduleHealthApi } from "../../client/scheduleHealth";
 import { getTradingRiskToastMessage } from "../../utils/tradingRiskError";
 import EditScheduleModal, {
   type ScheduleFormValues,
-  type ScheduleType,
 } from "./components/EditScheduleModal";
 import TriggerModal from "./components/TriggerModal";
 import ScheduleHealthModal from "./components/ScheduleHealthModal";
@@ -25,6 +24,13 @@ import {
 } from "./StrategyScheduleParams";
 import { useTranslation } from "react-i18next";
 const { Title } = Typography;
+
+function buildSymbolOptions(list: any[]) {
+  return Array.from(
+    new Set((list || []).map((s) => String((s as any)?.symbol || "").trim()).filter(Boolean)),
+  ).map((value) => ({ value, label: value }));
+}
+
 export default function StrategySchedulePage() {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
@@ -186,25 +192,17 @@ export default function StrategySchedulePage() {
       }
 
       setSymbolsLoading(true);
+      setSymbols([]);
+      if (!keepSymbol) {
+        form.setFieldValue("symbol", "");
+      }
       try {
         const list = await marketApi.getSymbols(accountId);
-        const seen = new Set<string>();
-        const opts = (list || [])
-          .map((s) => String((s as any)?.symbol || "").trim())
-          .filter((v) => v)
-          .filter((v) => {
-            if (seen.has(v)) return false;
-            seen.add(v);
-            return true;
-          })
-          .map((v) => ({
-            value: v,
-            label: v,
-          }));
+        const opts = buildSymbolOptions(list);
         setSymbols(opts);
 
         const nextSymbol = keepSymbol || form.getFieldValue("symbol");
-        const exists = !!opts.find((o) => o.value === nextSymbol);
+        const exists = opts.some((o) => o.value === nextSymbol);
         if (opts.length > 0 && (!nextSymbol || !exists)) {
           form.setFieldValue("symbol", opts[0].value);
         }

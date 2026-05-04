@@ -87,7 +87,7 @@ services:
 
   postgres:
     container_name: anttrader-postgres
-    image: postgres:18-alpine
+    image: postgres:15-alpine
     restart: always
     deploy:
       resources:

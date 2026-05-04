@@ -17,6 +17,7 @@ import {
 } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import { isTradingAccountEnabled } from '@/utils/accountStatus';
 
 // ScheduleType 与 strategy/templates 页的"调度上线"表单保持一致：
 //   interval     固定毫秒间隔
@@ -62,6 +63,13 @@ type Props = {
   onOk: () => void;
 };
 
+function buildAccountOptions(accounts: any[]) {
+  return (accounts || []).filter(isTradingAccountEnabled).map((a: any) => ({
+    value: a.id,
+    label: a.login ? `${a.login} (${a.mtType || ''})` : a.id,
+  }));
+}
+
 export default function EditScheduleModal({
   editing,
   open,
@@ -78,7 +86,17 @@ export default function EditScheduleModal({
   const { t } = useTranslation();
   const scheduleTypeWatch = Form.useWatch('scheduleType', form) as ScheduleType | undefined;
   const isCreate = !editing?.id;
-  const noAccount = isCreate && (!accounts || accounts.length === 0);
+  const accountOptions = buildAccountOptions(accounts);
+  const noAccount = isCreate && accountOptions.length === 0;
+  const symbolDisabled = isCreate && (!accountIdWatch || symbolsLoading);
+  const symbolPlaceholder = symbolDisabled
+    ? t(
+        symbolsLoading
+          ? 'strategy.schedules.editModal.placeholders.symbolsLoading'
+          : 'strategy.schedules.editModal.placeholders.selectAccountFirst',
+        symbolsLoading ? 'Loading trading symbols...' : 'Select an account first',
+      )
+    : t('strategy.templates.scheduleLaunch.form.symbolPlaceholder', '搜索品种，如 EURUSD');
 
   // 打开时兜底默认值，避免旧调度数据缺字段导致显示异常。
   useEffect(() => {
@@ -170,10 +188,7 @@ export default function EditScheduleModal({
                 <Select
                   showSearch
                   optionFilterProp="label"
-                  options={(accounts || []).map((a: any) => ({
-                    value: a.id,
-                    label: a.login ? `${a.login} (${a.mtType || ''})` : a.id,
-                  }))}
+                  options={accountOptions}
                 />
               </Form.Item>
             </Col>
@@ -209,18 +224,8 @@ export default function EditScheduleModal({
                 loading={symbolsLoading}
                 options={symbols}
                 optionFilterProp="label"
-                placeholder={
-                  isCreate && !accountIdWatch
-                    ? t(
-                        'strategy.schedules.editModal.placeholders.selectAccountFirst',
-                        '请先选择账户',
-                      )
-                    : t(
-                        'strategy.templates.scheduleLaunch.form.symbolPlaceholder',
-                        '搜索品种，如 EURUSD',
-                      )
-                }
-                disabled={isCreate && !accountIdWatch}
+                placeholder={symbolPlaceholder}
+                disabled={symbolDisabled}
               />
             </Form.Item>
           </Col>
