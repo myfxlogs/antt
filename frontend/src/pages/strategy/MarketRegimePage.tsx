@@ -16,7 +16,7 @@ export default function MarketRegimePage() {
       const row = await marketRegimeApi.detect(values);
       setResult(row);
       showSuccess('市场状态检测完成');
-    } catch (err) {
+    } catch {
       showError('市场状态检测失败');
     } finally {
       setLoading(false);

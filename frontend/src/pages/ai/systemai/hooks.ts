@@ -136,6 +136,7 @@ export function useSystemAIPage() {
       setValidated(false)
       setLastAutoSavedSecretKey('')
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedConfig])
 
   useEffect(() => {

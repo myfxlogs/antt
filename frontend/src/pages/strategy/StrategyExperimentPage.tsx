@@ -70,7 +70,7 @@ export default function StrategyExperimentPage() {
   const loadTemplates = async () => {
     try {
       setTemplates(await strategyApi.listTemplates());
-    } catch (err) {
+    } catch {
       showError('加载策略模板失败');
     }
   };
@@ -82,7 +82,7 @@ export default function StrategyExperimentPage() {
       if (!selectedExperimentId && rows.length > 0) {
         setSelectedExperimentId(rows[0].id);
       }
-    } catch (err) {
+    } catch {
       showError('加载实验列表失败');
     }
   };
@@ -95,7 +95,7 @@ export default function StrategyExperimentPage() {
     setCandidateLoading(true);
     try {
       setCandidates(await strategyExperimentApi.listCandidates(experimentId));
-    } catch (err) {
+    } catch {
       showError('加载候选失败');
     } finally {
       setCandidateLoading(false);
@@ -105,6 +105,7 @@ export default function StrategyExperimentPage() {
   useEffect(() => {
     void loadTemplates();
     void loadExperiments();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -147,7 +148,7 @@ export default function StrategyExperimentPage() {
       if (res.experiment?.id) {
         setSelectedExperimentId(res.experiment.id);
       }
-    } catch (err) {
+    } catch {
       showError('提交策略实验失败，请确认参数空间是合法 JSON');
     } finally {
       setLoading(false);
@@ -158,7 +159,7 @@ export default function StrategyExperimentPage() {
     try {
       const res = await strategyExperimentApi.promoteCandidateToDraft(candidate.id, `实验候选 ${candidate.rank}`);
       showSuccess(`已生成草稿模板：${res.templateId}`);
-    } catch (err) {
+    } catch {
       showError('提升候选为草稿失败');
     }
   };

@@ -13,9 +13,6 @@ import {
   IconBolt,
   IconHistory,
   IconList,
-  IconFlask,
-  IconWaveSine,
-  IconArchive,
 } from '@tabler/icons-react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';

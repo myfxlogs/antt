@@ -18,7 +18,7 @@ export default function StrategyAssetPage() {
       const [tpls, rows] = await Promise.all([strategyApi.listTemplates(), strategyAssetApi.list()]);
       setTemplates(tpls);
       setAssets(rows);
-    } catch (err) {
+    } catch {
       showError('加载策略资产失败');
     }
   };
@@ -32,7 +32,7 @@ export default function StrategyAssetPage() {
       showSuccess('已提交策略资产');
       form.resetFields();
       await load();
-    } catch (err) {
+    } catch {
       showError('提交策略资产失败');
     } finally {
       setLoading(false);
@@ -44,7 +44,7 @@ export default function StrategyAssetPage() {
       const res = await strategyAssetApi.clone(row.id, `${row.name} 副本`);
       showSuccess(`已克隆为模板：${res.templateId}`);
       await load();
-    } catch (err) {
+    } catch {
       showError('克隆策略资产失败');
     }
   };
