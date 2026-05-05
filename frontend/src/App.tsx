@@ -29,6 +29,9 @@ const AISettings = lazy(() => import('@/pages/ai/AISettings'));
 const SystemAI = lazy(() => import('@/pages/ai/SystemAI'));
 import RequireAIConfig from '@/pages/ai/components/RequireAIConfig';
 const StrategyTemplatePage = lazy(() => import('@/pages/strategy/StrategyTemplatePage'));
+const StrategyExperimentPage = lazy(() => import('@/pages/strategy/StrategyExperimentPage'));
+const MarketRegimePage = lazy(() => import('@/pages/strategy/MarketRegimePage'));
+const StrategyAssetPage = lazy(() => import('@/pages/strategy/StrategyAssetPage'));
 const StrategySchedulePage = lazy(() => import('@/pages/strategy/StrategySchedulePage'));
 const StrategyScheduleLogsPage = lazy(() => import('@/pages/strategy/StrategyScheduleLogsPage'));
 const LogManagement = lazy(() => import('@/pages/logs/LogManagement'));
@@ -169,6 +172,30 @@ function AppContent() {
             element={
               <Suspense fallback={<div className="flex items-center justify-center py-10"><Spin size="large" /></div>}>
                 <StrategyTemplatePage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="strategy/experiments"
+            element={
+              <Suspense fallback={<div className="flex items-center justify-center py-10"><Spin size="large" /></div>}>
+                <StrategyExperimentPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="strategy/market-regime"
+            element={
+              <Suspense fallback={<div className="flex items-center justify-center py-10"><Spin size="large" /></div>}>
+                <MarketRegimePage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="strategy/assets"
+            element={
+              <Suspense fallback={<div className="flex items-center justify-center py-10"><Spin size="large" /></div>}>
+                <StrategyAssetPage />
               </Suspense>
             }
           />

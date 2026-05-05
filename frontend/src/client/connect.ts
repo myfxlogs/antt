@@ -26,6 +26,10 @@ import { ObjectiveScoreService } from "../gen/objective_score_pb";
 import { IndicatorCatalogService } from "../gen/indicator_catalog_pb";
 import { EconomicDataService } from "../gen/economic_data_pb";
 import { ScheduleHealthService } from "../gen/schedule_health_pb";
+import { StrategyExperimentService } from "../gen/strategy_experiment_pb";
+import { MarketRegimeService } from "../gen/market_regime_pb";
+import { StrategyAssetService } from "../gen/strategy_asset_pb";
+import { JobService } from "../gen/job_pb";
 import { streamTransport, transport } from "./transport";
 
 export const authClient = createClient(AuthService, transport);
@@ -77,3 +81,11 @@ export const scheduleHealthClient = createClient(
   ScheduleHealthService,
   transport,
 );
+export const strategyExperimentClient = createClient(
+  StrategyExperimentService,
+  transport,
+);
+export const marketRegimeClient = createClient(MarketRegimeService, transport);
+export const strategyAssetClient = createClient(StrategyAssetService, transport);
+export const jobClient = createClient(JobService, transport);
+export const jobStreamClient = createClient(JobService, streamTransport);

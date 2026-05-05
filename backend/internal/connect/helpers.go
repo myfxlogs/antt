@@ -3,6 +3,7 @@ package connect
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"connectrpc.com/connect"
 	"github.com/google/uuid"
@@ -24,4 +25,12 @@ func requireAuth(ctx context.Context) error {
 		return connect.NewError(connect.CodeUnauthenticated, errors.New("errors.not_authenticated"))
 	}
 	return nil
+}
+
+func parseRequestUUID(value string) (uuid.UUID, error) {
+	id, err := uuid.Parse(strings.TrimSpace(value))
+	if err != nil {
+		return uuid.Nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	return id, nil
 }

@@ -13,6 +13,9 @@ import {
   IconBolt,
   IconHistory,
   IconList,
+  IconFlask,
+  IconWaveSine,
+  IconArchive,
 } from '@tabler/icons-react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -30,6 +33,9 @@ const menuKeys = {
   dashboard: '/',
   ai: '/ai',
   strategies: '/strategy/templates',
+  experiments: '/strategy/experiments',
+  marketRegime: '/strategy/market-regime',
+  assets: '/strategy/assets',
   schedules: '/strategy/schedules',
   logs: '/logs',
 } as const;
@@ -72,6 +78,9 @@ export default function MainLayout() {
       label: t('menu.aiAssistant'),
     },
     { key: menuKeys.strategies, icon: <IconList size={20} stroke={1.5} />, label: t('menu.strategies') },
+    // { key: menuKeys.experiments, icon: <IconFlask size={20} stroke={1.5} />, label: '策略实验' },
+    // { key: menuKeys.marketRegime, icon: <IconWaveSine size={20} stroke={1.5} />, label: '市场状态' },
+    // { key: menuKeys.assets, icon: <IconArchive size={20} stroke={1.5} />, label: '资产库' },
     { key: menuKeys.schedules, icon: <IconBolt size={20} stroke={1.5} />, label: t('menu.schedules') },
     { key: menuKeys.logs, icon: <IconHistory size={20} stroke={1.5} />, label: t('menu.logs') },
   ];

@@ -1,5 +1,6 @@
 # 与 CI（Node 22）对齐；镜像源无 22 时可：`docker compose build --build-arg NODE_BUILD_IMAGE=docker.io/library/node:22-alpine frontend`
 ARG NODE_BUILD_IMAGE=hub.rat.dev/library/node:24.15-alpine
+ARG NGINX_RUNTIME_IMAGE=docker.io/library/nginx:alpine
 FROM ${NODE_BUILD_IMAGE} AS builder
 
 WORKDIR /app
@@ -18,7 +19,7 @@ ARG VITE_STREAM_URL
 ENV VITE_STREAM_URL=$VITE_STREAM_URL
 RUN npm run build
 
-FROM hub.rat.dev/library/nginx:alpine
+FROM ${NGINX_RUNTIME_IMAGE}
 
 RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories && \
     adduser -D -u 1000 -g '' nginxuser && \

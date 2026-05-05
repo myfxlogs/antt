@@ -10,34 +10,39 @@ import (
 )
 
 type Services struct {
-	Auth             v1connect.AuthServiceHandler
-	Account          v1connect.AccountServiceHandler
-	Trading          v1connect.TradingServiceHandler
-	Market           v1connect.MarketServiceHandler
-	Stream           v1connect.StreamServiceHandler
-	Strategy         v1connect.StrategyServiceHandler
-	AI               v1connect.AIServiceHandler
-	AdminUser        v1connect.AdminUserServiceHandler
-	AdminAccount     v1connect.AdminAccountServiceHandler
-	AdminTrading     v1connect.AdminTradingServiceHandler
-	AdminConfig      v1connect.AdminConfigServiceHandler
-	AdminLog         v1connect.AdminLogServiceHandler
-	AdminSystem      v1connect.AdminSystemServiceHandler
-	Analytics        v1connect.AnalyticsServiceHandler
-	PythonStrategy   v1connect.PythonStrategyServiceHandler
-	BacktestDataset  v1connect.BacktestDatasetServiceHandler
-	BacktestTrades   v1connect.BacktestTradesServiceHandler
-	DebateV2         v1connect.DebateV2ServiceHandler
-	DebateV2Stream   v1connect.DebateV2StreamServiceHandler
-	AIPrimary        v1connect.AIPrimaryServiceHandler
-	CodeAssist       v1connect.CodeAssistServiceHandler
-	AutoTrading      v1connect.AutoTradingServiceHandler
-	Log              v1connect.LogServiceHandler
-	ScheduleHealth   v1connect.ScheduleHealthServiceHandler
-	SystemAI         v1connect.SystemAIServiceHandler
-	ObjectiveScore   v1connect.ObjectiveScoreServiceHandler
-	IndicatorCatalog v1connect.IndicatorCatalogServiceHandler
-	EconomicData     v1connect.EconomicDataServiceHandler
+	Auth               v1connect.AuthServiceHandler
+	Account            v1connect.AccountServiceHandler
+	Trading            v1connect.TradingServiceHandler
+	Market             v1connect.MarketServiceHandler
+	Stream             v1connect.StreamServiceHandler
+	Strategy           v1connect.StrategyServiceHandler
+	AI                 v1connect.AIServiceHandler
+	AdminUser          v1connect.AdminUserServiceHandler
+	AdminAccount       v1connect.AdminAccountServiceHandler
+	AdminTrading       v1connect.AdminTradingServiceHandler
+	AdminConfig        v1connect.AdminConfigServiceHandler
+	AdminLog           v1connect.AdminLogServiceHandler
+	AdminSystem        v1connect.AdminSystemServiceHandler
+	Analytics          v1connect.AnalyticsServiceHandler
+	PythonStrategy     v1connect.PythonStrategyServiceHandler
+	BacktestDataset    v1connect.BacktestDatasetServiceHandler
+	BacktestTrades     v1connect.BacktestTradesServiceHandler
+	DebateV2           v1connect.DebateV2ServiceHandler
+	DebateV2Stream     v1connect.DebateV2StreamServiceHandler
+	AIPrimary          v1connect.AIPrimaryServiceHandler
+	CodeAssist         v1connect.CodeAssistServiceHandler
+	AutoTrading        v1connect.AutoTradingServiceHandler
+	Log                v1connect.LogServiceHandler
+	ScheduleHealth     v1connect.ScheduleHealthServiceHandler
+	SystemAI           v1connect.SystemAIServiceHandler
+	ObjectiveScore     v1connect.ObjectiveScoreServiceHandler
+	IndicatorCatalog   v1connect.IndicatorCatalogServiceHandler
+	EconomicData       v1connect.EconomicDataServiceHandler
+	Agent              v1connect.AgentServiceHandler
+	Job                v1connect.JobServiceHandler
+	StrategyExperiment v1connect.StrategyExperimentServiceHandler
+	StrategyAsset      v1connect.StrategyAssetServiceHandler
+	MarketRegime       v1connect.MarketRegimeServiceHandler
 }
 
 func Register(mux *http.ServeMux, services Services, interceptor connectrpc.Interceptor) {
@@ -73,6 +78,11 @@ func Register(mux *http.ServeMux, services Services, interceptor connectrpc.Inte
 	mux.Handle(v1connect.NewObjectiveScoreServiceHandler(services.ObjectiveScore, opts...))
 	mux.Handle(v1connect.NewIndicatorCatalogServiceHandler(services.IndicatorCatalog, opts...))
 	mux.Handle(v1connect.NewEconomicDataServiceHandler(services.EconomicData, opts...))
+	mux.Handle(v1connect.NewAgentServiceHandler(services.Agent, opts...))
+	mux.Handle(v1connect.NewJobServiceHandler(services.Job, opts...))
+	mux.Handle(v1connect.NewStrategyExperimentServiceHandler(services.StrategyExperiment, opts...))
+	mux.Handle(v1connect.NewStrategyAssetServiceHandler(services.StrategyAsset, opts...))
+	mux.Handle(v1connect.NewMarketRegimeServiceHandler(services.MarketRegime, opts...))
 	mux.Handle(grpcreflect.NewHandlerV1(grpcreflect.NewStaticReflector(serviceNames()...)))
 }
 
@@ -105,5 +115,10 @@ func serviceNames() []string {
 		v1connect.ObjectiveScoreServiceName,
 		v1connect.IndicatorCatalogServiceName,
 		v1connect.EconomicDataServiceName,
+		v1connect.AgentServiceName,
+		v1connect.JobServiceName,
+		v1connect.StrategyExperimentServiceName,
+		v1connect.StrategyAssetServiceName,
+		v1connect.MarketRegimeServiceName,
 	}
 }

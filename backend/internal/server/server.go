@@ -116,40 +116,50 @@ func (s *Server) setupConnectHandlers() http.Handler {
 	objectiveScoreConnect := connectsvc.NewObjectiveScoreService(c.PythonSvc)
 	indicatorCatalogConnect := connectsvc.NewIndicatorCatalogService()
 	economicDataConnect := connectsvc.NewEconomicDataService(c.EconCalendarSvc)
+	agentConnect := connectsvc.NewAgentService(repository.NewAgentRepository(c.SQLXDB))
+	jobConnect := connectsvc.NewJobService(repository.NewJobRepository(c.SQLXDB))
+	strategyExperimentConnect := connectsvc.NewStrategyExperimentService(repository.NewStrategyExperimentRepository(c.SQLXDB), repository.NewJobRepository(c.SQLXDB), c.TemplateSvc)
+	strategyAssetConnect := connectsvc.NewStrategyAssetService(repository.NewStrategyAssetRepository(c.SQLXDB), c.TemplateSvc)
+	marketRegimeConnect := connectsvc.NewMarketRegimeService(repository.NewMarketRegimeRepository(c.SQLXDB), c.KlineSvc)
 
 	authInterceptor := interceptor.NewAuthInterceptor(s.cfg.JWT.Secret, c.APIKeySvc)
 	registerDebateV2AdvanceSSE(mux, authInterceptor, c.DebateV2Svc)
 	registerDebateV2ChatSSE(mux, authInterceptor, c.DebateV2Svc)
 
 	connecttransport.Register(mux, connecttransport.Services{
-		Auth:             authConnect,
-		Account:          accountConnect,
-		Trading:          tradingConnect,
-		Market:           marketConnect,
-		Stream:           streamConnect,
-		Strategy:         strategyConnect,
-		AI:               aiConnect,
-		AdminUser:        adminConnect,
-		AdminAccount:     adminConnect,
-		AdminTrading:     adminConnect,
-		AdminConfig:      adminConnect,
-		AdminLog:         adminConnect,
-		AdminSystem:      adminConnect,
-		Analytics:        analyticsConnect,
-		PythonStrategy:   pythonConnect,
-		BacktestDataset:  datasetConnect,
-		BacktestTrades:   backtestTradesConnect,
-		DebateV2:         debateV2Connect,
-		DebateV2Stream:   debateV2StreamConnect,
-		AIPrimary:        aiPrimaryConnect,
-		CodeAssist:       codeAssistConnect,
-		AutoTrading:      autoTradingConnect,
-		Log:              logConnect,
-		ScheduleHealth:   scheduleHealthConnect,
-		SystemAI:         systemAIConnect,
-		ObjectiveScore:   objectiveScoreConnect,
-		IndicatorCatalog: indicatorCatalogConnect,
-		EconomicData:     economicDataConnect,
+		Auth:               authConnect,
+		Account:            accountConnect,
+		Trading:            tradingConnect,
+		Market:             marketConnect,
+		Stream:             streamConnect,
+		Strategy:           strategyConnect,
+		AI:                 aiConnect,
+		AdminUser:          adminConnect,
+		AdminAccount:       adminConnect,
+		AdminTrading:       adminConnect,
+		AdminConfig:        adminConnect,
+		AdminLog:           adminConnect,
+		AdminSystem:        adminConnect,
+		Analytics:          analyticsConnect,
+		PythonStrategy:     pythonConnect,
+		BacktestDataset:    datasetConnect,
+		BacktestTrades:     backtestTradesConnect,
+		DebateV2:           debateV2Connect,
+		DebateV2Stream:     debateV2StreamConnect,
+		AIPrimary:          aiPrimaryConnect,
+		CodeAssist:         codeAssistConnect,
+		AutoTrading:        autoTradingConnect,
+		Log:                logConnect,
+		ScheduleHealth:     scheduleHealthConnect,
+		SystemAI:           systemAIConnect,
+		ObjectiveScore:     objectiveScoreConnect,
+		IndicatorCatalog:   indicatorCatalogConnect,
+		EconomicData:       economicDataConnect,
+		Agent:              agentConnect,
+		Job:                jobConnect,
+		StrategyExperiment: strategyExperimentConnect,
+		StrategyAsset:      strategyAssetConnect,
+		MarketRegime:       marketRegimeConnect,
 	}, authInterceptor)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
