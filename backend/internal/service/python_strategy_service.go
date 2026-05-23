@@ -573,6 +573,34 @@ func FormatMemoriesAsPrompt(memories []MemoryEntryPython) string {
 	return sb.String()
 }
 
+// StrategyMetadataPython holds metadata extracted from strategy code by the Python service.
+type StrategyMetadataPython struct {
+	StrategyType        string              `json:"strategy_type"`
+	Name                string              `json:"name"`
+	Description         string              `json:"description"`
+	RequiredColumns     []string            `json:"required_columns"`
+	SupportedTimeframes []string            `json:"supported_timeframes"`
+	Warnings            []string            `json:"warnings"`
+	RiskDefaults        map[string]string   `json:"risk_defaults"`
+	Parameters          []map[string]string `json:"parameters"`
+}
+
+// ExtractStrategyMetadata calls the Python service metadata extraction endpoint.
+// Returns nil if the service is unavailable or extraction fails (best-effort).
+func (s *PythonStrategyService) ExtractStrategyMetadata(ctx context.Context, code string) (*StrategyMetadataPython, error) {
+	if s == nil || strings.TrimSpace(code) == "" {
+		return nil, nil
+	}
+	req := struct {
+		Code string `json:"code"`
+	}{Code: code}
+	var resp StrategyMetadataPython
+	if err := s.doRequest(ctx, "POST", "/api/strategy/metadata", req, &resp); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
 func (s *PythonStrategyService) doRequest(ctx context.Context, method, path string, reqBody, respBody interface{}) error {
 	return s.doRequestWithClient(ctx, s.httpClient, method, path, reqBody, respBody)
 }

@@ -14,18 +14,18 @@ type BacktestDatasetRepository struct {
 }
 
 type BacktestDataset struct {
-	ID        uuid.UUID  `db:"id"`
-	UserID    uuid.UUID  `db:"user_id"`
-	AccountID uuid.UUID  `db:"account_id"`
-	Symbol    string     `db:"symbol"`
-	Timeframe string     `db:"timeframe"`
-	FromTime  *time.Time `db:"from_time"`
-	ToTime    *time.Time `db:"to_time"`
-	Count     int        `db:"count"`
-	Frozen    bool       `db:"frozen"`
-	CostModelSnapshot []byte `db:"cost_model_snapshot"`
-	CreatedAt time.Time  `db:"created_at"`
-	UpdatedAt time.Time  `db:"updated_at"`
+	ID                uuid.UUID  `db:"id"`
+	UserID            uuid.UUID  `db:"user_id"`
+	AccountID         uuid.UUID  `db:"account_id"`
+	Symbol            string     `db:"symbol"`
+	Timeframe         string     `db:"timeframe"`
+	FromTime          *time.Time `db:"from_time"`
+	ToTime            *time.Time `db:"to_time"`
+	Count             int        `db:"count"`
+	Frozen            bool       `db:"frozen"`
+	CostModelSnapshot []byte     `db:"cost_model_snapshot"`
+	CreatedAt         time.Time  `db:"created_at"`
+	UpdatedAt         time.Time  `db:"updated_at"`
 }
 
 type BacktestDatasetBar struct {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Layout, Menu, Avatar, Dropdown, Drawer } from 'antd';
 import {
   IconDashboard,
@@ -12,6 +12,7 @@ import {
   IconArrowLeft,
 } from '@tabler/icons-react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import ContentContainer from '@/components/layout/ContentContainer';
 import { PRIMARY_GRADIENT } from '@/components/common/GradientButton';
@@ -20,21 +21,43 @@ const { Header, Content, Sider } = Layout;
 
 const BRAND_GRADIENT = PRIMARY_GRADIENT;
 
-const menuItems = [
-  { key: '/admin', icon: <IconDashboard size={20} stroke={1.5} />, label: '仪表盘' },
-  { key: '/admin/users', icon: <IconUsers size={20} stroke={1.5} />, label: '用户管理' },
-  { key: '/admin/accounts', icon: <IconBuildingBank size={20} stroke={1.5} />, label: '账户管理' },
-  { key: '/admin/trading', icon: <IconChartLine size={20} stroke={1.5} />, label: '交易监控' },
-  { key: '/admin/logs', icon: <IconFileText size={20} stroke={1.5} />, label: '操作日志' },
-  { key: '/admin/config', icon: <IconSettings size={20} stroke={1.5} />, label: '系统配置' },
-];
-
 export default function AdminLayout() {
+  const { t } = useTranslation();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+
+  const menuItems = useMemo(
+    () => [
+      { key: '/admin', icon: <IconDashboard size={20} stroke={1.5} />, label: t('admin.shell.menu.dashboard') },
+      { key: '/admin/users', icon: <IconUsers size={20} stroke={1.5} />, label: t('admin.shell.menu.users') },
+      {
+        key: '/admin/accounts',
+        icon: <IconBuildingBank size={20} stroke={1.5} />,
+        label: t('admin.shell.menu.accounts'),
+      },
+      { key: '/admin/trading', icon: <IconChartLine size={20} stroke={1.5} />, label: t('admin.shell.menu.trading') },
+      { key: '/admin/logs', icon: <IconFileText size={20} stroke={1.5} />, label: t('admin.shell.menu.logs') },
+      { key: '/admin/config', icon: <IconSettings size={20} stroke={1.5} />, label: t('admin.shell.menu.config') },
+    ],
+    [t],
+  );
+
+  const userMenuItems = useMemo(
+    () => [
+      { key: 'back', icon: <IconArrowLeft size={18} stroke={1.5} />, label: t('admin.shell.userMenu.backToApp') },
+      { type: 'divider' as const },
+      {
+        key: 'logout',
+        icon: <IconLogout size={18} stroke={1.5} />,
+        label: t('admin.shell.userMenu.logout'),
+        danger: true,
+      },
+    ],
+    [t],
+  );
 
   useEffect(() => {
     const checkMobile = () => {
@@ -44,12 +67,6 @@ export default function AdminLayout() {
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
-
-  const userMenuItems = [
-    { key: 'back', icon: <IconArrowLeft size={18} stroke={1.5} />, label: '返回用户端' },
-    { type: 'divider' as const },
-    { key: 'logout', icon: <IconLogout size={18} stroke={1.5} />, label: '退出登录', danger: true },
-  ];
 
   const handleUserMenuClick = ({ key }: { key: string }) => {
     if (key === 'logout') {
@@ -75,6 +92,8 @@ export default function AdminLayout() {
     />
   );
 
+  const brandTitle = t('admin.shell.title');
+
   return (
     <Layout className="min-h-screen" style={{ background: '#F5F7F9' }}>
       <Drawer
@@ -94,7 +113,9 @@ export default function AdminLayout() {
             <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: BRAND_GRADIENT }}>
               <IconChartLine size={22} stroke={2} color="#FFFFFF" />
             </div>
-            <span className="font-bold text-lg text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>管理后台</span>
+            <span className="font-bold text-lg text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              {brandTitle}
+            </span>
           </div>
         </div>
         <div style={{ background: '#1a1f36', minHeight: 'calc(100% - 64px)' }}>
@@ -122,7 +143,9 @@ export default function AdminLayout() {
               <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: BRAND_GRADIENT }}>
                 <IconChartLine size={22} stroke={2} color="#FFFFFF" />
               </div>
-              <span className="font-bold text-lg text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>管理后台</span>
+              <span className="font-bold text-lg text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                {brandTitle}
+              </span>
             </div>
           </div>
           <div style={{ padding: '8px' }}>
@@ -148,6 +171,7 @@ export default function AdminLayout() {
           <div className="flex items-center gap-2">
             {isMobile && (
               <button
+                type="button"
                 onClick={() => setDrawerVisible(true)}
                 className="p-2 rounded-lg transition-colors"
                 style={{ color: '#5A6B75' }}
@@ -157,7 +181,7 @@ export default function AdminLayout() {
             )}
             {!isMobile && (
               <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg" style={{ background: '#fef3c7', border: '1px solid #fcd34d' }}>
-                <span className="text-sm font-medium" style={{ color: '#92400e' }}>管理员模式</span>
+                <span className="text-sm font-medium" style={{ color: '#92400e' }}>{t('admin.shell.adminModeBadge')}</span>
               </div>
             )}
           </div>
@@ -175,7 +199,9 @@ export default function AdminLayout() {
                 />
                 {!isMobile && (
                   <div className="hidden sm:block">
-                    <div className="text-sm font-medium" style={{ color: '#141D22' }}>{user?.nickname || user?.email?.split('@')[0] || '管理员'}</div>
+                    <div className="text-sm font-medium" style={{ color: '#141D22' }}>
+                      {user?.nickname || user?.email?.split('@')[0] || t('admin.shell.fallbackDisplayName')}
+                    </div>
                   </div>
                 )}
               </div>

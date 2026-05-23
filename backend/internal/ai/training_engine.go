@@ -231,10 +231,10 @@ func (e *TrainingEngine) Run(ctx context.Context, sessionID string, req *RunTrai
 	e.mu.Unlock()
 
 	return &RunTrainingResponse{
-		Success:     session.Status == StatusCompleted,
-		SessionId:   sessionID,
-		Stats:       result,
-		OutputLogs:  session.Logs,
+		Success:    session.Status == StatusCompleted,
+		SessionId:  sessionID,
+		Stats:      result,
+		OutputLogs: session.Logs,
 	}, nil
 }
 
@@ -314,17 +314,17 @@ func (e *TrainingEngine) GetSession(ctx context.Context, sessionID string) (*Get
 	}
 
 	return &GetSessionResponse{
-		SessionId: session.ID,
-		StrategyId: session.StrategyID,
+		SessionId:   session.ID,
+		StrategyId:  session.StrategyID,
 		Environment: session.Environment,
-		Algorithm: session.Algorithm,
-		Params:     session.Params,
-		Status:     string(session.Status),
-		StartTime:  session.StartTime,
-		EndTime:    session.EndTime,
-		Metrics:    session.Metrics,
-		Logs:       session.Logs,
-		Errors:     session.Errors,
+		Algorithm:   session.Algorithm,
+		Params:      session.Params,
+		Status:      string(session.Status),
+		StartTime:   session.StartTime,
+		EndTime:     session.EndTime,
+		Metrics:     session.Metrics,
+		Logs:        session.Logs,
+		Errors:      session.Errors,
 	}, nil
 }
 
@@ -394,7 +394,7 @@ func (e *TrainingEngine) fromMap(m map[string]interface{}) *TrainingStats {
 		stats.TrainingSteps = int64(val)
 	}
 	if val, ok := m["reward"].(float64); ok {
-	 stats.TotalReward = val
+		stats.TotalReward = val
 	}
 	if val, ok := m["episode_count"].(float64); ok {
 		stats.EpisodeCount = int64(val)

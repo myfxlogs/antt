@@ -62,9 +62,9 @@ func (c *MT5Connection) OrderHistory(ctx context.Context, from, to string) ([]*p
 
 		ctx = c.contextWithID(ctx)
 		resp, err := c.mt5Client.OrderHistory(ctx, &pb.OrderHistoryRequest{
-			Id:     c.id,
-			From:   from,
-			To:     to,
+			Id:   c.id,
+			From: from,
+			To:   to,
 		})
 		if err != nil {
 			return nil, err

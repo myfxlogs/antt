@@ -12,7 +12,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file market_regime.proto.
  */
 export const file_market_regime: GenFile = /*@__PURE__*/
-  fileDesc("ChNtYXJrZXRfcmVnaW1lLnByb3RvEghhbnRyYWRlciKFAwoMTWFya2V0UmVnaW1lEgoKAmlkGAEgASgJEhIKCmFjY291bnRfaWQYAiABKAkSDgoGc3ltYm9sGAMgASgJEhEKCXRpbWVmcmFtZRgEIAEoCRIOCgZyZWdpbWUYBSABKAkSEgoKY29uZmlkZW5jZRgGIAEoARIpCghmZWF0dXJlcxgHIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSLwoIc2VnbWVudHMYCCADKAsyHS5hbnRyYWRlci5NYXJrZXRSZWdpbWVTZWdtZW50EhkKEXN0cmF0ZWd5X2ZhbWlsaWVzGAkgAygJEigKBGZyb20YCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiYKAnRvGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1tb2RlbF92ZXJzaW9uGAwgASgJEi4KCmNyZWF0ZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIosBChNNYXJrZXRSZWdpbWVTZWdtZW50EigKBGZyb20YASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiYKAnRvGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZyZWdpbWUYAyABKAkSEgoKY29uZmlkZW5jZRgEIAEoASKzAQoZRGV0ZWN0TWFya2V0UmVnaW1lUmVxdWVzdBISCgphY2NvdW50X2lkGAEgASgJEg4KBnN5bWJvbBgCIAEoCRIRCgl0aW1lZnJhbWUYAyABKAkSKAoEZnJvbRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJgoCdG8YBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBWNvdW50GAYgASgFIisKFkdldE1hcmtldFJlZ2ltZVJlcXVlc3QSEQoJcmVnaW1lX2lkGAEgASgJMrUBChNNYXJrZXRSZWdpbWVTZXJ2aWNlElEKEkRldGVjdE1hcmtldFJlZ2ltZRIjLmFudHJhZGVyLkRldGVjdE1hcmtldFJlZ2ltZVJlcXVlc3QaFi5hbnRyYWRlci5NYXJrZXRSZWdpbWUSSwoPR2V0TWFya2V0UmVnaW1lEiAuYW50cmFkZXIuR2V0TWFya2V0UmVnaW1lUmVxdWVzdBoWLmFudHJhZGVyLk1hcmtldFJlZ2ltZUIeWhxhbnR0cmFkZXIvZ2VuL3Byb3RvO2FudHJhZGVyYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp]);
+  fileDesc("ChNtYXJrZXRfcmVnaW1lLnByb3RvEghhbnRyYWRlciKxAwoMTWFya2V0UmVnaW1lEgoKAmlkGAEgASgJEhIKCmFjY291bnRfaWQYAiABKAkSDgoGc3ltYm9sGAMgASgJEhEKCXRpbWVmcmFtZRgEIAEoCRIOCgZyZWdpbWUYBSABKAkSEgoKY29uZmlkZW5jZRgGIAEoARIpCghmZWF0dXJlcxgHIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSLwoIc2VnbWVudHMYCCADKAsyHS5hbnRyYWRlci5NYXJrZXRSZWdpbWVTZWdtZW50EhkKEXN0cmF0ZWd5X2ZhbWlsaWVzGAkgAygJEigKBGZyb20YCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiYKAnRvGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1tb2RlbF92ZXJzaW9uGAwgASgJEi4KCmNyZWF0ZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCG1vZGVsX2lkGA4gASgJEhgKEGluZmVyZW5jZV9zb3VyY2UYDyABKAkiiwEKE01hcmtldFJlZ2ltZVNlZ21lbnQSKAoEZnJvbRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJgoCdG8YAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg4KBnJlZ2ltZRgDIAEoCRISCgpjb25maWRlbmNlGAQgASgBIosEChFNYXJrZXRSZWdpbWVNb2RlbBIKCgJpZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSDwoHdmVyc2lvbhgEIAEoCRISCgptb2RlbF90eXBlGAUgASgJEg4KBnN0YXR1cxgGIAEoCRIsCgtjb25maWdfanNvbhgHIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSNAoTZmVhdHVyZV9zY2hlbWFfanNvbhgIIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSMgoRbGFiZWxfc2NoZW1hX2pzb24YCSABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Ei0KDG1ldHJpY3NfanNvbhgKIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSEwoLZGVzY3JpcHRpb24YCyABKAkSEgoKY3JlYXRlZF9ieRgMIAEoCRIuCgpjcmVhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA4gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxhY3RpdmF0ZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhQKDGFydGlmYWN0X3VyaRgQIAEoCSLFAQoZRGV0ZWN0TWFya2V0UmVnaW1lUmVxdWVzdBISCgphY2NvdW50X2lkGAEgASgJEg4KBnN5bWJvbBgCIAEoCRIRCgl0aW1lZnJhbWUYAyABKAkSKAoEZnJvbRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJgoCdG8YBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBWNvdW50GAYgASgFEhAKCG1vZGVsX2lkGAcgASgJIisKFkdldE1hcmtldFJlZ2ltZVJlcXVlc3QSEQoJcmVnaW1lX2lkGAEgASgJIj4KHUxpc3RNYXJrZXRSZWdpbWVNb2RlbHNSZXF1ZXN0Eg0KBWxpbWl0GAEgASgFEg4KBm9mZnNldBgCIAEoBSJNCh5MaXN0TWFya2V0UmVnaW1lTW9kZWxzUmVzcG9uc2USKwoGbW9kZWxzGAEgAygLMhsuYW50cmFkZXIuTWFya2V0UmVnaW1lTW9kZWwiLwobR2V0TWFya2V0UmVnaW1lTW9kZWxSZXF1ZXN0EhAKCG1vZGVsX2lkGAEgASgJIoUBCh5DcmVhdGVNYXJrZXRSZWdpbWVNb2RlbFJlcXVlc3QSDAoEbmFtZRgBIAEoCRISCgptb2RlbF90eXBlGAIgASgJEiwKC2NvbmZpZ19qc29uGAMgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBITCgtkZXNjcmlwdGlvbhgEIAEoCSJmCiRVcGRhdGVNYXJrZXRSZWdpbWVNb2RlbENvbmZpZ1JlcXVlc3QSEAoIbW9kZWxfaWQYASABKAkSLAoLY29uZmlnX2pzb24YAiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0IjQKIEFjdGl2YXRlTWFya2V0UmVnaW1lTW9kZWxSZXF1ZXN0EhAKCG1vZGVsX2lkGAEgASgJIjMKH0FyY2hpdmVNYXJrZXRSZWdpbWVNb2RlbFJlcXVlc3QSEAoIbW9kZWxfaWQYASABKAkiNAogUm9sbGJhY2tNYXJrZXRSZWdpbWVNb2RlbFJlcXVlc3QSEAoIbW9kZWxfaWQYASABKAkixAEKG1NjYW5SZWdpbWVUaHJlc2hvbGRzUmVxdWVzdBISCgphY2NvdW50X2lkGAEgASgJEg4KBnN5bWJvbBgCIAEoCRIRCgl0aW1lZnJhbWUYAyABKAkSKAoEZnJvbRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJgoCdG8YBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBWNvdW50GAYgASgFEg0KBXRvcF9uGAcgASgFIrUCChBTY2FubmVkVGhyZXNob2xkEiIKGnRyZW5kX2VmZmljaWVuY3lfdGhyZXNob2xkGAEgASgBEh4KFnRyZW5kX3JldHVybl90aHJlc2hvbGQYAiABKAESIQoZaGlnaF92b2xhdGlsaXR5X3RocmVzaG9sZBgDIAEoARIfChdhdmVyYWdlX3JhbmdlX3RocmVzaG9sZBgEIAEoARIXCg9jb25maWRlbmNlX2Jhc2UYBSABKAESJAocY29uZmlkZW5jZV9lZmZpY2llbmN5X3dlaWdodBgGIAEoARIkChxjb25maWRlbmNlX3ZvbGF0aWxpdHlfd2VpZ2h0GAcgASgBEhYKDmNvbmZpZGVuY2VfY2FwGAggASgBEg0KBXNjb3JlGAkgASgBEg0KBWxhYmVsGAogASgJInwKHFNjYW5SZWdpbWVUaHJlc2hvbGRzUmVzcG9uc2USDgoGc3ltYm9sGAEgASgJEhEKCXRpbWVmcmFtZRgCIAEoCRIMCgRiYXJzGAMgASgFEisKB3Jlc3VsdHMYBCADKAsyGi5hbnRyYWRlci5TY2FubmVkVGhyZXNob2xkIi4KHURlc2NyaWJlTWFya2V0RmVhdHVyZXNSZXF1ZXN0Eg0KBXF1ZXJ5GAEgASgJIlQKElN1Z2dlc3RlZEluZGljYXRvchILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIOCgZyZWFzb24YBCABKAkiYwoeRGVzY3JpYmVNYXJrZXRGZWF0dXJlc1Jlc3BvbnNlEjAKCmluZGljYXRvcnMYASADKAsyHC5hbnRyYWRlci5TdWdnZXN0ZWRJbmRpY2F0b3ISDwoHc3VtbWFyeRgCIAEoCTLSCAoTTWFya2V0UmVnaW1lU2VydmljZRJRChJEZXRlY3RNYXJrZXRSZWdpbWUSIy5hbnRyYWRlci5EZXRlY3RNYXJrZXRSZWdpbWVSZXF1ZXN0GhYuYW50cmFkZXIuTWFya2V0UmVnaW1lEksKD0dldE1hcmtldFJlZ2ltZRIgLmFudHJhZGVyLkdldE1hcmtldFJlZ2ltZVJlcXVlc3QaFi5hbnRyYWRlci5NYXJrZXRSZWdpbWUSawoWTGlzdE1hcmtldFJlZ2ltZU1vZGVscxInLmFudHJhZGVyLkxpc3RNYXJrZXRSZWdpbWVNb2RlbHNSZXF1ZXN0GiguYW50cmFkZXIuTGlzdE1hcmtldFJlZ2ltZU1vZGVsc1Jlc3BvbnNlEloKFEdldE1hcmtldFJlZ2ltZU1vZGVsEiUuYW50cmFkZXIuR2V0TWFya2V0UmVnaW1lTW9kZWxSZXF1ZXN0GhsuYW50cmFkZXIuTWFya2V0UmVnaW1lTW9kZWwSYAoXQ3JlYXRlTWFya2V0UmVnaW1lTW9kZWwSKC5hbnRyYWRlci5DcmVhdGVNYXJrZXRSZWdpbWVNb2RlbFJlcXVlc3QaGy5hbnRyYWRlci5NYXJrZXRSZWdpbWVNb2RlbBJsCh1VcGRhdGVNYXJrZXRSZWdpbWVNb2RlbENvbmZpZxIuLmFudHJhZGVyLlVwZGF0ZU1hcmtldFJlZ2ltZU1vZGVsQ29uZmlnUmVxdWVzdBobLmFudHJhZGVyLk1hcmtldFJlZ2ltZU1vZGVsEmQKGUFjdGl2YXRlTWFya2V0UmVnaW1lTW9kZWwSKi5hbnRyYWRlci5BY3RpdmF0ZU1hcmtldFJlZ2ltZU1vZGVsUmVxdWVzdBobLmFudHJhZGVyLk1hcmtldFJlZ2ltZU1vZGVsEmIKGEFyY2hpdmVNYXJrZXRSZWdpbWVNb2RlbBIpLmFudHJhZGVyLkFyY2hpdmVNYXJrZXRSZWdpbWVNb2RlbFJlcXVlc3QaGy5hbnRyYWRlci5NYXJrZXRSZWdpbWVNb2RlbBJkChlSb2xsYmFja01hcmtldFJlZ2ltZU1vZGVsEiouYW50cmFkZXIuUm9sbGJhY2tNYXJrZXRSZWdpbWVNb2RlbFJlcXVlc3QaGy5hbnRyYWRlci5NYXJrZXRSZWdpbWVNb2RlbBJlChRTY2FuUmVnaW1lVGhyZXNob2xkcxIlLmFudHJhZGVyLlNjYW5SZWdpbWVUaHJlc2hvbGRzUmVxdWVzdBomLmFudHJhZGVyLlNjYW5SZWdpbWVUaHJlc2hvbGRzUmVzcG9uc2USawoWRGVzY3JpYmVNYXJrZXRGZWF0dXJlcxInLmFudHJhZGVyLkRlc2NyaWJlTWFya2V0RmVhdHVyZXNSZXF1ZXN0GiguYW50cmFkZXIuRGVzY3JpYmVNYXJrZXRGZWF0dXJlc1Jlc3BvbnNlQh5aHGFudHRyYWRlci9nZW4vcHJvdG87YW50cmFkZXJiBnByb3RvMw", [file_google_protobuf_struct, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message antrader.MarketRegime
@@ -82,6 +82,16 @@ export type MarketRegime = Message<"antrader.MarketRegime"> & {
    * @generated from field: google.protobuf.Timestamp created_at = 13;
    */
   createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string model_id = 14;
+   */
+  modelId: string;
+
+  /**
+   * @generated from field: string inference_source = 15;
+   */
+  inferenceSource: string;
 };
 
 /**
@@ -124,6 +134,98 @@ export const MarketRegimeSegmentSchema: GenMessage<MarketRegimeSegment> = /*@__P
   messageDesc(file_market_regime, 1);
 
 /**
+ * @generated from message antrader.MarketRegimeModel
+ */
+export type MarketRegimeModel = Message<"antrader.MarketRegimeModel"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string user_id = 2;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string version = 4;
+   */
+  version: string;
+
+  /**
+   * @generated from field: string model_type = 5;
+   */
+  modelType: string;
+
+  /**
+   * @generated from field: string status = 6;
+   */
+  status: string;
+
+  /**
+   * @generated from field: google.protobuf.Struct config_json = 7;
+   */
+  configJson?: JsonObject | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Struct feature_schema_json = 8;
+   */
+  featureSchemaJson?: JsonObject | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Struct label_schema_json = 9;
+   */
+  labelSchemaJson?: JsonObject | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Struct metrics_json = 10;
+   */
+  metricsJson?: JsonObject | undefined;
+
+  /**
+   * @generated from field: string description = 11;
+   */
+  description: string;
+
+  /**
+   * @generated from field: string created_by = 12;
+   */
+  createdBy: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 13;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 14;
+   */
+  updatedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp activated_at = 15;
+   */
+  activatedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string artifact_uri = 16;
+   */
+  artifactUri: string;
+};
+
+/**
+ * Describes the message antrader.MarketRegimeModel.
+ * Use `create(MarketRegimeModelSchema)` to create a new message.
+ */
+export const MarketRegimeModelSchema: GenMessage<MarketRegimeModel> = /*@__PURE__*/
+  messageDesc(file_market_regime, 2);
+
+/**
  * @generated from message antrader.DetectMarketRegimeRequest
  */
 export type DetectMarketRegimeRequest = Message<"antrader.DetectMarketRegimeRequest"> & {
@@ -156,6 +258,13 @@ export type DetectMarketRegimeRequest = Message<"antrader.DetectMarketRegimeRequ
    * @generated from field: int32 count = 6;
    */
   count: number;
+
+  /**
+   * Required (non-empty): UUID of caller-owned rule model; server rejects empty model_id.
+   *
+   * @generated from field: string model_id = 7;
+   */
+  modelId: string;
 };
 
 /**
@@ -163,7 +272,7 @@ export type DetectMarketRegimeRequest = Message<"antrader.DetectMarketRegimeRequ
  * Use `create(DetectMarketRegimeRequestSchema)` to create a new message.
  */
 export const DetectMarketRegimeRequestSchema: GenMessage<DetectMarketRegimeRequest> = /*@__PURE__*/
-  messageDesc(file_market_regime, 2);
+  messageDesc(file_market_regime, 3);
 
 /**
  * @generated from message antrader.GetMarketRegimeRequest
@@ -180,13 +289,410 @@ export type GetMarketRegimeRequest = Message<"antrader.GetMarketRegimeRequest"> 
  * Use `create(GetMarketRegimeRequestSchema)` to create a new message.
  */
 export const GetMarketRegimeRequestSchema: GenMessage<GetMarketRegimeRequest> = /*@__PURE__*/
-  messageDesc(file_market_regime, 3);
+  messageDesc(file_market_regime, 4);
+
+/**
+ * Model management requests
+ *
+ * @generated from message antrader.ListMarketRegimeModelsRequest
+ */
+export type ListMarketRegimeModelsRequest = Message<"antrader.ListMarketRegimeModelsRequest"> & {
+  /**
+   * @generated from field: int32 limit = 1;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: int32 offset = 2;
+   */
+  offset: number;
+};
+
+/**
+ * Describes the message antrader.ListMarketRegimeModelsRequest.
+ * Use `create(ListMarketRegimeModelsRequestSchema)` to create a new message.
+ */
+export const ListMarketRegimeModelsRequestSchema: GenMessage<ListMarketRegimeModelsRequest> = /*@__PURE__*/
+  messageDesc(file_market_regime, 5);
+
+/**
+ * @generated from message antrader.ListMarketRegimeModelsResponse
+ */
+export type ListMarketRegimeModelsResponse = Message<"antrader.ListMarketRegimeModelsResponse"> & {
+  /**
+   * @generated from field: repeated antrader.MarketRegimeModel models = 1;
+   */
+  models: MarketRegimeModel[];
+};
+
+/**
+ * Describes the message antrader.ListMarketRegimeModelsResponse.
+ * Use `create(ListMarketRegimeModelsResponseSchema)` to create a new message.
+ */
+export const ListMarketRegimeModelsResponseSchema: GenMessage<ListMarketRegimeModelsResponse> = /*@__PURE__*/
+  messageDesc(file_market_regime, 6);
+
+/**
+ * @generated from message antrader.GetMarketRegimeModelRequest
+ */
+export type GetMarketRegimeModelRequest = Message<"antrader.GetMarketRegimeModelRequest"> & {
+  /**
+   * @generated from field: string model_id = 1;
+   */
+  modelId: string;
+};
+
+/**
+ * Describes the message antrader.GetMarketRegimeModelRequest.
+ * Use `create(GetMarketRegimeModelRequestSchema)` to create a new message.
+ */
+export const GetMarketRegimeModelRequestSchema: GenMessage<GetMarketRegimeModelRequest> = /*@__PURE__*/
+  messageDesc(file_market_regime, 7);
+
+/**
+ * @generated from message antrader.CreateMarketRegimeModelRequest
+ */
+export type CreateMarketRegimeModelRequest = Message<"antrader.CreateMarketRegimeModelRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string model_type = 2;
+   */
+  modelType: string;
+
+  /**
+   * @generated from field: google.protobuf.Struct config_json = 3;
+   */
+  configJson?: JsonObject | undefined;
+
+  /**
+   * @generated from field: string description = 4;
+   */
+  description: string;
+};
+
+/**
+ * Describes the message antrader.CreateMarketRegimeModelRequest.
+ * Use `create(CreateMarketRegimeModelRequestSchema)` to create a new message.
+ */
+export const CreateMarketRegimeModelRequestSchema: GenMessage<CreateMarketRegimeModelRequest> = /*@__PURE__*/
+  messageDesc(file_market_regime, 8);
+
+/**
+ * @generated from message antrader.UpdateMarketRegimeModelConfigRequest
+ */
+export type UpdateMarketRegimeModelConfigRequest = Message<"antrader.UpdateMarketRegimeModelConfigRequest"> & {
+  /**
+   * @generated from field: string model_id = 1;
+   */
+  modelId: string;
+
+  /**
+   * @generated from field: google.protobuf.Struct config_json = 2;
+   */
+  configJson?: JsonObject | undefined;
+};
+
+/**
+ * Describes the message antrader.UpdateMarketRegimeModelConfigRequest.
+ * Use `create(UpdateMarketRegimeModelConfigRequestSchema)` to create a new message.
+ */
+export const UpdateMarketRegimeModelConfigRequestSchema: GenMessage<UpdateMarketRegimeModelConfigRequest> = /*@__PURE__*/
+  messageDesc(file_market_regime, 9);
+
+/**
+ * @generated from message antrader.ActivateMarketRegimeModelRequest
+ */
+export type ActivateMarketRegimeModelRequest = Message<"antrader.ActivateMarketRegimeModelRequest"> & {
+  /**
+   * @generated from field: string model_id = 1;
+   */
+  modelId: string;
+};
+
+/**
+ * Describes the message antrader.ActivateMarketRegimeModelRequest.
+ * Use `create(ActivateMarketRegimeModelRequestSchema)` to create a new message.
+ */
+export const ActivateMarketRegimeModelRequestSchema: GenMessage<ActivateMarketRegimeModelRequest> = /*@__PURE__*/
+  messageDesc(file_market_regime, 10);
+
+/**
+ * @generated from message antrader.ArchiveMarketRegimeModelRequest
+ */
+export type ArchiveMarketRegimeModelRequest = Message<"antrader.ArchiveMarketRegimeModelRequest"> & {
+  /**
+   * @generated from field: string model_id = 1;
+   */
+  modelId: string;
+};
+
+/**
+ * Describes the message antrader.ArchiveMarketRegimeModelRequest.
+ * Use `create(ArchiveMarketRegimeModelRequestSchema)` to create a new message.
+ */
+export const ArchiveMarketRegimeModelRequestSchema: GenMessage<ArchiveMarketRegimeModelRequest> = /*@__PURE__*/
+  messageDesc(file_market_regime, 11);
+
+/**
+ * @generated from message antrader.RollbackMarketRegimeModelRequest
+ */
+export type RollbackMarketRegimeModelRequest = Message<"antrader.RollbackMarketRegimeModelRequest"> & {
+  /**
+   * @generated from field: string model_id = 1;
+   */
+  modelId: string;
+};
+
+/**
+ * Describes the message antrader.RollbackMarketRegimeModelRequest.
+ * Use `create(RollbackMarketRegimeModelRequestSchema)` to create a new message.
+ */
+export const RollbackMarketRegimeModelRequestSchema: GenMessage<RollbackMarketRegimeModelRequest> = /*@__PURE__*/
+  messageDesc(file_market_regime, 12);
+
+/**
+ * @generated from message antrader.ScanRegimeThresholdsRequest
+ */
+export type ScanRegimeThresholdsRequest = Message<"antrader.ScanRegimeThresholdsRequest"> & {
+  /**
+   * @generated from field: string account_id = 1;
+   */
+  accountId: string;
+
+  /**
+   * @generated from field: string symbol = 2;
+   */
+  symbol: string;
+
+  /**
+   * @generated from field: string timeframe = 3;
+   */
+  timeframe: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp from = 4;
+   */
+  from?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp to = 5;
+   */
+  to?: Timestamp | undefined;
+
+  /**
+   * default 120
+   *
+   * @generated from field: int32 count = 6;
+   */
+  count: number;
+
+  /**
+   * default 10
+   *
+   * @generated from field: int32 top_n = 7;
+   */
+  topN: number;
+};
+
+/**
+ * Describes the message antrader.ScanRegimeThresholdsRequest.
+ * Use `create(ScanRegimeThresholdsRequestSchema)` to create a new message.
+ */
+export const ScanRegimeThresholdsRequestSchema: GenMessage<ScanRegimeThresholdsRequest> = /*@__PURE__*/
+  messageDesc(file_market_regime, 13);
+
+/**
+ * @generated from message antrader.ScannedThreshold
+ */
+export type ScannedThreshold = Message<"antrader.ScannedThreshold"> & {
+  /**
+   * @generated from field: double trend_efficiency_threshold = 1;
+   */
+  trendEfficiencyThreshold: number;
+
+  /**
+   * @generated from field: double trend_return_threshold = 2;
+   */
+  trendReturnThreshold: number;
+
+  /**
+   * @generated from field: double high_volatility_threshold = 3;
+   */
+  highVolatilityThreshold: number;
+
+  /**
+   * @generated from field: double average_range_threshold = 4;
+   */
+  averageRangeThreshold: number;
+
+  /**
+   * @generated from field: double confidence_base = 5;
+   */
+  confidenceBase: number;
+
+  /**
+   * @generated from field: double confidence_efficiency_weight = 6;
+   */
+  confidenceEfficiencyWeight: number;
+
+  /**
+   * @generated from field: double confidence_volatility_weight = 7;
+   */
+  confidenceVolatilityWeight: number;
+
+  /**
+   * @generated from field: double confidence_cap = 8;
+   */
+  confidenceCap: number;
+
+  /**
+   * higher = better
+   *
+   * @generated from field: double score = 9;
+   */
+  score: number;
+
+  /**
+   * human-readable summary
+   *
+   * @generated from field: string label = 10;
+   */
+  label: string;
+};
+
+/**
+ * Describes the message antrader.ScannedThreshold.
+ * Use `create(ScannedThresholdSchema)` to create a new message.
+ */
+export const ScannedThresholdSchema: GenMessage<ScannedThreshold> = /*@__PURE__*/
+  messageDesc(file_market_regime, 14);
+
+/**
+ * @generated from message antrader.ScanRegimeThresholdsResponse
+ */
+export type ScanRegimeThresholdsResponse = Message<"antrader.ScanRegimeThresholdsResponse"> & {
+  /**
+   * @generated from field: string symbol = 1;
+   */
+  symbol: string;
+
+  /**
+   * @generated from field: string timeframe = 2;
+   */
+  timeframe: string;
+
+  /**
+   * @generated from field: int32 bars = 3;
+   */
+  bars: number;
+
+  /**
+   * @generated from field: repeated antrader.ScannedThreshold results = 4;
+   */
+  results: ScannedThreshold[];
+};
+
+/**
+ * Describes the message antrader.ScanRegimeThresholdsResponse.
+ * Use `create(ScanRegimeThresholdsResponseSchema)` to create a new message.
+ */
+export const ScanRegimeThresholdsResponseSchema: GenMessage<ScanRegimeThresholdsResponse> = /*@__PURE__*/
+  messageDesc(file_market_regime, 15);
+
+/**
+ * @generated from message antrader.DescribeMarketFeaturesRequest
+ */
+export type DescribeMarketFeaturesRequest = Message<"antrader.DescribeMarketFeaturesRequest"> & {
+  /**
+   * natural language description, e.g. "我想监控突破强度"
+   *
+   * @generated from field: string query = 1;
+   */
+  query: string;
+};
+
+/**
+ * Describes the message antrader.DescribeMarketFeaturesRequest.
+ * Use `create(DescribeMarketFeaturesRequestSchema)` to create a new message.
+ */
+export const DescribeMarketFeaturesRequestSchema: GenMessage<DescribeMarketFeaturesRequest> = /*@__PURE__*/
+  messageDesc(file_market_regime, 16);
+
+/**
+ * @generated from message antrader.SuggestedIndicator
+ */
+export type SuggestedIndicator = Message<"antrader.SuggestedIndicator"> & {
+  /**
+   * indicator key, e.g. "bollinger_bandwidth"
+   *
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * display name, e.g. "布林带宽度"
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * what it measures
+   *
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * why suggested for this query
+   *
+   * @generated from field: string reason = 4;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message antrader.SuggestedIndicator.
+ * Use `create(SuggestedIndicatorSchema)` to create a new message.
+ */
+export const SuggestedIndicatorSchema: GenMessage<SuggestedIndicator> = /*@__PURE__*/
+  messageDesc(file_market_regime, 17);
+
+/**
+ * @generated from message antrader.DescribeMarketFeaturesResponse
+ */
+export type DescribeMarketFeaturesResponse = Message<"antrader.DescribeMarketFeaturesResponse"> & {
+  /**
+   * @generated from field: repeated antrader.SuggestedIndicator indicators = 1;
+   */
+  indicators: SuggestedIndicator[];
+
+  /**
+   * natural language summary of recommendations
+   *
+   * @generated from field: string summary = 2;
+   */
+  summary: string;
+};
+
+/**
+ * Describes the message antrader.DescribeMarketFeaturesResponse.
+ * Use `create(DescribeMarketFeaturesResponseSchema)` to create a new message.
+ */
+export const DescribeMarketFeaturesResponseSchema: GenMessage<DescribeMarketFeaturesResponse> = /*@__PURE__*/
+  messageDesc(file_market_regime, 18);
 
 /**
  * @generated from service antrader.MarketRegimeService
  */
 export const MarketRegimeService: GenService<{
   /**
+   * Detection & query
+   *
    * @generated from rpc antrader.MarketRegimeService.DetectMarketRegime
    */
   detectMarketRegime: {
@@ -201,6 +707,84 @@ export const MarketRegimeService: GenService<{
     methodKind: "unary";
     input: typeof GetMarketRegimeRequestSchema;
     output: typeof MarketRegimeSchema;
+  },
+  /**
+   * Model version management
+   *
+   * @generated from rpc antrader.MarketRegimeService.ListMarketRegimeModels
+   */
+  listMarketRegimeModels: {
+    methodKind: "unary";
+    input: typeof ListMarketRegimeModelsRequestSchema;
+    output: typeof ListMarketRegimeModelsResponseSchema;
+  },
+  /**
+   * @generated from rpc antrader.MarketRegimeService.GetMarketRegimeModel
+   */
+  getMarketRegimeModel: {
+    methodKind: "unary";
+    input: typeof GetMarketRegimeModelRequestSchema;
+    output: typeof MarketRegimeModelSchema;
+  },
+  /**
+   * @generated from rpc antrader.MarketRegimeService.CreateMarketRegimeModel
+   */
+  createMarketRegimeModel: {
+    methodKind: "unary";
+    input: typeof CreateMarketRegimeModelRequestSchema;
+    output: typeof MarketRegimeModelSchema;
+  },
+  /**
+   * @generated from rpc antrader.MarketRegimeService.UpdateMarketRegimeModelConfig
+   */
+  updateMarketRegimeModelConfig: {
+    methodKind: "unary";
+    input: typeof UpdateMarketRegimeModelConfigRequestSchema;
+    output: typeof MarketRegimeModelSchema;
+  },
+  /**
+   * @generated from rpc antrader.MarketRegimeService.ActivateMarketRegimeModel
+   */
+  activateMarketRegimeModel: {
+    methodKind: "unary";
+    input: typeof ActivateMarketRegimeModelRequestSchema;
+    output: typeof MarketRegimeModelSchema;
+  },
+  /**
+   * @generated from rpc antrader.MarketRegimeService.ArchiveMarketRegimeModel
+   */
+  archiveMarketRegimeModel: {
+    methodKind: "unary";
+    input: typeof ArchiveMarketRegimeModelRequestSchema;
+    output: typeof MarketRegimeModelSchema;
+  },
+  /**
+   * @generated from rpc antrader.MarketRegimeService.RollbackMarketRegimeModel
+   */
+  rollbackMarketRegimeModel: {
+    methodKind: "unary";
+    input: typeof RollbackMarketRegimeModelRequestSchema;
+    output: typeof MarketRegimeModelSchema;
+  },
+  /**
+   * Simplified parameter scanning (replaces async training jobs)
+   *
+   * @generated from rpc antrader.MarketRegimeService.ScanRegimeThresholds
+   */
+  scanRegimeThresholds: {
+    methodKind: "unary";
+    input: typeof ScanRegimeThresholdsRequestSchema;
+    output: typeof ScanRegimeThresholdsResponseSchema;
+  },
+  /**
+   * Built-in indicator suggestion (replaces AI custom indicator generation)
+   *
+   * @generated from rpc antrader.MarketRegimeService.DescribeMarketFeatures
+   */
+  describeMarketFeatures: {
+    methodKind: "unary";
+    input: typeof DescribeMarketFeaturesRequestSchema;
+    output: typeof DescribeMarketFeaturesResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_market_regime, 0);

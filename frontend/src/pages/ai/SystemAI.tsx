@@ -30,6 +30,7 @@ import {
 import { ALL_PURPOSES, PROVIDER_LINKS } from './systemai/constants'
 import { useSystemAIPage } from './systemai/hooks'
 import DefaultPrimaryModelCard from './components/DefaultPrimaryModelCard'
+import { ProductComplianceBanner } from '@/components/product/ProductComplianceBanner'
 
 type ProviderMeta = {
   label: string
@@ -179,6 +180,7 @@ export default function SystemAI() {
   }, [configs, defaultCustomConfigured])
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
+      <ProductComplianceBanner />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
@@ -395,7 +397,7 @@ export default function SystemAI() {
               <div>
                 <Label
                   text={t('ai.settings.fields.availableModels', { defaultValue: '可用模型' })}
-                  hint={t('ai.settings.fields.availableModelsHint', { defaultValue: '同一 API Key 下可同时启用多个 model；这里的清单会出现在 /ai/agents 的下拉里。默认空白，从下拉选择或手动输入 model id 后回车添加；只加入显式选过的，不会自动并入全部已发现模型。' })}
+                  hint={t('ai.settings.fields.availableModelsHint', { defaultValue: '同一 API Key 下可同时启用多个 model；此清单供辩论台等需选模型的 AI 能力使用。默认空白，从下拉选择或手动输入 model id 后回车添加；只加入显式选过的，不会自动并入全部已发现模型。' })}
                   badge={(
                     <Space size={4}>
                       {discovering ? (
@@ -442,7 +444,7 @@ export default function SystemAI() {
                   }
                 />
                 <p className="text-xs text-gray-500 mt-1.5">
-                  {t('ai.settings.fields.availableModelsTip', { defaultValue: '提示：删除某个模型不会立即清空 /ai/agents 中已绑定它的 Agent，但会将它从下拉建议中移除。' })}
+                  {t('ai.settings.fields.availableModelsTip', { defaultValue: '提示：删除某个模型会将其从后续模型下拉建议中移除；已保存的绑定关系请以各 AI 功能页实际显示为准。' })}
                 </p>
               </div>
             </div>

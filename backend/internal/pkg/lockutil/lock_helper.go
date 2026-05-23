@@ -18,7 +18,7 @@ func (t *TimeoutRWMutex) LockWithTimeout(timeout time.Duration) error {
 	defer cancel()
 
 	lockChan := make(chan struct{}, 1)
-	
+
 	go func() {
 		t.mu.Lock()
 		lockChan <- struct{}{}
@@ -38,7 +38,7 @@ func (t *TimeoutRWMutex) RLockWithTimeout(timeout time.Duration) error {
 	defer cancel()
 
 	lockChan := make(chan struct{}, 1)
-	
+
 	go func() {
 		t.mu.RLock()
 		lockChan <- struct{}{}
@@ -95,7 +95,7 @@ func (lc *LockOrderChecker) CheckLockOrder(currentLock string, heldLocks []strin
 	for _, heldLock := range heldLocks {
 		if heldOrder, ok := lc.orderMap[heldLock]; ok {
 			if currentOrder < heldOrder {
-				return fmt.Errorf("potential deadlock: trying to acquire lock %s (order %d) while holding lock %s (order %d)", 
+				return fmt.Errorf("potential deadlock: trying to acquire lock %s (order %d) while holding lock %s (order %d)",
 					currentLock, currentOrder, heldLock, heldOrder)
 			}
 		}
@@ -106,10 +106,10 @@ func (lc *LockOrderChecker) CheckLockOrder(currentLock string, heldLocks []strin
 
 // SafeLocker 安全锁包装器
 type SafeLocker struct {
-	mutex  *sync.RWMutex
-	name   string
-	order  int
-	checker *LockOrderChecker
+	mutex     *sync.RWMutex
+	name      string
+	order     int
+	checker   *LockOrderChecker
 	heldLocks []string
 }
 

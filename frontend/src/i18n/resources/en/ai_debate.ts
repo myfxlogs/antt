@@ -94,6 +94,8 @@ const aiDebate = {
         saveFieldDesc: 'Description (optional)',
         saveNameRequired: 'Please enter a template name',
         reset: 'Reset',
+        returnFromIde: 'You opened this page from Strategy IDE',
+        backToIde: 'Back to IDE',
         validation: {
           passTitle: 'Code validation passed. You can save it as a template.',
           passDesc: '',
@@ -121,6 +123,14 @@ const aiDebate = {
           intent: 'Clarify intent',
           code: 'Generate code',
         },
+        playbook: {
+          title: 'First-time tips (dismissible)',
+          body:
+            'Example intents you can paste in the next step:\n• Build a trend-following plan for EURUSD on H1 with hard stop-loss and max drawdown constraints.\n• Add a mean-reversion layer on top of my RSI template and explain trade-offs vs trend-only.\n• Before I enable this on a micro live account, have each expert list risk checks.\nFlow: optional experts → clarify intent → optional agent rounds → generate code → validate/backtest in Strategy templates. The yellow banner below states product boundaries and disclaimers.',
+        },
+        operationRiskTitle: 'AI capabilities and risks',
+        operationRiskBullet1: 'Model and expert outputs are discussion drafts only — not investment advice or return guarantees.',
+        operationRiskBullet2: 'Generated code must be validated, backtested, and wired to your own risk controls; you bear live trading risk.',
       },
       guidance: {
         backtestLongTip: 'Backtest has started and may take a while. You can go to strategy management to view progress and publish it.',

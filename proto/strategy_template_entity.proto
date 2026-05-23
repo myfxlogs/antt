@@ -20,6 +20,10 @@ message StrategyTemplate {
   google.protobuf.Timestamp created_at = 10;
   google.protobuf.Timestamp updated_at = 11;
   bool is_system = 13;
+  // Parsed from code header (母方案 §8.3), e.g. SignalStrategy; persisted on save.
+  string strategy_type = 14;
+  // Sprint A: unified strategy metadata (优先级一：基础对象统一).
+  optional string strategy_metadata_json = 15;
 }
 
 message TemplateParameter {

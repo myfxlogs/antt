@@ -1,6 +1,7 @@
 package service
 
 import (
+	"fmt"
 	"os"
 	"sort"
 	"strings"
@@ -77,7 +78,6 @@ func isTradingSessionOpen(t time.Time) bool {
 }
 
 func shouldAttemptRemoteBackfill(to time.Time, tf string) bool {
-	// Minimal session awareness: skip remote backfill when market is closed (weekends).
 	lastOpen := alignOpenTime(to, tf)
 	return isTradingSessionOpen(lastOpen)
 }
@@ -125,12 +125,42 @@ func computeRange(req *KlineRequest) (time.Time, time.Time, int) {
 	if t, ok := parseKlineTime(req.From); ok {
 		from = t
 	} else {
-		// best-effort infer from count*timeframe for stable DB queries
 		d := timeframeDuration(req.Timeframe)
 		from = to.Add(-time.Duration(limit) * d)
 	}
 
 	return from, to, limit
+}
+
+// isMarketClosedAtTime is a convenience wrapper around isTradingSessionOpen.
+func isMarketClosedAtTime(t time.Time) bool {
+	return !isTradingSessionOpen(t)
+}
+
+// translateMTError translates known MT server error messages into
+// user-friendly Chinese descriptions. For weekend/market-closed scenarios
+// it prepends a human-readable explanation before the raw MT message.
+func translateMTError(err error) error {
+	if err == nil {
+		return nil
+	}
+	msg := err.Error()
+	lower := strings.ToLower(msg)
+
+	// "Invalid time value" from MT typically means the requested time range
+	// falls outside acceptable trading timestamps (weekend, holiday, or
+	// outside the symbol's trading session).
+	if strings.Contains(lower, "invalid time") || strings.Contains(lower, "invalid time value") {
+		return fmt.Errorf("MT服务器拒绝了时间参数：%s（可能原因：节假日休市、该交易品种交易时段外、或服务器时区配置异常）", msg)
+	}
+
+	// MT "no history data" / "no data"
+	if strings.Contains(lower, "no history") || strings.Contains(lower, "no data") ||
+		strings.Contains(lower, "history not found") || strings.Contains(lower, "no kline") {
+		return fmt.Errorf("MT服务器未返回历史K线数据：%s（可能是交易时段外或该交易品种数据不可用）", msg)
+	}
+
+	return err
 }
 
 func mergeKlines(a []*KlineResponse, b []*KlineResponse, limit int) []*KlineResponse {

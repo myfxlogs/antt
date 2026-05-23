@@ -1,7 +1,10 @@
 import { createConnectTransport } from '@connectrpc/connect-web';
-import { ConnectError, type Interceptor } from '@connectrpc/connect';
-import { Modal, message } from 'antd';
+import { Code, ConnectError, type Interceptor } from '@connectrpc/connect';
+import { Button, Modal, message, notification } from 'antd';
+import { createElement, Fragment } from 'react';
 import i18n from '@/i18n';
+import { mapConnectErrorToUserAction } from '@/utils/connectErrorMap';
+import { buildDiagnosticClipboardText } from '@/utils/diagnostics';
 import { isLikelyStreamTransportFailure, isStreamServiceProcedure } from '@/utils/streamErrors';
 
 const envApiUrl = import.meta.env.VITE_API_URL as string | undefined;
@@ -60,6 +63,11 @@ const interceptors: Interceptor[] = [
         throw error;
       }
 
+      const ceSilent = ConnectError.from(error);
+      if (ceSilent.code === Code.Canceled) {
+        throw error;
+      }
+
       // 检测连接错误并显示居中弹窗
       if (error instanceof Error && error.message.includes('Failed to fetch')) {
         if (!hasShownConnectionError) {
@@ -82,18 +90,45 @@ const interceptors: Interceptor[] = [
         if (now - lastBizErrorAt > 800) {
           lastBizErrorAt = now;
           const procName = procedureHint(req).label;
-          const rawMsg = error instanceof ConnectError ? String(error.rawMessage ?? '').trim() : '';
-          const codePart = error instanceof ConnectError ? `code=${String(error.code)} ` : '';
-          const msgPart =
-            error instanceof ConnectError
-              ? String(error.message || '').trim()
-              : error instanceof Error
-                ? String(error.message || '').trim()
-                : String(error).trim();
-          const content = String(rawMsg || `${codePart}${msgPart}` || '').trim();
-          if (content) {
-            message.error(procName ? `${procName}: ${content}` : content);
-          }
+          const mapped = mapConnectErrorToUserAction(error);
+          const diag = buildDiagnosticClipboardText({
+            error,
+            procedure: procName || procedureHint(req).key,
+            apiBaseUrl: API_URL,
+          });
+          const title = i18n.t(mapped.titleKey);
+          const hint = i18n.t(mapped.hintKey);
+          const detailLine = procName ? `${procName}: ${mapped.summaryLine}` : mapped.summaryLine;
+
+          notification.error({
+            key: `rpc-err-${now}`,
+            message: title,
+            description: createElement(
+              Fragment,
+              null,
+              createElement('div', { style: { marginBottom: 8 } }, detailLine),
+              createElement('div', { style: { marginBottom: 8, opacity: 0.85, fontSize: 12 } }, hint),
+              createElement(
+                Button,
+                {
+                  type: 'link',
+                  size: 'small',
+                  onClick: () => {
+                    void (async () => {
+                      try {
+                        await navigator.clipboard.writeText(diag);
+                        message.success(i18n.t('errors.connect.copied'));
+                      } catch {
+                        message.warning(i18n.t('errors.connect.copy_failed'));
+                      }
+                    })();
+                  },
+                },
+                i18n.t('errors.connect.copy_diagnostics'),
+              ),
+            ),
+            duration: 10,
+          });
         }
       }
       throw error;

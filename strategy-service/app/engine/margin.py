@@ -1,6 +1,6 @@
 """Optional margin / leverage model.
 
-契约：docs/domains/backtest-system.md §7.4.3 · margin.py
+契约：docs/进行中/domains/backtest-system.md §7.4.3 · margin.py
 
 Leverage ≤ 0 → :py:meth:`enabled` returns False and all checks are no-ops.
 This matches the legacy engine's behaviour (no margin call at all).

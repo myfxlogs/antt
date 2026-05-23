@@ -208,11 +208,20 @@ export const debateV2Api = {
     });
     return { jobId: data.jobId, sessionId: data.sessionId };
   },
+
+  /** Mint a short-lived `stream_token` for `EventSource` (SSE GET cannot send Authorization). */
+  issueJobStreamToken: async (input: { jobId: string; streamKind: 'advance-jobs' | 'chat-jobs' }): Promise<{ streamToken: string; expiresAtUnix: bigint }> => {
+    const data = await debateV2Client.issueDebateV2JobStreamToken({
+      jobId: input.jobId,
+      streamKind: input.streamKind,
+    });
+    return { streamToken: data.streamToken, expiresAtUnix: data.expiresAtUnix };
+  },
 };
 
 /**
  * Waits for background advance/chat job: **SSE only** for chunks and completion (event-driven).
- * On transport failure: exponential backoff **reconnect** to the same SSE URL; no periodic Unary polling.
+ * On transport failure: exponential backoff **reconnect** (each attempt mints a new short-lived `stream_token`); no periodic Unary polling.
  * After repeated failures or overall deadline: **one** `Get*Job` call to read terminal phase only.
  */
 export type WaitAdvanceJobOptions = {
@@ -230,12 +239,6 @@ async function waitDebateV2Job(
 	failedDefault: string,
 	opts?: WaitAdvanceJobOptions,
 ): Promise<void> {
-	const token = typeof localStorage !== 'undefined' ? localStorage.getItem('access_token') : null;
-	if (!token) {
-		return Promise.reject(new Error('missing access_token'));
-	}
-	const url = `${apiBaseUrl}/antrader/sse/debate-v2/${streamSubpath}/${encodeURIComponent(jobId)}/stream?access_token=${encodeURIComponent(token)}`;
-
 	const deadlineMs = 15 * 60_000;
 	const deadlineAt = Date.now() + deadlineMs;
 	const maxReconnectBeforeReconcile = 14;
@@ -300,37 +303,52 @@ async function waitDebateV2Job(
 				return;
 			}
 			es?.close();
-			es = new EventSource(url);
-
-			es.addEventListener('open', () => {
-				reconnectAttempt = 0;
-				sseErrorStreak = 0;
-			});
-
-			es.onmessage = (ev) => {
+			void (async () => {
+				let streamToken: string;
 				try {
-					const o = JSON.parse(ev.data) as { event?: string; message?: string; content?: string };
-					if (o.event === 'chunk' && typeof o.content === 'string' && o.content && opts?.onChunk) {
-						opts.onChunk(o.content);
-						return;
-					}
-					if (o.event === 'completed') {
-						finish(() => resolve());
-					} else if (o.event === 'failed') {
-						finish(() => reject(new Error(o.message || failedDefault)));
-					}
-				} catch {
-					/* ignore malformed chunk */
+					const minted = await debateV2Client.issueDebateV2JobStreamToken({
+						jobId,
+						streamKind: streamSubpath,
+					});
+					streamToken = minted.streamToken;
+				} catch (e) {
+					finish(() => reject(e instanceof Error ? e : new Error(String(e))));
+					return;
 				}
-			};
-
-			es.onerror = () => {
 				if (settled) return;
-				sseErrorStreak += 1;
-				es?.close();
-				es = null;
-				scheduleReconnect();
-			};
+				const url = `${apiBaseUrl}/antrader/sse/debate-v2/${streamSubpath}/${encodeURIComponent(jobId)}/stream?stream_token=${encodeURIComponent(streamToken)}`;
+				es = new EventSource(url);
+
+				es.addEventListener('open', () => {
+					reconnectAttempt = 0;
+					sseErrorStreak = 0;
+				});
+
+				es.onmessage = (ev) => {
+					try {
+						const o = JSON.parse(ev.data) as { event?: string; message?: string; content?: string };
+						if (o.event === 'chunk' && typeof o.content === 'string' && o.content && opts?.onChunk) {
+							opts.onChunk(o.content);
+							return;
+						}
+						if (o.event === 'completed') {
+							finish(() => resolve());
+						} else if (o.event === 'failed') {
+							finish(() => reject(new Error(o.message || failedDefault)));
+						}
+					} catch {
+						/* ignore malformed chunk */
+					}
+				};
+
+				es.onerror = () => {
+					if (settled) return;
+					sseErrorStreak += 1;
+					es?.close();
+					es = null;
+					scheduleReconnect();
+				};
+			})();
 		};
 
 		open();

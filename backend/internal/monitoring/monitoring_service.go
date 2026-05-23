@@ -18,54 +18,54 @@ import (
 type AlertLevel string
 
 const (
-	AlertLevelInfo    AlertLevel = "info"
-	AlertLevelWarning AlertLevel = "warning"
-	AlertLevelError   AlertLevel = "error"
+	AlertLevelInfo     AlertLevel = "info"
+	AlertLevelWarning  AlertLevel = "warning"
+	AlertLevelError    AlertLevel = "error"
 	AlertLevelCritical AlertLevel = "critical"
 )
 
 type Alert struct {
-	ID          string                 `json:"id"`
-	Level       AlertLevel            `json:"level"`
-	Title       string                 `json:"title"`
-	Message     string                 `json:"message"`
-	Timestamp   time.Time              `json:"timestamp"`
-	Source      string                 `json:"source"`
-	Metadata    map[string]interface{} `json:"metadata"`
-	Resolved    bool                   `json:"resolved"`
-	ResolvedAt  *time.Time             `json:"resolved_at,omitempty"`
+	ID         string                 `json:"id"`
+	Level      AlertLevel             `json:"level"`
+	Title      string                 `json:"title"`
+	Message    string                 `json:"message"`
+	Timestamp  time.Time              `json:"timestamp"`
+	Source     string                 `json:"source"`
+	Metadata   map[string]interface{} `json:"metadata"`
+	Resolved   bool                   `json:"resolved"`
+	ResolvedAt *time.Time             `json:"resolved_at,omitempty"`
 }
 
 type Metric struct {
-	Name      string                 `json:"name"`
-	Value     float64                `json:"value"`
-	Timestamp time.Time              `json:"timestamp"`
-	Tags      map[string]string      `json:"tags"`
-	Type      string                 `json:"type"` // "counter", "gauge", "histogram"
+	Name      string            `json:"name"`
+	Value     float64           `json:"value"`
+	Timestamp time.Time         `json:"timestamp"`
+	Tags      map[string]string `json:"tags"`
+	Type      string            `json:"type"` // "counter", "gauge", "histogram"
 }
 
 type AlertRule struct {
-	ID          string            `json:"id"`
-	Name        string            `json:"name"`
-	MetricName  string            `json:"metric_name"`
-	Condition   string            `json:"condition"` // ">", "<", ">=", "<=", "=="
-	Threshold   float64           `json:"threshold"`
-	Duration    time.Duration     `json:"duration"`
-	Level       AlertLevel        `json:"level"`
-	Message     string            `json:"message"`
-	Enabled     bool              `json:"enabled"`
-	Tags        map[string]string `json:"tags"`
+	ID         string            `json:"id"`
+	Name       string            `json:"name"`
+	MetricName string            `json:"metric_name"`
+	Condition  string            `json:"condition"` // ">", "<", ">=", "<=", "=="
+	Threshold  float64           `json:"threshold"`
+	Duration   time.Duration     `json:"duration"`
+	Level      AlertLevel        `json:"level"`
+	Message    string            `json:"message"`
+	Enabled    bool              `json:"enabled"`
+	Tags       map[string]string `json:"tags"`
 }
 
 type MonitoringService struct {
-	redisClient    *redis.Client
-	config         *config.MonitoringConfig
-	alertRules     map[string]*AlertRule
-	activeAlerts   map[string]*Alert
-	metricsBuffer  []Metric
-	mu             sync.RWMutex
-	alertChannels  []chan Alert
-	stopCh         chan struct{}
+	redisClient   *redis.Client
+	config        *config.MonitoringConfig
+	alertRules    map[string]*AlertRule
+	activeAlerts  map[string]*Alert
+	metricsBuffer []Metric
+	mu            sync.RWMutex
+	alertChannels []chan Alert
+	stopCh        chan struct{}
 }
 
 func NewMonitoringService(redisClient *redis.Client, cfg *config.MonitoringConfig) *MonitoringService {
@@ -99,7 +99,7 @@ func (ms *MonitoringService) RecordMetric(name string, value float64, tags map[s
 
 	ms.mu.Lock()
 	ms.metricsBuffer = append(ms.metricsBuffer, metric)
-	
+
 	// 如果缓冲区满了，刷新到Redis
 	if len(ms.metricsBuffer) >= 1000 {
 		go ms.flushMetrics()
@@ -152,7 +152,7 @@ func (ms *MonitoringService) ResolveAlert(alertID string) {
 		now := time.Now()
 		alert.Resolved = true
 		alert.ResolvedAt = &now
-		
+
 		ms.storeAlert(*alert)
 		delete(ms.activeAlerts, alertID)
 
@@ -173,7 +173,7 @@ func (ms *MonitoringService) GetActiveAlerts() []Alert {
 func (ms *MonitoringService) GetMetrics(name string, startTime, endTime time.Time) ([]Metric, error) {
 	ctx := context.Background()
 	pattern := fmt.Sprintf("antrader:metrics:%s:*", name)
-	
+
 	keys, err := ms.redisClient.Keys(ctx, pattern).Result()
 	if err != nil {
 		return nil, err
@@ -302,10 +302,10 @@ func (ms *MonitoringService) checkAlertRules(metric Metric) {
 					Timestamp: time.Now(),
 					Source:    "monitoring_system",
 					Metadata: map[string]interface{}{
-						"metric_name": metric.Name,
+						"metric_name":  metric.Name,
 						"metric_value": metric.Value,
-						"threshold": rule.Threshold,
-						"rule_id": rule.ID,
+						"threshold":    rule.Threshold,
+						"rule_id":      rule.ID,
 					},
 					Resolved: false,
 				}
@@ -339,10 +339,10 @@ func (ms *MonitoringService) evaluateCondition(value float64, condition string, 
 func (ms *MonitoringService) storeAlert(alert Alert) {
 	ctx := context.Background()
 	data, _ := json.Marshal(alert)
-	
+
 	key := fmt.Sprintf("antrader:alerts:%s", alert.ID)
 	ms.redisClient.Set(ctx, key, data, time.Hour*24*7) // 保存7天
-	
+
 	// 添加到时间序列列表
 	listKey := fmt.Sprintf("antrader:alerts:timeline")
 	ms.redisClient.LPush(ctx, listKey, data)
@@ -420,10 +420,10 @@ func (ms *MonitoringService) startBackgroundProcessor() {
 		case <-ticker.C:
 			// 刷新指标
 			ms.flushMetrics()
-			
+
 			// 清理过期的告警
 			ms.cleanupExpiredAlerts()
-			
+
 		case <-ms.stopCh:
 			return
 		}
@@ -435,7 +435,7 @@ func (ms *MonitoringService) cleanupExpiredAlerts() {
 
 	pattern := "antrader:alerts:*"
 	iter := ms.redisClient.Scan(ctx, 0, pattern, 100).Iterator()
-	
+
 	for iter.Next(ctx) {
 		key := iter.Val()
 		ttl := ms.redisClient.TTL(ctx, key).Val()
@@ -452,18 +452,18 @@ func (ms *MonitoringService) Stop() {
 
 func (ms *MonitoringService) GetSystemMetrics() (map[string]interface{}, error) {
 	ctx := context.Background()
-	
+
 	// 获取Redis指标
 	redisInfo := ms.redisClient.Info(ctx).Val()
-	
+
 	// 获取系统指标
 	metrics := map[string]interface{}{
-		"redis_info": redisInfo,
-		"active_alerts_count": len(ms.activeAlerts),
+		"redis_info":             redisInfo,
+		"active_alerts_count":    len(ms.activeAlerts),
 		"buffered_metrics_count": len(ms.metricsBuffer),
-		"alert_rules_count": len(ms.alertRules),
-		"timestamp": time.Now(),
+		"alert_rules_count":      len(ms.alertRules),
+		"timestamp":              time.Now(),
 	}
-	
+
 	return metrics, nil
 }

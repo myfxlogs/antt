@@ -56,6 +56,9 @@ func (s *DebateV2Service) StartDebateV2AdvanceJob(ctx context.Context, req *conn
 	}
 	jobID, err := s.svc.StartAdvanceJob(ctx, userID, sid, req.Msg.Locale)
 	if err != nil {
+		if errors.Is(err, service.ErrDebateV2JobQuotaExceeded) {
+			return nil, connect.NewError(connect.CodeResourceExhausted, err)
+		}
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 	return connect.NewResponse(&v1.StartDebateV2AdvanceJobResponse{JobId: jobID, SessionId: sid.String()}), nil
@@ -72,10 +75,10 @@ func (s *DebateV2Service) GetDebateV2AdvanceJob(ctx context.Context, req *connec
 	}
 	phase, msg, sessionID, err := s.svc.GetAdvanceJobStatus(jid, userID)
 	if err != nil {
-		if err.Error() == "job not found" {
+		if errors.Is(err, service.ErrJobNotFound) {
 			return nil, connect.NewError(connect.CodeNotFound, err)
 		}
-		if err.Error() == "forbidden" {
+		if errors.Is(err, service.ErrForbidden) {
 			return nil, connect.NewError(connect.CodePermissionDenied, err)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -90,6 +93,9 @@ func (s *DebateV2Service) PrepareDebateV2ChatJob(ctx context.Context, req *conne
 	}
 	jobID, err := s.svc.PrepareChatJob(ctx, userID, sid, req.Msg.Message, req.Msg.Locale)
 	if err != nil {
+		if errors.Is(err, service.ErrDebateV2JobQuotaExceeded) {
+			return nil, connect.NewError(connect.CodeResourceExhausted, err)
+		}
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 	return connect.NewResponse(&v1.StartDebateV2ChatJobResponse{JobId: jobID, SessionId: sid.String()}), nil
@@ -125,10 +131,10 @@ func (s *DebateV2Service) GetDebateV2ChatJob(ctx context.Context, req *connect.R
 	}
 	phase, msg, sessionID, err := s.svc.GetChatJobStatus(jid, userID)
 	if err != nil {
-		if err.Error() == "job not found" {
+		if errors.Is(err, service.ErrJobNotFound) {
 			return nil, connect.NewError(connect.CodeNotFound, err)
 		}
-		if err.Error() == "forbidden" {
+		if errors.Is(err, service.ErrForbidden) {
 			return nil, connect.NewError(connect.CodePermissionDenied, err)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -170,6 +176,9 @@ func (s *DebateV2Service) StartDebateV2RejectCodeJob(ctx context.Context, req *c
 	}
 	jobID, err := s.svc.StartRejectCodeJob(ctx, userID, sid, req.Msg.Feedback, req.Msg.Locale)
 	if err != nil {
+		if errors.Is(err, service.ErrDebateV2JobQuotaExceeded) {
+			return nil, connect.NewError(connect.CodeResourceExhausted, err)
+		}
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 	return connect.NewResponse(&v1.StartDebateV2AdvanceJobResponse{JobId: jobID, SessionId: sid.String()}), nil
@@ -213,6 +222,26 @@ func (s *DebateV2Service) DeleteDebateV2Session(ctx context.Context, req *connec
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 	return connect.NewResponse(&emptypb.Empty{}), nil
+}
+
+func (s *DebateV2Service) IssueDebateV2JobStreamToken(ctx context.Context, req *connect.Request[v1.IssueDebateV2JobStreamTokenRequest]) (*connect.Response[v1.IssueDebateV2JobStreamTokenResponse], error) {
+	userID, err := getUserIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	jid := strings.TrimSpace(req.Msg.JobId)
+	kind := strings.TrimSpace(req.Msg.StreamKind)
+	tok, expUnix, err := s.svc.IssueJobStreamToken(ctx, userID, jid, kind)
+	if err != nil {
+		if errors.Is(err, service.ErrJobNotFound) {
+			return nil, connect.NewError(connect.CodeNotFound, err)
+		}
+		if errors.Is(err, service.ErrForbidden) {
+			return nil, connect.NewError(connect.CodePermissionDenied, err)
+		}
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	return connect.NewResponse(&v1.IssueDebateV2JobStreamTokenResponse{StreamToken: tok, ExpiresAtUnix: expUnix}), nil
 }
 
 func debateV2UserAndSession(ctx context.Context, raw string) (uuid.UUID, uuid.UUID, error) {

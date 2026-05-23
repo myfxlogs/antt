@@ -59,7 +59,7 @@ func (m *ConnectionManager) restoreConnections() error {
 			m.connectionsMu.RLock()
 			_, exists := m.connections[account.ID]
 			m.connectionsMu.RUnlock()
-			
+
 			if exists {
 				go func(id uuid.UUID) {
 					m.Disconnect(m.ctx, id)

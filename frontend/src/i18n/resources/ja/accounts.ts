@@ -61,6 +61,11 @@ const accounts = {
         bindSuccess: '口座を連携しました',
         bindFailed: '口座の連携に失敗しました',
       },
+      playbook: {
+        title: '連携前の注意',
+        body:
+          'プラットフォームとブローカー・サーバーを選び、取引口座とパスワードを入力します（HTTPS 送信、サーバー側で安全に保管）。連携後は口座一覧から接続やスケジュールを管理できます。閉じるとこのブラウザでは再表示しません。',
+      },
     },
     empty: {
       title: '連携済み口座がありません',
@@ -140,6 +145,21 @@ const accounts = {
       symbolDistributionTitle: '銘柄分布',
       dailyPnLTitle: '日次損益',
       hourlyTitle: '時間帯分析',
+      advancedTabs: {
+        hourly: '時間帯',
+        daily: '日次',
+      },
+      timeDetail: {
+        lots: 'ロット',
+        trades: '取引回数',
+        profitAmount: '損益額',
+        balance: '残高',
+        profitFactor: 'プロフィットファクター',
+        maxFloatingLossAmount: '最大含み損金額',
+        maxFloatingLossRatio: '最大含み損比率',
+        maxFloatingProfitAmount: '最大含み益金額',
+        maxFloatingProfitRatio: '最大含み益比率',
+      },
       stats: {
         winRate: '勝率',
         profitFactor: 'プロフィットファクター',

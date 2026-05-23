@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button, Card, Descriptions, Space, Table, Tabs, Tag, Typography, message } from 'antd';
+import { Alert, Button, Card, Descriptions, Space, Table, Tabs, Tag, Typography, message } from 'antd';
+import { usePageQuery } from '@/hooks/usePageQuery';
+import { getErrorMessage } from '@/utils/error';
 import type { ColumnsType } from 'antd/es/table';
 
 import { logApi } from '@/client/log';
@@ -143,84 +145,88 @@ export default function StrategyScheduleLogsPage() {
   const scheduleId = String(id || '');
   const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(false);
-  const [schedule, setSchedule] = useState<any>(null);
-
   const [activeTab, setActiveTab] = useState<'exec' | 'orders'>('exec');
 
   const [execPage, setExecPage] = useState(1);
   const [execPageSize, setExecPageSize] = useState(20);
-  const [execTotal, setExecTotal] = useState(0);
-  const [execLogs, setExecLogs] = useState<any[]>([]);
 
   const [orderPage, setOrderPage] = useState(1);
   const [orderPageSize, setOrderPageSize] = useState(20);
-  const [orderTotal, setOrderTotal] = useState(0);
-  const [orders, setOrders] = useState<OrderHistoryRecord[]>([]);
 
-  const title = useMemo(() => {
-    const name = String(schedule?.name || '').trim();
-    return name ? t('strategy.scheduleLogs.titleWithName', { name }) : t('strategy.scheduleLogs.title');
-  }, [schedule?.name, t]);
-
-  const refreshSchedule = useCallback(async () => {
-    if (!scheduleId) return;
-    const s: any = await strategyScheduleV2Api.get(scheduleId);
-    setSchedule(s);
+  const loadSchedule = useCallback(() => {
+    if (!scheduleId) return Promise.resolve(null);
+    return strategyScheduleV2Api.get(scheduleId);
   }, [scheduleId]);
 
-  const refreshExec = useCallback(async () => {
-    if (!scheduleId) return;
-    const res = await logApi.getScheduleRunLogs({
-      page: execPage,
-      pageSize: execPageSize,
-      scheduleId,
-    });
-    setExecLogs(res.logs || []);
-    setExecTotal(res.total || 0);
+  const loadExec = useCallback(() => {
+    if (!scheduleId) return Promise.resolve({ logs: [] as any[], total: 0 });
+    return logApi
+      .getScheduleRunLogs({
+        page: execPage,
+        pageSize: execPageSize,
+        scheduleId,
+      })
+      .then((res) => ({ logs: res.logs || [], total: res.total || 0 }));
   }, [scheduleId, execPage, execPageSize]);
 
-  const refreshOrders = useCallback(async () => {
-    if (!scheduleId) return;
-    const res = await logApi.getOrderHistory({
-      page: orderPage,
-      pageSize: orderPageSize,
-      scheduleId,
-    });
-    setOrders(res.orders || []);
-    setOrderTotal(res.total || 0);
+  const loadOrders = useCallback(() => {
+    if (!scheduleId) return Promise.resolve({ orders: [] as OrderHistoryRecord[], total: 0 });
+    return logApi
+      .getOrderHistory({
+        page: orderPage,
+        pageSize: orderPageSize,
+        scheduleId,
+      })
+      .then((res) => ({ orders: (res.orders || []) as OrderHistoryRecord[], total: res.total || 0 }));
   }, [scheduleId, orderPage, orderPageSize]);
 
-  const refresh = useCallback(async () => {
+  const {
+    data: schedule,
+    loading: scheduleLoading,
+    error: scheduleError,
+    refetch: refetchSchedule,
+  } = usePageQuery(loadSchedule);
+  const {
+    data: execData,
+    loading: execLoading,
+    error: execError,
+    refetch: refetchExec,
+  } = usePageQuery(loadExec);
+  const {
+    data: ordersData,
+    loading: ordersLoading,
+    error: ordersError,
+    refetch: refetchOrders,
+  } = usePageQuery(loadOrders);
+
+  const execLogs = execData?.logs ?? [];
+  const execTotal = execData?.total ?? 0;
+  const orders = ordersData?.orders ?? [];
+  const orderTotal = ordersData?.total ?? 0;
+
+  const title = useMemo(() => {
+    const name = String((schedule as any)?.name || '').trim();
+    return name ? t('strategy.scheduleLogs.titleWithName', { name }) : t('strategy.scheduleLogs.title');
+  }, [schedule, t]);
+
+  const listError = scheduleError || execError || ordersError;
+  const listErrorMessage = scheduleError
+    ? getErrorMessage(scheduleError, t('common.loadingFailed'))
+    : execError
+      ? getErrorMessage(execError, t('common.loadingFailed'))
+      : ordersError
+        ? getErrorMessage(ordersError, t('common.loadingFailed'))
+        : '';
+
+  const refreshAll = useCallback(() => {
     if (!scheduleId) {
       message.error(t('strategy.scheduleLogs.messages.missingScheduleId'));
       return;
     }
-    setLoading(true);
-    try {
-      await Promise.all([
-        refreshSchedule(),
-        refreshExec(),
-        refreshOrders(),
-      ]);
-    } catch (e: any) {
-      message.error(e?.message || t('common.loadingFailed'));
-    } finally {
-      setLoading(false);
-    }
-  }, [scheduleId, t, refreshSchedule, refreshExec, refreshOrders]);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  useEffect(() => {
-    if (activeTab === 'exec') void refreshExec();
-  }, [activeTab, refreshExec]);
-
-  useEffect(() => {
-    if (activeTab === 'orders') void refreshOrders();
-  }, [activeTab, refreshOrders]);
+    refetchSchedule();
+    refetchExec();
+    refetchOrders();
+  }, [scheduleId, t, refetchSchedule, refetchExec, refetchOrders]);
 
   const execColumns: ColumnsType<any> = [
     {
@@ -341,6 +347,18 @@ export default function StrategyScheduleLogsPage() {
 
   return (
     <Space orientation="vertical" style={{ width: '100%' }} size={16}>
+      {listError ? (
+        <Alert
+          type="error"
+          showIcon
+          message={listErrorMessage}
+          action={
+            <Button size="small" onClick={() => refreshAll()}>
+              {t('common.refresh')}
+            </Button>
+          }
+        />
+      ) : null}
       <Card>
         <Space align="start" style={{ width: '100%', justifyContent: 'space-between' }}>
           <Space orientation="vertical" size={4}>
@@ -349,17 +367,22 @@ export default function StrategyScheduleLogsPage() {
           </Space>
           <Space>
             <Button onClick={() => navigate('/strategy/schedules')}>{t('common.back')}</Button>
-            <Button onClick={() => void refresh()} loading={loading}>{t('common.refresh')}</Button>
+            <Button
+              onClick={() => refreshAll()}
+              loading={scheduleLoading || execLoading || ordersLoading}
+            >
+              {t('common.refresh')}
+            </Button>
           </Space>
         </Space>
 
         <Descriptions size="small" column={2} style={{ marginTop: 16 }}>
-          <Descriptions.Item label={t('strategy.scheduleLogs.summary.name')}>{schedule?.name || '-'}</Descriptions.Item>
-          <Descriptions.Item label={t('strategy.scheduleLogs.summary.status')}>{schedule?.isActive ? <Tag color="green">{t('strategy.schedules.status.running')}</Tag> : <Tag>{t('strategy.schedules.status.disabled')}</Tag>}</Descriptions.Item>
-          <Descriptions.Item label={t('strategy.scheduleLogs.summary.trade')}>{`${schedule?.symbol || '-'} / ${schedule?.timeframe || '-'}`}</Descriptions.Item>
-          <Descriptions.Item label={t('strategy.scheduleLogs.summary.enableCount')}>{typeof schedule?.enableCount === 'number' ? schedule.enableCount : '-'}</Descriptions.Item>
-          <Descriptions.Item label={t('strategy.scheduleLogs.summary.lastRun')}>{formatTime(schedule?.lastRunAt)}</Descriptions.Item>
-          <Descriptions.Item label={t('strategy.scheduleLogs.summary.lastError')}>{String(schedule?.lastError || '').trim() || '-'}</Descriptions.Item>
+          <Descriptions.Item label={t('strategy.scheduleLogs.summary.name')}>{(schedule as any)?.name || '-'}</Descriptions.Item>
+          <Descriptions.Item label={t('strategy.scheduleLogs.summary.status')}>{(schedule as any)?.isActive ? <Tag color="green">{t('strategy.schedules.status.running')}</Tag> : <Tag>{t('strategy.schedules.status.disabled')}</Tag>}</Descriptions.Item>
+          <Descriptions.Item label={t('strategy.scheduleLogs.summary.trade')}>{`${(schedule as any)?.symbol || '-'} / ${(schedule as any)?.timeframe || '-'}`}</Descriptions.Item>
+          <Descriptions.Item label={t('strategy.scheduleLogs.summary.enableCount')}>{typeof (schedule as any)?.enableCount === 'number' ? (schedule as any).enableCount : '-'}</Descriptions.Item>
+          <Descriptions.Item label={t('strategy.scheduleLogs.summary.lastRun')}>{formatTime((schedule as any)?.lastRunAt)}</Descriptions.Item>
+          <Descriptions.Item label={t('strategy.scheduleLogs.summary.lastError')}>{String((schedule as any)?.lastError || '').trim() || '-'}</Descriptions.Item>
         </Descriptions>
       </Card>
 
@@ -375,7 +398,7 @@ export default function StrategyScheduleLogsPage() {
                 <Table
                   scroll={{ x: "max-content" }}
                   rowKey={(r) => String((r as any)?.id || '')}
-                  loading={loading}
+                  loading={execLoading}
                   columns={execColumns}
                   dataSource={execLogs}
                   pagination={{
@@ -398,7 +421,7 @@ export default function StrategyScheduleLogsPage() {
                 <Table
                   scroll={{ x: "max-content" }}
                   rowKey={(r) => String(r.id || r.ticket)}
-                  loading={loading}
+                  loading={ordersLoading}
                   columns={orderColumns}
                   dataSource={orders}
                   pagination={{

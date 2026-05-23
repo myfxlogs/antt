@@ -2,6 +2,7 @@ import numpy as np
 
 from app.schemas import (
     MACDSignal,
+    MarketRegimeContext,
     MASignal,
     ObjectiveScoreRequest,
     ObjectiveScoreResponse,
@@ -19,7 +20,7 @@ def calculate_objective_score(req: ObjectiveScoreRequest) -> ObjectiveScoreRespo
             macd=MACDSignal(value=0.0, signal_line=0.0, histogram=0.0, signal="neutral", trend="consolidating"),
             ma=MASignal(ma5=last, ma10=last, ma20=last, trend="sideways"),
         )
-        return ObjectiveScoreResponse(decision="HOLD", overall_score=0.0, technical_score=0.0, signals=sigs)
+        return ObjectiveScoreResponse(decision="HOLD", overall_score=0.0, technical_score=0.0, regime_fit_score=0.0, signals=sigs)
 
     prices = np.asarray(closes, dtype=float)
     rsi_val = _rsi(prices, 14)
@@ -74,12 +75,73 @@ def calculate_objective_score(req: ObjectiveScoreRequest) -> ObjectiveScoreRespo
 
     score = _score(rsi_flag, macd_flag, ma_trend)
     decision = "BUY" if score >= 20 else "SELL" if score <= -20 else "HOLD"
+
+    regime_fit = _regime_fit_score(rsi_flag, macd_flag, ma_trend, req.market_regime)
+
     return ObjectiveScoreResponse(
         decision=decision,
         overall_score=score,
         technical_score=score,
+        regime_fit_score=regime_fit,
         signals=ObjectiveSignals(rsi=rsi_sig, macd=macd_sig, ma=ma_sig),
     )
+
+
+def _regime_fit_score(
+    rsi_flag: str,
+    macd_flag: str,
+    ma_trend: str,
+    regime: MarketRegimeContext | None,
+) -> float:
+    """Compute regime fit score (0.0 to 1.0).
+
+    Measures how well the current technical signals align with the market regime:
+    - Trending markets: biased toward directional confirming signals
+    - High volatility: biased toward neutral/mean-reversion signals
+    - Range markets: biased toward overbought/oversold signals
+    """
+    if regime is None or not regime.regime:
+        return 0.5
+
+    r = regime.regime
+    fit = 0.5
+
+    if r in ("trend_up", "trend_down"):
+        # In trending markets, directional MA alignment is favorable
+        if r == "trend_up":
+            if ma_trend in ("strong_uptrend", "uptrend"):
+                fit += 0.25
+            elif ma_trend in ("strong_downtrend", "downtrend"):
+                fit -= 0.15
+        elif r == "trend_down":
+            if ma_trend in ("strong_downtrend", "downtrend"):
+                fit += 0.25
+            elif ma_trend in ("strong_uptrend", "uptrend"):
+                fit -= 0.15
+        # MACD confirming trend direction is positive
+        if (r == "trend_up" and macd_flag == "bullish") or (r == "trend_down" and macd_flag == "bearish"):
+            fit += 0.15
+        elif (r == "trend_up" and macd_flag == "bearish") or (r == "trend_down" and macd_flag == "bullish"):
+            fit -= 0.15
+    elif r == "high_volatility":
+        # In high volatility, neutral/defensive RSI is favorable
+        if rsi_flag == "neutral":
+            fit += 0.15
+        elif rsi_flag == "overbought":
+            fit -= 0.15
+        # Mean-reversion favoring signal
+        if macd_flag == "neutral":
+            fit += 0.1
+    elif r == "range":
+        # In range markets, overbought/oversold reversal signals are favorable
+        if rsi_flag == "oversold":
+            fit += 0.2
+        elif rsi_flag == "overbought":
+            fit -= 0.2
+        if macd_flag == "neutral":
+            fit += 0.1
+
+    return max(0.0, min(1.0, fit))
 
 
 def _rsi(arr, period=14):

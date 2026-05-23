@@ -39,12 +39,12 @@ func (s *StreamService) ensureAccountStream(ctx context.Context, account *model.
 	if !exists {
 		accountStreamCtx, accountStreamCancel := context.WithCancel(context.Background())
 		accountStream = &AccountStream{
-			AccountID:   accountID,
-			Subscribers: make(map[string]*StreamSubscriber),
+			AccountID:    accountID,
+			Subscribers:  make(map[string]*StreamSubscriber),
 			profitNotify: make(chan struct{}, 1),
-			orderNotify: make(chan struct{}, 1),
+			orderNotify:  make(chan struct{}, 1),
 			streamEnabled: map[string]bool{
-				"quote":  false,  // QuoteStream 已禁用
+				"quote":  false, // QuoteStream 已禁用
 				"order":  true,
 				"profit": true,
 			},

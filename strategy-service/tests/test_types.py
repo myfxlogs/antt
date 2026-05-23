@@ -153,6 +153,13 @@ def test_risk_assessment_default_lists_are_independent():
     assert r2.warnings == []  # default_factory produced distinct lists
 
 
+def test_risk_assessment_decisions_lists_are_independent():
+    r1 = RiskAssessment()
+    r2 = RiskAssessment()
+    r1.decisions.append({"code": "X"})
+    assert r2.decisions == []
+
+
 def test_run_snapshot_defaults():
     s = RunSnapshot()
     assert s.code_sha256 == ""

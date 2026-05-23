@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+import "research_common.proto";
+
+// ── Paper trading run ──
+message PaperTradingRun {
+  string id = 1;
+  string subject_kind = 2;     // factor | signal | model
+  string subject_id = 3;
+  google.protobuf.Timestamp start_at = 4;
+  optional google.protobuf.Timestamp end_at = 5;
+  string metrics_json = 6;     // daily-updated metrics
+  string status = 7;           // running | completed | failed
+  string bias_vs_backtest_json = 8;  // sharpe/dd deviation
+}
+
+// ── Start / Stop ──
+message StartPaperTradingRequest {
+  string subject_kind = 1;
+  string subject_id = 2;
+  int32 duration_days = 3;     // default 30
+  string hypothesis_id = 4;
+}
+message StartPaperTradingResponse {
+  PaperTradingRun run = 1;
+}
+
+message StopPaperTradingRequest {
+  string run_id = 1;
+}
+message StopPaperTradingResponse {
+  PaperTradingRun run = 1;
+}
+
+// ── List / Get ──
+message ListPaperTradingRequest {
+  optional string subject_kind = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListPaperTradingResponse {
+  repeated PaperTradingRun runs = 1;
+}
+
+message GetPaperTradingRequest {
+  string run_id = 1;
+}
+message GetPaperTradingResponse {
+  PaperTradingRun run = 1;
+}
+
+// ── Stream paper trading events ──
+message StreamPaperTradingRequest {
+  string run_id = 1;
+}
+message PaperTradingEvent {
+  string run_id = 1;
+  string status = 2;
+  string metrics_json = 3;
+  bool is_terminal = 4;
+}
+
+// ── Production approval ──
+message RequestProductionApprovalRequest {
+  string subject_kind = 1;
+  string subject_id = 2;
+  string paper_trading_run_id = 3;
+}
+message RequestProductionApprovalResponse {}
+
+message ApproveProductionRequest {
+  string subject_kind = 1;
+  string subject_id = 2;
+}
+message ApproveProductionResponse {}
+
+// ── Service ──
+service ResearchPaperTradingService {
+  rpc StartPaperTrading(StartPaperTradingRequest) returns (StartPaperTradingResponse);
+  rpc StopPaperTrading(StopPaperTradingRequest) returns (StopPaperTradingResponse);
+  rpc GetPaperTrading(GetPaperTradingRequest) returns (GetPaperTradingResponse);
+  rpc ListPaperTrading(ListPaperTradingRequest) returns (ListPaperTradingResponse);
+  rpc StreamPaperTrading(StreamPaperTradingRequest) returns (stream PaperTradingEvent);
+  rpc RequestProductionApproval(RequestProductionApprovalRequest) returns (RequestProductionApprovalResponse);
+  rpc ApproveProduction(ApproveProductionRequest) returns (ApproveProductionResponse);
+}

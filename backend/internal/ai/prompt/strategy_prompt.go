@@ -16,6 +16,9 @@ const StrategySystemPrompt = `你是一个专业的 MetaTrader 量化交易策�
 2. 必须定义 run(context) 函数，返回信号字典
 3. 禁止 import 任何模块
 4. 禁止使用 global/nonlocal、eval、exec、open 等危险调用
+5. 文件顶部必须包含策略类型元数据（母方案 §8.3），至少一行注释，例如：
+   # @strategyType SignalStrategy
+   建议同时给出 # @name、# @description、# @param、# @risk 等注释，便于 IDE 与回测侧解析
 
 ## 可用的内置函数（MQL 风格，直接调用无需 import）
 

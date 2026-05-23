@@ -8,8 +8,24 @@ import "google/protobuf/timestamp.proto";
 option go_package = "anttrader/gen/proto;antrader";
 
 service MarketRegimeService {
+  // Detection & query
   rpc DetectMarketRegime(DetectMarketRegimeRequest) returns (MarketRegime);
   rpc GetMarketRegime(GetMarketRegimeRequest) returns (MarketRegime);
+
+  // Model version management
+  rpc ListMarketRegimeModels(ListMarketRegimeModelsRequest) returns (ListMarketRegimeModelsResponse);
+  rpc GetMarketRegimeModel(GetMarketRegimeModelRequest) returns (MarketRegimeModel);
+  rpc CreateMarketRegimeModel(CreateMarketRegimeModelRequest) returns (MarketRegimeModel);
+  rpc UpdateMarketRegimeModelConfig(UpdateMarketRegimeModelConfigRequest) returns (MarketRegimeModel);
+  rpc ActivateMarketRegimeModel(ActivateMarketRegimeModelRequest) returns (MarketRegimeModel);
+  rpc ArchiveMarketRegimeModel(ArchiveMarketRegimeModelRequest) returns (MarketRegimeModel);
+  rpc RollbackMarketRegimeModel(RollbackMarketRegimeModelRequest) returns (MarketRegimeModel);
+
+  // Simplified parameter scanning (replaces async training jobs)
+  rpc ScanRegimeThresholds(ScanRegimeThresholdsRequest) returns (ScanRegimeThresholdsResponse);
+
+  // Built-in indicator suggestion (replaces AI custom indicator generation)
+  rpc DescribeMarketFeatures(DescribeMarketFeaturesRequest) returns (DescribeMarketFeaturesResponse);
 }
 
 message MarketRegime {
@@ -26,6 +42,8 @@ message MarketRegime {
   google.protobuf.Timestamp to = 11;
   string model_version = 12;
   google.protobuf.Timestamp created_at = 13;
+  string model_id = 14;
+  string inference_source = 15;
 }
 
 message MarketRegimeSegment {
@@ -35,6 +53,25 @@ message MarketRegimeSegment {
   double confidence = 4;
 }
 
+message MarketRegimeModel {
+  string id = 1;
+  string user_id = 2;
+  string name = 3;
+  string version = 4;
+  string model_type = 5;
+  string status = 6;
+  google.protobuf.Struct config_json = 7;
+  google.protobuf.Struct feature_schema_json = 8;
+  google.protobuf.Struct label_schema_json = 9;
+  google.protobuf.Struct metrics_json = 10;
+  string description = 11;
+  string created_by = 12;
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+  google.protobuf.Timestamp activated_at = 15;
+  string artifact_uri = 16;
+}
+
 message DetectMarketRegimeRequest {
   string account_id = 1;
   string symbol = 2;
@@ -42,8 +79,98 @@ message DetectMarketRegimeRequest {
   google.protobuf.Timestamp from = 4;
   google.protobuf.Timestamp to = 5;
   int32 count = 6;
+  // Required (non-empty): UUID of caller-owned rule model; server rejects empty model_id.
+  string model_id = 7;
 }
 
 message GetMarketRegimeRequest {
   string regime_id = 1;
+}
+
+// Model management requests
+message ListMarketRegimeModelsRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+
+message ListMarketRegimeModelsResponse {
+  repeated MarketRegimeModel models = 1;
+}
+
+message GetMarketRegimeModelRequest {
+  string model_id = 1;
+}
+
+message CreateMarketRegimeModelRequest {
+  string name = 1;
+  string model_type = 2;
+  google.protobuf.Struct config_json = 3;
+  string description = 4;
+}
+
+message UpdateMarketRegimeModelConfigRequest {
+  string model_id = 1;
+  google.protobuf.Struct config_json = 2;
+}
+
+message ActivateMarketRegimeModelRequest {
+  string model_id = 1;
+}
+
+message ArchiveMarketRegimeModelRequest {
+  string model_id = 1;
+}
+
+message RollbackMarketRegimeModelRequest {
+  string model_id = 1;
+}
+
+// ==================== Simplified Parameter Scanning ====================
+
+message ScanRegimeThresholdsRequest {
+  string account_id = 1;
+  string symbol = 2;
+  string timeframe = 3;
+  google.protobuf.Timestamp from = 4;
+  google.protobuf.Timestamp to = 5;
+  int32 count = 6;         // default 120
+  int32 top_n = 7;         // default 10
+}
+
+message ScannedThreshold {
+  double trend_efficiency_threshold = 1;
+  double trend_return_threshold = 2;
+  double high_volatility_threshold = 3;
+  double average_range_threshold = 4;
+  double confidence_base = 5;
+  double confidence_efficiency_weight = 6;
+  double confidence_volatility_weight = 7;
+  double confidence_cap = 8;
+  double score = 9;        // higher = better
+  string label = 10;       // human-readable summary
+}
+
+message ScanRegimeThresholdsResponse {
+  string symbol = 1;
+  string timeframe = 2;
+  int32 bars = 3;
+  repeated ScannedThreshold results = 4;
+}
+
+// ==================== Built-in Indicator Suggestion ====================
+
+message DescribeMarketFeaturesRequest {
+  string query = 1;  // natural language description, e.g. "我想监控突破强度"
+}
+
+message SuggestedIndicator {
+  string key = 1;          // indicator key, e.g. "bollinger_bandwidth"
+  string name = 2;         // display name, e.g. "布林带宽度"
+  string description = 3;  // what it measures
+  string reason = 4;       // why suggested for this query
+}
+
+message DescribeMarketFeaturesResponse {
+  repeated SuggestedIndicator indicators = 1;
+  string summary = 2;  // natural language summary of recommendations
 }

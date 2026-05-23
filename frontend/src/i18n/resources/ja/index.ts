@@ -10,6 +10,9 @@ import aiStore from './ai_store';
 import analytics from './analytics';
 import logs from './logs';
 import strategy from './strategy';
+import research from './research';
+import indicatorComposer from './indicatorComposer';
+import product from './product';
 import zhCN from '../zh-cn/index';
 import { mergeResources } from '../merge';
 
@@ -26,6 +29,9 @@ const ja = mergeResources(
   analytics,
   logs,
   strategy,
+  research,
+  indicatorComposer,
+  product,
   { admin: zhCN.admin },
 ) as const;
 

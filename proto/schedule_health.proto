@@ -20,6 +20,19 @@ message GetScheduleHealthResponse {
   ScheduleHealthSummary summary = 1;
   repeated ScheduleHealthRunLog run_logs = 2;
   repeated ScheduleHealthOrder orders = 3;
+  MarketRegimeInfo market_regime = 4;
+}
+
+message MarketRegimeInfo {
+  string regime = 1;
+  double confidence = 2;
+  string model_version = 3;
+  repeated string strategy_families = 4;
+  google.protobuf.Timestamp created_at = 5;
+  string previous_regime = 6;      // detected transition if different from regime
+  bool regime_changed = 7;         // true when previous_regime != regime
+  string strategy_fit_note = 8;    // hint about current strategy fit
+  repeated string drift_warnings = 9; // indicator drift alerts
 }
 
 message ScheduleHealthSummary {

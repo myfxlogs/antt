@@ -29,6 +29,8 @@ service DebateV2Service {
   rpc ListDebateV2Sessions(ListDebateV2SessionsRequest) returns (ListDebateV2SessionsResponse);
   rpc GetDebateV2Session(GetDebateV2SessionRequest) returns (DebateV2Session);
   rpc DeleteDebateV2Session(DeleteDebateV2SessionRequest) returns (google.protobuf.Empty);
+  // Short-lived token for EventSource (GET SSE cannot send Authorization). Mint via Connect, pass as ?stream_token= on the job stream URL — do not put long-lived access_token in the query.
+  rpc IssueDebateV2JobStreamToken(IssueDebateV2JobStreamTokenRequest) returns (IssueDebateV2JobStreamTokenResponse);
 }
 
 message StartDebateV2Request {
@@ -112,4 +114,15 @@ message GetDebateV2SessionRequest {
 
 message DeleteDebateV2SessionRequest {
   string session_id = 1;
+}
+
+message IssueDebateV2JobStreamTokenRequest {
+  string job_id = 1;
+  // Must match the SSE path segment: "advance-jobs" | "chat-jobs".
+  string stream_kind = 2;
+}
+
+message IssueDebateV2JobStreamTokenResponse {
+  string stream_token = 1;
+  int64 expires_at_unix = 2;
 }

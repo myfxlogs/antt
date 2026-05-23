@@ -6,7 +6,7 @@ import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { BacktestMetrics } from "./common_pb";
 import { file_common } from "./common_pb";
-import type { BacktestRun } from "./backtest_run_pb";
+import type { BacktestRun, BacktestSplitMetrics } from "./backtest_run_pb";
 import { file_backtest_run } from "./backtest_run_pb";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file backtest_run_query.proto.
  */
 export const file_backtest_run_query: GenFile = /*@__PURE__*/
-  fileDesc("ChhiYWNrdGVzdF9ydW5fcXVlcnkucHJvdG8SCGFudHJhZGVyIicKFUdldEJhY2t0ZXN0UnVuUmVxdWVzdBIOCgZydW5faWQYASABKAkipgEKFkdldEJhY2t0ZXN0UnVuUmVzcG9uc2USIgoDcnVuGAEgASgLMhUuYW50cmFkZXIuQmFja3Rlc3RSdW4SKgoHbWV0cmljcxgCIAEoCzIZLmFudHJhZGVyLkJhY2t0ZXN0TWV0cmljcxIUCgxlcXVpdHlfY3VydmUYAyADKAESFwoKZGF0YXNldF9pZBgEIAEoCUgAiAEBQg0KC19kYXRhc2V0X2lkIikKF1dhdGNoQmFja3Rlc3RSdW5SZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCSJ5ChFCYWNrdGVzdFJ1blVwZGF0ZRIiCgNydW4YASABKAsyFS5hbnRyYWRlci5CYWNrdGVzdFJ1bhIqCgdtZXRyaWNzGAIgASgLMhkuYW50cmFkZXIuQmFja3Rlc3RNZXRyaWNzEhQKDGVxdWl0eV9jdXJ2ZRgDIAMoASJgChdMaXN0QmFja3Rlc3RSdW5zUmVxdWVzdBIXCgphY2NvdW50X2lkGAEgASgJSACIAQESDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFQg0KC19hY2NvdW50X2lkIj8KGExpc3RCYWNrdGVzdFJ1bnNSZXNwb25zZRIjCgRydW5zGAEgAygLMhUuYW50cmFkZXIuQmFja3Rlc3RSdW5CHlocYW50dHJhZGVyL2dlbi9wcm90bzthbnRyYWRlcmIGcHJvdG8z", [file_common, file_backtest_run]);
+  fileDesc("ChhiYWNrdGVzdF9ydW5fcXVlcnkucHJvdG8SCGFudHJhZGVyIicKFUdldEJhY2t0ZXN0UnVuUmVxdWVzdBIOCgZydW5faWQYASABKAki9AEKFkdldEJhY2t0ZXN0UnVuUmVzcG9uc2USIgoDcnVuGAEgASgLMhUuYW50cmFkZXIuQmFja3Rlc3RSdW4SKgoHbWV0cmljcxgCIAEoCzIZLmFudHJhZGVyLkJhY2t0ZXN0TWV0cmljcxIUCgxlcXVpdHlfY3VydmUYAyADKAESFwoKZGF0YXNldF9pZBgEIAEoCUgAiAEBEjoKDXNwbGl0X21ldHJpY3MYBSABKAsyHi5hbnRyYWRlci5CYWNrdGVzdFNwbGl0TWV0cmljc0gBiAEBQg0KC19kYXRhc2V0X2lkQhAKDl9zcGxpdF9tZXRyaWNzIikKF1dhdGNoQmFja3Rlc3RSdW5SZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCSLHAQoRQmFja3Rlc3RSdW5VcGRhdGUSIgoDcnVuGAEgASgLMhUuYW50cmFkZXIuQmFja3Rlc3RSdW4SKgoHbWV0cmljcxgCIAEoCzIZLmFudHJhZGVyLkJhY2t0ZXN0TWV0cmljcxIUCgxlcXVpdHlfY3VydmUYAyADKAESOgoNc3BsaXRfbWV0cmljcxgEIAEoCzIeLmFudHJhZGVyLkJhY2t0ZXN0U3BsaXRNZXRyaWNzSACIAQFCEAoOX3NwbGl0X21ldHJpY3MiYAoXTGlzdEJhY2t0ZXN0UnVuc1JlcXVlc3QSFwoKYWNjb3VudF9pZBgBIAEoCUgAiAEBEg0KBWxpbWl0GAIgASgFEg4KBm9mZnNldBgDIAEoBUINCgtfYWNjb3VudF9pZCI/ChhMaXN0QmFja3Rlc3RSdW5zUmVzcG9uc2USIwoEcnVucxgBIAMoCzIVLmFudHJhZGVyLkJhY2t0ZXN0UnVuQh5aHGFudHRyYWRlci9nZW4vcHJvdG87YW50cmFkZXJiBnByb3RvMw", [file_common, file_backtest_run]);
 
 /**
  * @generated from message antrader.GetBacktestRunRequest
@@ -56,6 +56,13 @@ export type GetBacktestRunResponse = Message<"antrader.GetBacktestRunResponse"> 
    * @generated from field: optional string dataset_id = 4;
    */
   datasetId?: string | undefined;
+
+  /**
+   * Sprint B: IS/OOS 分割指标
+   *
+   * @generated from field: optional antrader.BacktestSplitMetrics split_metrics = 5;
+   */
+  splitMetrics?: BacktestSplitMetrics | undefined;
 };
 
 /**
@@ -100,6 +107,13 @@ export type BacktestRunUpdate = Message<"antrader.BacktestRunUpdate"> & {
    * @generated from field: repeated double equity_curve = 3;
    */
   equityCurve: number[];
+
+  /**
+   * Sprint B: IS/OOS 分割指标
+   *
+   * @generated from field: optional antrader.BacktestSplitMetrics split_metrics = 4;
+   */
+  splitMetrics?: BacktestSplitMetrics | undefined;
 };
 
 /**

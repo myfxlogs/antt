@@ -1,6 +1,6 @@
 """Backtest runner: the tick-driven main loop.
 
-契约：docs/domains/backtest-system.md §7.4.3 · runner.py
+契约：docs/进行中/domains/backtest-system.md §7.4.3 · runner.py
 
 Orchestrates every engine module to produce a :py:class:`BacktestResult`.
 Keeps all cross-module wiring here so individual modules stay decoupled.

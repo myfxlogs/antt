@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+// OnboardingService persists per-user dismissals for dashboard onboarding cards
+// (母方案 §6.3). Completion booleans remain derived client-side from existing APIs.
+service OnboardingService {
+  rpc GetOnboardingProgress(GetOnboardingProgressRequest) returns (GetOnboardingProgressResponse);
+  rpc DismissOnboardingTask(DismissOnboardingTaskRequest) returns (DismissOnboardingTaskResponse);
+}
+
+message GetOnboardingProgressRequest {}
+
+message GetOnboardingProgressResponse {
+  // Stable keys: connect_account, ai_config, create_strategy, run_backtest, optimize_experiment, start_schedule
+  repeated string dismissed_task_keys = 1;
+}
+
+message DismissOnboardingTaskRequest {
+  string task_key = 1;
+}
+
+message DismissOnboardingTaskResponse {
+  repeated string dismissed_task_keys = 1;
+}

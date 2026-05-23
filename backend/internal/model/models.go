@@ -278,34 +278,34 @@ type MonthlyAnalysisBonus struct {
 }
 
 type DailyPnL struct {
-	Day                    string  `json:"day"`
-	DayNum                 int     `json:"day_num"`
-	Date                   string  `json:"date"`
-	PnL                    float64 `json:"pnl"`
-	Trades                 int     `json:"trades"`
-	Lots                   float64 `json:"lots"`
-	Balance                float64 `json:"balance"`
-	ProfitFactor           float64 `json:"profit_factor"`
-	MaxFloatingLossAmount  float64 `json:"max_floating_loss_amount"`
-	MaxFloatingLossRatio   float64 `json:"max_floating_loss_ratio"`
+	Day                     string  `json:"day"`
+	DayNum                  int     `json:"day_num"`
+	Date                    string  `json:"date"`
+	PnL                     float64 `json:"pnl"`
+	Trades                  int     `json:"trades"`
+	Lots                    float64 `json:"lots"`
+	Balance                 float64 `json:"balance"`
+	ProfitFactor            float64 `json:"profit_factor"`
+	MaxFloatingLossAmount   float64 `json:"max_floating_loss_amount"`
+	MaxFloatingLossRatio    float64 `json:"max_floating_loss_ratio"`
 	MaxFloatingProfitAmount float64 `json:"max_floating_profit_amount"`
-	MaxFloatingProfitRatio float64 `json:"max_floating_profit_ratio"`
+	MaxFloatingProfitRatio  float64 `json:"max_floating_profit_ratio"`
 }
 
 type HourlyStats struct {
-	Hour      string  `json:"hour"`
-	HourStart int     `json:"hour_start"`
-	Trades    int     `json:"trades"`
-	Profit    float64 `json:"profit"`
-	WinRate   float64 `json:"win_rate"`
-	AvgPnL    float64 `json:"avg_pnl"`
-	Lots                   float64 `json:"lots"`
-	Balance                float64 `json:"balance"`
-	ProfitFactor           float64 `json:"profit_factor"`
-	MaxFloatingLossAmount  float64 `json:"max_floating_loss_amount"`
-	MaxFloatingLossRatio   float64 `json:"max_floating_loss_ratio"`
+	Hour                    string  `json:"hour"`
+	HourStart               int     `json:"hour_start"`
+	Trades                  int     `json:"trades"`
+	Profit                  float64 `json:"profit"`
+	WinRate                 float64 `json:"win_rate"`
+	AvgPnL                  float64 `json:"avg_pnl"`
+	Lots                    float64 `json:"lots"`
+	Balance                 float64 `json:"balance"`
+	ProfitFactor            float64 `json:"profit_factor"`
+	MaxFloatingLossAmount   float64 `json:"max_floating_loss_amount"`
+	MaxFloatingLossRatio    float64 `json:"max_floating_loss_ratio"`
 	MaxFloatingProfitAmount float64 `json:"max_floating_profit_amount"`
-	MaxFloatingProfitRatio float64 `json:"max_floating_profit_ratio"`
+	MaxFloatingProfitRatio  float64 `json:"max_floating_profit_ratio"`
 }
 
 // WeekdayPnL aggregates closed trades by ISO weekday (1=Monday … 7=Sunday).

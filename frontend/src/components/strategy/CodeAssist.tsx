@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Form, Input, InputNumber, Space, Spin, Switch, Tag, message } from 'antd';
+import { Alert, Button, Col, Form, Input, InputNumber, Row, Space, Spin, Switch, Tag, message } from 'antd';
 import { BulbOutlined, RobotOutlined, SendOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { ConnectError } from '@connectrpc/connect';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 import { codeAssistApi, type CodeChatMessage, type RequiredParamSpec } from '@/client/codeAssist';
+import { getErrorMessage, isNoCodeAssistAiProviderMessage } from '@/utils/error';
 
 const { TextArea } = Input;
 
@@ -29,6 +32,10 @@ const PARAM_DESCRIPTION_RULES: Array<{ contains: string[]; i18nKey: string }> = 
 	{ contains: ['pct', 'percent', 'ratio'], i18nKey: 'genericPercent' },
 ];
 
+const CODE_ASSIST_AI_PLAYBOOK_LS = 'anttrader.strategy.codeAssist.aiRevise.playbook.v1.dismissed';
+const CODE_ASSIST_EXPLAIN_PLAYBOOK_LS = 'anttrader.strategy.codeAssist.explain.playbook.v1.dismissed';
+const CODE_ASSIST_REQUIRED_PLAYBOOK_LS = 'anttrader.strategy.codeAssist.requiredParams.playbook.v1.dismissed';
+
 const useParamDescription = () => {
 	const { t } = useTranslation();
 	return (key: string): string => {
@@ -51,6 +58,14 @@ export interface RequiredParamsFormProps {
 export const RequiredParamsForm: React.FC<RequiredParamsFormProps> = ({ parameters, values, onChange }) => {
 	const { t } = useTranslation();
 	const describe = useParamDescription();
+	const [requiredPlaybookOpen, setRequiredPlaybookOpen] = useState(() => {
+		if (typeof window === 'undefined') return true;
+		try {
+			return !localStorage.getItem(CODE_ASSIST_REQUIRED_PLAYBOOK_LS);
+		} catch {
+			return true;
+		}
+	});
 	const required = parameters.filter((p) => p.required);
 	const optional = parameters.filter((p) => !p.required);
 	if (parameters.length === 0) return null;
@@ -100,6 +115,24 @@ export const RequiredParamsForm: React.FC<RequiredParamsFormProps> = ({ paramete
 
 	return (
 		<div style={{ marginTop: 8 }}>
+			{requiredPlaybookOpen ? (
+				<Alert
+					type="info"
+					showIcon
+					closable
+					style={{ marginBottom: 8 }}
+					message={t('strategy.codeAssist.requiredParamsPlaybook.title')}
+					description={t('strategy.codeAssist.requiredParamsPlaybook.body')}
+					onClose={() => {
+						try {
+							localStorage.setItem(CODE_ASSIST_REQUIRED_PLAYBOOK_LS, '1');
+						} catch {
+							/* ignore */
+						}
+						setRequiredPlaybookOpen(false);
+					}}
+				/>
+			) : null}
 			{required.length > 0 && (
 				<Alert
 					type="warning"
@@ -119,27 +152,35 @@ export const RequiredParamsForm: React.FC<RequiredParamsFormProps> = ({ paramete
 				</div>
 			)}
 			<Form layout="vertical" style={{ marginTop: 4 }}>
-				{required.map((p) => (
-					<Form.Item
-						key={p.key}
-						label={
-							<Space>
-								<span style={{ fontFamily: 'monospace' }}>{p.key}</span>
-								<Tag color="red">{t('strategy.codeAssist.required', { defaultValue: 'required' })}</Tag>
-								{p.type ? <Tag>{p.type}</Tag> : null}
-								{p.suggested !== undefined && p.suggested !== null ? (
-									<Tag color="blue">
-										{t('strategy.codeAssist.suggested', { defaultValue: 'suggested' })}: {String(p.suggested)}
-									</Tag>
-								) : null}
-							</Space>
-						}
-						required
-						extra={describe(p.key) || undefined}
-					>
-						{renderInput(p)}
-					</Form.Item>
-				))}
+				{Array.from({ length: Math.ceil(required.length / 4) }, (_, rowIdx) => {
+					const row = required.slice(rowIdx * 4, rowIdx * 4 + 4);
+					return (
+						<Row gutter={12} key={`req-r${rowIdx}`}>
+							{row.map((p) => (
+								<Col span={6} key={p.key}>
+									<Form.Item
+										label={
+											<Space size={2} wrap>
+												<span style={{ fontFamily: 'monospace' }}>{p.key}</span>
+												<Tag color="red">{t('strategy.codeAssist.required', { defaultValue: 'required' })}</Tag>
+												{p.type ? <Tag>{p.type}</Tag> : null}
+												{p.suggested !== undefined && p.suggested !== null ? (
+													<Tag color="blue">
+														{t('strategy.codeAssist.suggested', { defaultValue: 'suggested' })}: {String(p.suggested)}
+													</Tag>
+												) : null}
+											</Space>
+										}
+										required
+										extra={describe(p.key) || undefined}
+									>
+										{renderInput(p)}
+									</Form.Item>
+								</Col>
+							))}
+						</Row>
+					);
+				})}
 				{optional.length > 0 && (
 					<>
 						<Alert
@@ -152,25 +193,33 @@ export const RequiredParamsForm: React.FC<RequiredParamsFormProps> = ({ paramete
 									'These parameters already have defaults from the code. Leave a field blank to use the default, or override it for this run only — the saved strategy is not modified.',
 							})}
 						/>
-						{optional.map((p) => (
-							<Form.Item
-								key={p.key}
-								label={
-									<Space>
-										<span style={{ fontFamily: 'monospace' }}>{p.key}</span>
-										{p.type ? <Tag>{p.type}</Tag> : null}
-										{p.default !== undefined && p.default !== null ? (
-											<Tag color="default">
-												{t('strategy.codeAssist.defaultLabel', { defaultValue: 'default' })}: {String(p.default)}
-											</Tag>
-										) : null}
-									</Space>
-								}
-								extra={describe(p.key) || undefined}
-							>
-								{renderInput(p)}
-							</Form.Item>
-						))}
+						{Array.from({ length: Math.ceil(optional.length / 4) }, (_, rowIdx) => {
+							const row = optional.slice(rowIdx * 4, rowIdx * 4 + 4);
+							return (
+								<Row gutter={12} key={`opt-r${rowIdx}`}>
+									{row.map((p) => (
+										<Col span={6} key={p.key}>
+											<Form.Item
+												label={
+													<Space size={2} wrap>
+														<span style={{ fontFamily: 'monospace' }}>{p.key}</span>
+														{p.type ? <Tag>{p.type}</Tag> : null}
+														{p.default !== undefined && p.default !== null ? (
+															<Tag color="default">
+																{t('strategy.codeAssist.defaultLabel', { defaultValue: 'default' })}: {String(p.default)}
+															</Tag>
+														) : null}
+													</Space>
+												}
+												extra={describe(p.key) || undefined}
+											>
+												{renderInput(p)}
+											</Form.Item>
+										</Col>
+									))}
+								</Row>
+							);
+						})}
 					</>
 				)}
 			</Form>
@@ -187,19 +236,42 @@ export interface CodeExplainPanelProps {
 
 export const CodeExplainPanel: React.FC<CodeExplainPanelProps> = ({ code, autoOnMount }) => {
 	const { t, i18n } = useTranslation();
+	const navigate = useNavigate();
+	const [explainPlaybookOpen, setExplainPlaybookOpen] = useState(() => {
+		if (typeof window === 'undefined') return true;
+		try {
+			return !localStorage.getItem(CODE_ASSIST_EXPLAIN_PLAYBOOK_LS);
+		} catch {
+			return true;
+		}
+	});
 	const [loading, setLoading] = useState(false);
 	const [text, setText] = useState('');
 	const [error, setError] = useState('');
+	const [errorDetail, setErrorDetail] = useState<string | undefined>(undefined);
+	const [errorShowAiSettings, setErrorShowAiSettings] = useState(false);
 
 	const explain = async () => {
 		if (!code.trim()) return;
 		setLoading(true);
 		setError('');
+		setErrorDetail(undefined);
+		setErrorShowAiSettings(false);
 		try {
 			const out = await codeAssistApi.explain({ code, locale: i18n.language });
 			setText(out || '');
-		} catch (e: any) {
-			setError(String(e?.message || e || 'failed'));
+		} catch (e: unknown) {
+			const msg = getErrorMessage(
+				e,
+				t('strategy.codeAssist.explainFailed', { defaultValue: 'Could not explain code.' }),
+			);
+			setError(msg);
+			const ce = ConnectError.from(e);
+			const raw = String(ce.rawMessage ?? ce.message ?? '');
+			if (isNoCodeAssistAiProviderMessage(raw)) {
+				setErrorDetail(t('errors.codeAssist.no_provider_detail'));
+				setErrorShowAiSettings(true);
+			}
 		} finally {
 			setLoading(false);
 		}
@@ -207,23 +279,65 @@ export const CodeExplainPanel: React.FC<CodeExplainPanelProps> = ({ code, autoOn
 
 	useEffect(() => {
 		// Reset when code changes; only auto-explain if requested.
-		setText('');
-		setError('');
-		if (autoOnMount && code.trim()) {
-			void explain();
-		}
+		queueMicrotask(() => {
+			setText('');
+			setError('');
+			setErrorDetail(undefined);
+			setErrorShowAiSettings(false);
+			if (autoOnMount && code.trim()) {
+				void explain();
+			}
+		});
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [code]);
 
 	return (
 		<div style={{ marginTop: 8 }}>
+			{explainPlaybookOpen ? (
+				<Alert
+					type="info"
+					showIcon
+					closable
+					style={{ marginBottom: 8 }}
+					message={t('strategy.codeAssist.playbook.title')}
+					description={t('strategy.codeAssist.playbook.body')}
+					onClose={() => {
+						try {
+							localStorage.setItem(CODE_ASSIST_EXPLAIN_PLAYBOOK_LS, '1');
+						} catch {
+							/* ignore */
+						}
+						setExplainPlaybookOpen(false);
+					}}
+				/>
+			) : null}
 			<Space style={{ marginBottom: 8 }}>
 				<Button icon={<BulbOutlined />} onClick={() => void explain()} loading={loading} disabled={!code.trim()}>
 					{t('strategy.codeAssist.explain', { defaultValue: 'Explain code' })}
 				</Button>
 			</Space>
 			{loading && !text ? <Spin /> : null}
-			{error ? <Alert type="error" showIcon message={error} /> : null}
+			{error ? (
+				<Alert
+					className="at-responsive-alert"
+					type="error"
+					showIcon
+					message={error}
+					description={
+						errorDetail ? (
+							<div style={{ whiteSpace: 'pre-line', marginTop: 4 }}>{errorDetail}</div>
+						) : undefined
+					}
+					action={
+						errorShowAiSettings ? (
+							<Button size="small" type="primary" onClick={() => navigate('/ai/settings')}>
+								{t('strategy.codeAssist.openAiSettings', { defaultValue: 'Open AI Settings' })}
+							</Button>
+						) : undefined
+					}
+					style={{ marginBottom: 8 }}
+				/>
+			) : null}
 			{text ? (
 				<div
 					style={{
@@ -252,6 +366,14 @@ export interface AICodeReviseChatProps {
 
 export const AICodeReviseChat: React.FC<AICodeReviseChatProps> = ({ code, onApply }) => {
 	const { t, i18n } = useTranslation();
+	const [aiPlaybookOpen, setAiPlaybookOpen] = useState(() => {
+		if (typeof window === 'undefined') return true;
+		try {
+			return !localStorage.getItem(CODE_ASSIST_AI_PLAYBOOK_LS);
+		} catch {
+			return true;
+		}
+	});
 	const [history, setHistory] = useState<CodeChatMessage[]>([]);
 	const [draft, setDraft] = useState('');
 	const [loading, setLoading] = useState(false);
@@ -295,8 +417,10 @@ export const AICodeReviseChat: React.FC<AICodeReviseChatProps> = ({ code, onAppl
 					defaultValue: 'AI did not return a Python block. Try rephrasing.',
 				}));
 			}
-		} catch (e: any) {
-			message.error(String(e?.message || e || 'failed'));
+		} catch (e: unknown) {
+			message.error(
+				getErrorMessage(e, t('strategy.codeAssist.reviseFailed', { defaultValue: 'AI revise failed.' })),
+			);
 		} finally {
 			setLoading(false);
 		}
@@ -317,7 +441,7 @@ export const AICodeReviseChat: React.FC<AICodeReviseChatProps> = ({ code, onAppl
 					}}
 				>
 					<b style={{ color: m.role === 'user' ? '#1677ff' : '#389e0d' }}>
-						{m.role === 'user' ? t('common.you', { defaultValue: 'You' }) : 'AI'}
+						{m.role === 'user' ? t('common.you', { defaultValue: 'You' }) : t('strategy.codeAssist.ai')}
 					</b>
 					<div>{m.content}</div>
 				</div>
@@ -327,6 +451,36 @@ export const AICodeReviseChat: React.FC<AICodeReviseChatProps> = ({ code, onAppl
 
 	return (
 		<div style={{ border: '1px solid #f0f0f0', borderRadius: 6, padding: 8, background: '#fff' }}>
+			{aiPlaybookOpen ? (
+				<Alert
+					type="info"
+					showIcon
+					closable
+					style={{ marginBottom: 8 }}
+					message={t('strategy.codeAssist.playbook.title')}
+					description={t('strategy.codeAssist.playbook.body')}
+					onClose={() => {
+						try {
+							localStorage.setItem(CODE_ASSIST_AI_PLAYBOOK_LS, '1');
+						} catch {
+							/* ignore */
+						}
+						setAiPlaybookOpen(false);
+					}}
+				/>
+			) : null}
+			<Alert
+				type="warning"
+				showIcon
+				style={{ marginBottom: 8 }}
+				message={t('strategy.codeAssist.tierGate.title', {
+					defaultValue: 'L1 Unary — scope limits',
+				})}
+				description={t('strategy.codeAssist.tierGate.body', {
+					defaultValue:
+						'This panel uses synchronous ReviseCode (L1): code edits only. Do not use it to publish templates, enable schedules, or place orders. Multi-round work belongs to Debate v2 (Job + SSE).',
+				})}
+			/>
 			<Space style={{ marginBottom: 6 }}>
 				<RobotOutlined />
 				<span>{t('strategy.codeAssist.aiReviseTitle', { defaultValue: 'AI assistant — revise code' })}</span>

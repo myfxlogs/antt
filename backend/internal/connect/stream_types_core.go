@@ -10,8 +10,8 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"anttrader/internal/config"
-	"anttrader/internal/coordination"
 	"anttrader/internal/connection"
+	"anttrader/internal/coordination"
 	"anttrader/internal/model"
 	"anttrader/internal/pkg/goroutine"
 	"anttrader/internal/repository"

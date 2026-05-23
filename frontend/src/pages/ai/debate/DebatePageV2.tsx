@@ -1,11 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Space, Steps, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAgentStore } from '../agentStore';
 import { useDebateFlow } from './flow/useDebateFlow';
 import { AgentSelectionStep, ChatStep, CodeStep } from './DebatePageV2Steps';
 
 const { Text } = Typography;
+
+const DEBATE_PLAYBOOK_LS = 'anttrader.ai.debate.playbook.v1.dismissed';
 
 /**
  * Phase 1 skeleton of the redesigned debate flow:
@@ -20,6 +23,17 @@ const { Text } = Typography;
  */
 export default function DebatePageV2() {
 	const { t } = useTranslation();
+	const navigate = useNavigate();
+	const [searchParams] = useSearchParams();
+	const returnTo = searchParams.get('returnTo');
+	const [debateGuideDismissed, setDebateGuideDismissed] = useState(() => {
+		if (typeof window === 'undefined') return false;
+		try {
+			return !!localStorage.getItem(DEBATE_PLAYBOOK_LS);
+		} catch {
+			return false;
+		}
+	});
 	const agentDefs = useAgentStore((s) => s.agentDefs);
 	const agentsLoading = useAgentStore((s) => s.loading);
 	const preloadAgents = useAgentStore((s) => s.preload);
@@ -55,6 +69,51 @@ export default function DebatePageV2() {
 					</Space>
 				)}
 			>
+				{!debateGuideDismissed ? (
+					<Alert
+						type="info"
+						showIcon
+						closable
+						style={{ marginBottom: 12 }}
+						message={t('ai.debate.v2.playbook.title')}
+						description={
+							<div style={{ whiteSpace: 'pre-line' }}>{t('ai.debate.v2.playbook.body')}</div>
+						}
+						onClose={() => {
+							try {
+								localStorage.setItem(DEBATE_PLAYBOOK_LS, '1');
+							} catch {
+								/* ignore */
+							}
+							setDebateGuideDismissed(true);
+						}}
+					/>
+				) : null}
+				{returnTo ? (
+					<Alert
+						type="info"
+						showIcon
+						style={{ marginBottom: 12 }}
+						message={t('ai.debate.v2.returnFromIde', { defaultValue: '从 Strategy IDE 跳转' })}
+						action={
+							<Button size="small" type="primary" onClick={() => navigate(returnTo)}>
+								{t('ai.debate.v2.backToIde', { defaultValue: '返回 IDE' })}
+							</Button>
+						}
+					/>
+				) : null}
+				<Alert
+					type="warning"
+					showIcon
+					style={{ marginBottom: 12 }}
+					message={t('ai.debate.v2.operationRiskTitle', { defaultValue: 'AI 能力与风险说明' })}
+					description={(
+						<ul style={{ margin: 0, paddingLeft: 20 }}>
+							<li>{t('ai.debate.v2.operationRiskBullet1', { defaultValue: '模型与专家输出仅为讨论草稿，不构成投资建议或收益承诺。' })}</li>
+							<li>{t('ai.debate.v2.operationRiskBullet2', { defaultValue: '生成代码须自行校验、回测并接入自有风控；实盘风险由你方承担。' })}</li>
+						</ul>
+					)}
+				/>
 				{showModelBanner ? (
 					<Alert
 						className="ai-gold-alert"

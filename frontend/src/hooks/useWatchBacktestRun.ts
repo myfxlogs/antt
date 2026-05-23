@@ -5,6 +5,7 @@ export type WatchBacktestState = {
 	run: any | null;
 	metrics: any | null;
 	equityCurve: number[];
+	splitMetrics: any | null;
 	loading: boolean;
 	error: string | null;
 	isTerminal: boolean;
@@ -18,16 +19,18 @@ export function useWatchBacktestRun(runId?: string | null): WatchBacktestState {
 	const [run, setRun] = useState<any | null>(null);
 	const [metrics, setMetrics] = useState<any | null>(null);
 	const [equityCurve, setEquityCurve] = useState<number[]>([]);
+	const [splitMetrics, _setSplitMetrics] = useState<any | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const stoppedRef = useRef(false);
-	const pollTimerRef = useRef<number | null>(null);
+	const POLL_MS = 2000;
+	const pollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	useEffect(() => {
 		stoppedRef.current = false;
 		if (!runId) {
-			if (pollTimerRef.current) {
-				window.clearInterval(pollTimerRef.current);
-				pollTimerRef.current = null;
+			if (pollTimeoutRef.current != null) {
+				window.clearTimeout(pollTimeoutRef.current);
+				pollTimeoutRef.current = null;
 			}
 			queueMicrotask(() => {
 				if (stoppedRef.current) return;
@@ -46,14 +49,17 @@ export function useWatchBacktestRun(runId?: string | null): WatchBacktestState {
 
 		let unsubscribe: (() => void) | null = null;
 		const stopPolling = () => {
-			if (pollTimerRef.current) {
-				window.clearInterval(pollTimerRef.current);
-				pollTimerRef.current = null;
+			if (pollTimeoutRef.current != null) {
+				window.clearTimeout(pollTimeoutRef.current);
+				pollTimeoutRef.current = null;
 			}
 		};
-		const startPolling = () => {
-			if (pollTimerRef.current) return;
-			pollTimerRef.current = window.setInterval(async () => {
+		/** Stream 失败后的 Unary 轮询：递归 setTimeout（与纲领「非 setInterval 主路径」一致；仍属 §2.1 登记降级）。 */
+		const schedulePoll = () => {
+			if (pollTimeoutRef.current != null || stoppedRef.current) return;
+			pollTimeoutRef.current = window.setTimeout(async () => {
+				pollTimeoutRef.current = null;
+				if (stoppedRef.current) return;
 				try {
 					const snapshot: any = await pythonStrategyApi.getBacktestRun(runId);
 					if (stoppedRef.current) return;
@@ -65,11 +71,18 @@ export function useWatchBacktestRun(runId?: string | null): WatchBacktestState {
 						unsubscribe?.();
 						unsubscribe = null;
 						stopPolling();
+						return;
 					}
 				} catch {
 					// ignore
 				}
-			}, 2000);
+				if (!stoppedRef.current) {
+					schedulePoll();
+				}
+			}, POLL_MS);
+		};
+		const startPolling = () => {
+			schedulePoll();
 		};
 
 		(async () => {
@@ -127,6 +140,7 @@ export function useWatchBacktestRun(runId?: string | null): WatchBacktestState {
 		run,
 		metrics,
 		equityCurve,
+		splitMetrics,
 		loading,
 		error,
 		isTerminal,

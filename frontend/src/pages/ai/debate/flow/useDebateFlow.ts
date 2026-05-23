@@ -146,11 +146,21 @@ export function useDebateFlow(): UseDebateFlowResult {
 
 	useEffect(() => {
 		if (modelWaitStartedAt == null || !modelWaitActive) return;
-		const tick = () =>
-			setModelWaitElapsedSeconds(Math.max(0, Math.floor((Date.now() - modelWaitStartedAt) / 1000)));
+		const startedAt = modelWaitStartedAt;
+		let id: ReturnType<typeof setTimeout> | null = null;
+		let cancelled = false;
+
+		const tick = () => {
+			if (cancelled) return;
+			setModelWaitElapsedSeconds(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
+			id = window.setTimeout(tick, 1000);
+		};
 		tick();
-		const timer = window.setInterval(tick, 1000);
-		return () => window.clearInterval(timer);
+
+		return () => {
+			cancelled = true;
+			if (id != null) window.clearTimeout(id);
+		};
 	}, [modelWaitStartedAt, modelWaitActive]);
 
 	const sessionStep: StepKey = useMemo(() => {

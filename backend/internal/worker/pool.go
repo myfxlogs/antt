@@ -14,22 +14,22 @@ import (
 type Task func(ctx context.Context) error
 
 type WorkerPool struct {
-	poolSize    int
-	taskQueue   chan Task
-	wg          sync.WaitGroup
-	ctx         context.Context
-	cancel      context.CancelFunc
-	mu          sync.RWMutex
-	running     bool
-	stats       *PoolStats
+	poolSize  int
+	taskQueue chan Task
+	wg        sync.WaitGroup
+	ctx       context.Context
+	cancel    context.CancelFunc
+	mu        sync.RWMutex
+	running   bool
+	stats     *PoolStats
 }
 
 type PoolStats struct {
-	mu          sync.RWMutex
-	TotalTasks  int64
-	Completed   int64
-	Failed      int64
-	QueueLength int64
+	mu            sync.RWMutex
+	TotalTasks    int64
+	Completed     int64
+	Failed        int64
+	QueueLength   int64
 	ActiveWorkers int64
 }
 
@@ -41,7 +41,7 @@ func NewWorkerPool(poolSize int, queueSize int) *WorkerPool {
 		taskQueue: make(chan Task, queueSize),
 		ctx:       ctx,
 		cancel:    cancel,
-		stats: &PoolStats{},
+		stats:     &PoolStats{},
 	}
 }
 
@@ -215,30 +215,30 @@ func (s *PoolStats) GetSuccessRate() float64 {
 }
 
 type StrategyTask struct {
-	UserID      string
-	AccountID   string
-	StrategyID  string
-	Prompt      string
-	ResultChan  chan<- string
-	ErrorChan   chan<- error
-	CreatedAt   time.Time
-	Timeout     time.Duration
+	UserID     string
+	AccountID  string
+	StrategyID string
+	Prompt     string
+	ResultChan chan<- string
+	ErrorChan  chan<- error
+	CreatedAt  time.Time
+	Timeout    time.Duration
 }
 
 type StrategyWorkerPool struct {
-	pool      *WorkerPool
-	ctx       context.Context
-	cancel    context.CancelFunc
-	wg        sync.WaitGroup
+	pool   *WorkerPool
+	ctx    context.Context
+	cancel context.CancelFunc
+	wg     sync.WaitGroup
 }
 
 func NewStrategyWorkerPool(poolSize int, queueSize int) *StrategyWorkerPool {
 	ctx, cancel := context.WithCancel(context.Background())
 
 	return &StrategyWorkerPool{
-		pool:      NewWorkerPool(poolSize, queueSize),
-		ctx:       ctx,
-		cancel:    cancel,
+		pool:   NewWorkerPool(poolSize, queueSize),
+		ctx:    ctx,
+		cancel: cancel,
 	}
 }
 

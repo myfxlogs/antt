@@ -12,6 +12,9 @@ import (
 
 	"anttrader/internal/pkg/secretbox"
 	"anttrader/internal/repository"
+	"anttrader/pkg/logger"
+
+	"go.uber.org/zap"
 )
 
 // defaultProviderSeeds 描述每个用户首次进 /ai/settings 时应自动创建的
@@ -117,25 +120,48 @@ func (s *Service) UpdateSecret(ctx context.Context, userID uuid.UUID, providerID
 func (s *Service) GetSecret(ctx context.Context, userID uuid.UUID, providerID string) (string, error) {
 	rec, err := s.repo.GetSecret(ctx, userID, providerID)
 	if err != nil {
+		logger.Warn("systemai.GetSecret: db read failed",
+			zap.String("user_id", userID.String()),
+			zap.String("provider_id", providerID),
+			zap.Error(err))
 		return "", err
 	}
 	if rec == nil {
+		logger.Warn("systemai.GetSecret: secret record is nil",
+			zap.String("user_id", userID.String()),
+			zap.String("provider_id", providerID))
 		return "", nil
 	}
 	if s.box == nil {
+		logger.Warn("systemai.GetSecret: secretbox not initialized (JWT secret empty?)",
+			zap.String("user_id", userID.String()),
+			zap.String("provider_id", providerID))
 		return "", errors.New("secret encryption is not initialized")
 	}
 	pt, err := s.box.Open(rec.Ciphertext, rec.Salt, rec.Nonce)
 	if err != nil {
+		logger.Warn("systemai.GetSecret: decryption failed (JWT secret changed?)",
+			zap.String("user_id", userID.String()),
+			zap.String("provider_id", providerID),
+			zap.Error(err))
 		return "", err
 	}
 	return string(pt), nil
 }
 
+// DiscoverModelsResult carries the full result of model discovery including per-model metadata.
+type DiscoverModelsResult struct {
+	Models               []string
+	DefaultModel         string
+	SuggestedMaxTokens   int32
+	SuggestedTimeoutSecs int32
+}
+
 // DiscoverModels calls the provider's /models endpoint and returns deduplicated
-// model IDs. The configured base_url and stored secret are used. The result is
-// NOT persisted here; the caller decides whether to write it back.
-func (s *Service) DiscoverModels(ctx context.Context, userID uuid.UUID, providerID string) ([]string, error) {
+// model IDs plus provider-suggested limits. The configured base_url and stored
+// secret are used. The result is NOT persisted here; the caller decides whether
+// to write it back.
+func (s *Service) DiscoverModels(ctx context.Context, userID uuid.UUID, providerID string) (*DiscoverModelsResult, error) {
 	cfg, err := s.repo.Get(ctx, userID, providerID)
 	if err != nil {
 		return nil, err
@@ -149,13 +175,62 @@ func (s *Service) DiscoverModels(ctx context.Context, userID uuid.UUID, provider
 	}
 	secret, _ := s.GetSecret(ctx, userID, providerID)
 
+	var models []string
+	var maxTokens int32
+
 	// Zhipu uses non-standard pagination; try its dedicated path first.
 	if providerID == "zhipu" {
-		if all, derr := fetchZhipuModels(ctx, base, secret); derr == nil && len(all) > 0 {
-			return all, nil
+		if all, mt, derr := fetchZhipuModels(ctx, base, secret); derr == nil && len(all) > 0 {
+			models = all
+			maxTokens = mt
 		}
 	}
-	return fetchOpenAIModels(ctx, base, secret)
+	if len(models) == 0 {
+		all, mt, ferr := fetchOpenAIModels(ctx, base, secret)
+		if ferr != nil {
+			return nil, ferr
+		}
+		models = all
+		maxTokens = mt
+	}
+
+	defaultModel := ""
+	if len(models) > 0 {
+		defaultModel = models[0]
+	}
+
+	// Derive suggested values from discovered metadata
+	suggestedMaxTokens := maxTokens
+	suggestedTimeout := suggestedTimeoutForProvider(providerID, maxTokens)
+
+	return &DiscoverModelsResult{
+		Models:               models,
+		DefaultModel:         defaultModel,
+		SuggestedMaxTokens:   suggestedMaxTokens,
+		SuggestedTimeoutSecs: suggestedTimeout,
+	}, nil
+}
+
+// suggestedTimeoutForProvider returns a sensible timeout based on provider characteristics
+// and the discovered max tokens. Providers known to be slower get higher timeouts.
+func suggestedTimeoutForProvider(providerID string, maxTokens int32) int32 {
+	base := int32(60)
+	switch providerID {
+	case "deepseek":
+		base = 120 // DeepSeek can be slow during peak
+	case "anthropic":
+		base = 90 // Claude thinking models need more time
+	case "openai_compatible":
+		base = 60
+	}
+	// If the model supports very large output, scale timeout accordingly
+	if maxTokens > 8192 {
+		base += 30
+	}
+	if maxTokens > 32768 {
+		base += 30
+	}
+	return base
 }
 
 // FriendlyError maps internal errors to user-readable Chinese messages so the

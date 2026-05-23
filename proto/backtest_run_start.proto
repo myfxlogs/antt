@@ -22,6 +22,11 @@ message StartBacktestRunRequest {
   // Phase B2: secondary symbols (same timeframe/account) whose K-lines are
   // fetched and exposed to the strategy via context['closes_by_symbol'].
   repeated string extra_symbols = 12;
+  optional double leverage = 13;
+  optional double contract_size = 14;
+  // Sprint B: OOS 分割比例（0.0~1.0），例如 0.3 表示最后 30% 为样本外验证期。
+  // 为 0 或未设置时仅计算全窗口指标，不产生分割指标。
+  optional double oos_split_ratio = 15;
 }
 
 message StartBacktestRunResponse {

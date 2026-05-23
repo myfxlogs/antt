@@ -1,7 +1,9 @@
-import { Alert, Card, Descriptions, Progress, Tag } from 'antd';
+import { Alert, Card, Descriptions, Progress, Tag, Typography } from 'antd';
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { BacktestRunStatus } from '@/gen/backtest_run_pb';
 import { useTranslation } from 'react-i18next';
+
+const { Text } = Typography;
 
 function backtestStatusLabel(status: string, t: (k: string) => string): string {
   const s = String(status || '').trim().toUpperCase();
@@ -48,6 +50,7 @@ export default function BacktestScoreCard(props: {
   metrics?: any;
   equityPoints?: number;
   equityCurve?: number[];
+  regimeAnalysis?: Record<string, any>;
   risk?: {
     loading?: boolean;
     score?: number;
@@ -58,7 +61,7 @@ export default function BacktestScoreCard(props: {
   };
 }) {
   const { t } = useTranslation();
-  const { runId: _runId, status, error, metrics, equityPoints, equityCurve, risk } = props;
+  const { runId: _runId, status, error, metrics, equityPoints, equityCurve, regimeAnalysis, risk } = props;
 
   const totalReturn = pickMetric(metrics, ['totalReturn', 'total_return']);
   const annualReturn = pickMetric(metrics, ['annualReturn', 'annual_return']);
@@ -113,6 +116,43 @@ export default function BacktestScoreCard(props: {
         )}
       </div>
 
+      {regimeAnalysis ? (
+        <div className="mt-3">
+          <Text strong style={{ fontSize: 13 }}>市场状态分析</Text>
+          <Descriptions className="mt-1" size="small" column={2} bordered>
+            <Descriptions.Item label="模型版本">{regimeAnalysis.model_version || '-'}</Descriptions.Item>
+            <Descriptions.Item label="总K线数">{regimeAnalysis.total_bars || '-'}</Descriptions.Item>
+            {regimeAnalysis.bar_counts ? (
+              <Descriptions.Item label="状态分布" span={2}>
+                {Object.entries(regimeAnalysis.bar_counts as Record<string, number>).map(([k, v]) => (
+                  <Tag key={k} style={{ marginRight: 8 }}>{k}: {v} bar{v !== 1 ? 's' : ''}</Tag>
+                ))}
+              </Descriptions.Item>
+            ) : null}
+          </Descriptions>
+          {regimeAnalysis.performance_by_regime ? (
+            <div className="mt-2">
+              <Text strong style={{ fontSize: 12 }}>各市场状态策略表现</Text>
+              {Object.entries(regimeAnalysis.performance_by_regime as Record<string, any>).map(([regime, stats]: [string, any]) => (
+                <Card key={regime} size="small" className="mt-1" title={<Tag color="blue">{regime}</Tag>}>
+                  <Descriptions size="small" column={3} bordered>
+                    <Descriptions.Item label="交易数">{stats.trade_count}</Descriptions.Item>
+                    <Descriptions.Item label="净收益">
+                      <Text type={stats.net_profit >= 0 ? 'success' : 'danger'}>
+                        {typeof stats.net_profit === 'number' ? stats.net_profit.toFixed(2) : '-'}
+                      </Text>
+                    </Descriptions.Item>
+                    <Descriptions.Item label="胜率">
+                      {typeof stats.win_rate === 'number' ? `${(stats.win_rate * 100).toFixed(1)}%` : '-'}
+                    </Descriptions.Item>
+                  </Descriptions>
+                </Card>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
       {metrics ? (
         <Descriptions className="mt-3" size="small" column={2} bordered>
           <Descriptions.Item label={t('ai.backtestScoreCard.metrics.totalReturn')}>
@@ -150,6 +190,8 @@ export default function BacktestScoreCard(props: {
           </ResponsiveContainer>
         </div>
       ) : null}
+
+      <Alert type="info" showIcon className="mt-3" title={t('product.compliance.oneLiner')} />
     </Card>
   );
 }

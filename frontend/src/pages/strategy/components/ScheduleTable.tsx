@@ -1,5 +1,6 @@
 import {
   Button,
+  Empty,
   Popconfirm,
   Space,
   Switch,
@@ -27,6 +28,7 @@ type Props = {
   onHealthCheck: (row: any) => void;
   onManualTrigger: (row: any) => void;
   onDelete: (row: any) => void;
+  onOpenCreate: () => void;
 };
 
 export default function ScheduleTable({
@@ -42,6 +44,7 @@ export default function ScheduleTable({
   onHealthCheck,
   onManualTrigger,
   onDelete,
+  onOpenCreate,
 }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -202,6 +205,28 @@ export default function ScheduleTable({
       ),
     },
   ];
+  const empty =
+    !loading && (schedules?.length ?? 0) === 0 ? (
+      <Empty
+        image={Empty.PRESENTED_IMAGE_SIMPLE}
+        description={
+          <Space orientation="vertical" size={4}>
+            <Text>{t("strategy.schedules.empty.description")}</Text>
+            <Text type="secondary">{t("strategy.schedules.empty.hint")}</Text>
+          </Space>
+        }
+      >
+        <Space wrap>
+          <Button type="primary" onClick={() => navigate("/strategy/templates")}>
+            {t("strategy.schedules.empty.ctaTemplates")}
+          </Button>
+          <Button onClick={onOpenCreate}>
+            {t("strategy.schedules.empty.ctaCreate")}
+          </Button>
+        </Space>
+      </Empty>
+    ) : undefined;
+
   return (
     <Table
       scroll={{ x: "max-content" }}
@@ -210,6 +235,7 @@ export default function ScheduleTable({
       dataSource={schedules}
       columns={columns}
       pagination={{ pageSize: 10 }}
+      locale={empty ? { emptyText: empty } : undefined}
     />
   );
 }

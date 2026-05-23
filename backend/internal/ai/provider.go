@@ -63,18 +63,18 @@ type AIProvider interface {
 type ProviderType string
 
 const (
-	ProviderZhipu        ProviderType = "zhipu"
-	ProviderDeepSeek     ProviderType = "deepseek"
-	ProviderCustom       ProviderType = "custom"
-	ProviderOpenAI       ProviderType = "openai"
-	ProviderMoonshot     ProviderType = "moonshot"
-	ProviderQwen         ProviderType = "qwen"
-	ProviderDoubao       ProviderType = "doubao"
-	ProviderOpenRouter   ProviderType = "openrouter"
-	ProviderMistral      ProviderType = "mistral"
-	ProviderGroq         ProviderType = "groq"
-	ProviderSiliconFlow  ProviderType = "siliconflow"
-	ProviderAnthropic    ProviderType = "anthropic"
+	ProviderZhipu       ProviderType = "zhipu"
+	ProviderDeepSeek    ProviderType = "deepseek"
+	ProviderCustom      ProviderType = "custom"
+	ProviderOpenAI      ProviderType = "openai"
+	ProviderMoonshot    ProviderType = "moonshot"
+	ProviderQwen        ProviderType = "qwen"
+	ProviderDoubao      ProviderType = "doubao"
+	ProviderOpenRouter  ProviderType = "openrouter"
+	ProviderMistral     ProviderType = "mistral"
+	ProviderGroq        ProviderType = "groq"
+	ProviderSiliconFlow ProviderType = "siliconflow"
+	ProviderAnthropic   ProviderType = "anthropic"
 )
 
 // IsValid 检查提供商类型是否有效

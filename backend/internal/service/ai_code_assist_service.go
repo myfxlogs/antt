@@ -19,7 +19,7 @@ import (
 
 // CodeChatMessage is one round of the small in-modal chat history.
 type CodeChatMessage struct {
-	Role    string `json:"role"`    // "user" | "assistant"
+	Role    string `json:"role"` // "user" | "assistant"
 	Content string `json:"content"`
 }
 
@@ -32,6 +32,17 @@ type AICodeAssistService struct {
 
 func NewAICodeAssistService(aiCfgSvc *AIConfigService) *AICodeAssistService {
 	return &AICodeAssistService{aiCfgSvc: aiCfgSvc}
+}
+
+// codeAssistLLMGates is appended to ReviseCode / ExplainCode system prompts (P3 §11.5 L1/L2).
+func codeAssistLLMGates() string {
+	return strings.Join([]string{
+		"[P3 LLM tier gates — L1/L2 synchronous Unary]",
+		"- Do NOT instruct the user or system to publish strategy templates, enable schedules, or place live orders.",
+		"- Do not emit executable order DSL, broker API calls, or requests for secrets/credentials.",
+		"- Multi-round / long-running strategy work belongs to Debate v2 (async Job + stream), not this RPC.",
+		"- CRITICAL: Output ONLY the raw Python code. Do NOT wrap it in ``` fences. If you must emit a fence, emit exactly one opening ```python and one closing ``` — NEVER nest additional ``` inside the code block.",
+	}, "\n")
 }
 
 func (s *AICodeAssistService) provider(ctx context.Context, userID uuid.UUID, role string) (ai.AIProvider, error) {
@@ -66,6 +77,7 @@ func (s *AICodeAssistService) ReviseCode(
 		[]UpstreamSummary{},
 		locale,
 	)
+	sys += "\n\n" + codeAssistLLMGates()
 
 	msgs := make([]ai.Message, 0, 4+len(history))
 	msgs = append(msgs, ai.Message{Role: "system", Content: sys})
@@ -76,7 +88,8 @@ func (s *AICodeAssistService) ReviseCode(
 		Role: "user",
 		Content: "Here is the current strategy code I want to revise:\n\n```python\n" +
 			strings.TrimSpace(code) + "\n```\n\nKeep its overall intent unless I explicitly ask otherwise. " +
-			"Output the FULL rewritten file, not a diff.",
+			"Output the FULL rewritten file, not a diff. " +
+			"CRITICAL: your reply must contain exactly ONE ```python fence — NEVER put additional ``` inside the code itself.",
 	})
 	for _, h := range history {
 		role := strings.ToLower(strings.TrimSpace(h.Role))
@@ -93,6 +106,7 @@ func (s *AICodeAssistService) ReviseCode(
 	}
 	text = strings.TrimSpace(resp.Content)
 	python = ExtractPythonBlockV2(text)
+	python = cleanPythonOutput(python)
 	return text, python, nil
 }
 
@@ -129,6 +143,8 @@ func (s *AICodeAssistService) ExplainCode(
 		languageHintV2(locale),
 		"- If the UI locale is not English and the code contains comments in another language, still reply in the UI locale.",
 		"- If you genuinely cannot reply in the UI locale, fall back to English rather than refusing.",
+		"",
+		codeAssistLLMGates(),
 	}, "\n")
 
 	usr := "Explain this strategy code:\n\n```python\n" + strings.TrimSpace(code) + "\n```"

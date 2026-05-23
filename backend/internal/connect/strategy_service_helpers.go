@@ -55,12 +55,12 @@ func scheduleConfigToMap(cfg *v1.ScheduleConfig) map[string]interface{} {
 		return map[string]interface{}{}
 	}
 	return map[string]interface{}{
-		"cron_expression": cfg.CronExpression,
-		"interval_ms":     cfg.IntervalMs,
-		"event_trigger":   cfg.EventTrigger,
-		"trigger_mode":    cfg.TriggerMode,
+		"cron_expression":             cfg.CronExpression,
+		"interval_ms":                 cfg.IntervalMs,
+		"event_trigger":               cfg.EventTrigger,
+		"trigger_mode":                cfg.TriggerMode,
 		"stable_override_interval_ms": cfg.StableOverrideIntervalMs,
-		"hf_cooldown_ms":  cfg.HfCooldownMs,
+		"hf_cooldown_ms":              cfg.HfCooldownMs,
 	}
 }
 

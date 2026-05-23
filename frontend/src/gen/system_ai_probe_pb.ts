@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file system_ai_probe.proto.
  */
 export const file_system_ai_probe: GenFile = /*@__PURE__*/
-  fileDesc("ChVzeXN0ZW1fYWlfcHJvYmUucHJvdG8SCGFudHJhZGVyIjQKHURpc2NvdmVyU3lzdGVtQUlNb2RlbHNSZXF1ZXN0EhMKC3Byb3ZpZGVyX2lkGAEgASgJIlwKHkRpc2NvdmVyU3lzdGVtQUlNb2RlbHNSZXNwb25zZRITCgtwcm92aWRlcl9pZBgBIAEoCRIOCgZtb2RlbHMYAiADKAkSFQoNZGVmYXVsdF9tb2RlbBgDIAEoCSI4CiFWYWxpZGF0ZVN5c3RlbUFJQ29ubmVjdGlvblJlcXVlc3QSEwoLcHJvdmlkZXJfaWQYASABKAkiWgoiVmFsaWRhdGVTeXN0ZW1BSUNvbm5lY3Rpb25SZXNwb25zZRITCgtwcm92aWRlcl9pZBgBIAEoCRIKCgJvaxgCIAEoCBITCgttb2RlbF9jb3VudBgDIAEoBUIeWhxhbnR0cmFkZXIvZ2VuL3Byb3RvO2FudHJhZGVyYgZwcm90bzM");
+  fileDesc("ChVzeXN0ZW1fYWlfcHJvYmUucHJvdG8SCGFudHJhZGVyIjQKHURpc2NvdmVyU3lzdGVtQUlNb2RlbHNSZXF1ZXN0EhMKC3Byb3ZpZGVyX2lkGAEgASgJIjIKCU1vZGVsTWV0YRIKCgJpZBgBIAEoCRIZChFtYXhfb3V0cHV0X3Rva2VucxgCIAEoBSLHAQoeRGlzY292ZXJTeXN0ZW1BSU1vZGVsc1Jlc3BvbnNlEhMKC3Byb3ZpZGVyX2lkGAEgASgJEg4KBm1vZGVscxgCIAMoCRIVCg1kZWZhdWx0X21vZGVsGAMgASgJEigKC21vZGVsX21ldGFzGAQgAygLMhMuYW50cmFkZXIuTW9kZWxNZXRhEhwKFHN1Z2dlc3RlZF9tYXhfdG9rZW5zGAUgASgFEiEKGXN1Z2dlc3RlZF90aW1lb3V0X3NlY29uZHMYBiABKAUiOAohVmFsaWRhdGVTeXN0ZW1BSUNvbm5lY3Rpb25SZXF1ZXN0EhMKC3Byb3ZpZGVyX2lkGAEgASgJIloKIlZhbGlkYXRlU3lzdGVtQUlDb25uZWN0aW9uUmVzcG9uc2USEwoLcHJvdmlkZXJfaWQYASABKAkSCgoCb2sYAiABKAgSEwoLbW9kZWxfY291bnQYAyABKAVCHlocYW50dHJhZGVyL2dlbi9wcm90bzthbnRyYWRlcmIGcHJvdG8z");
 
 /**
  * @generated from message antrader.DiscoverSystemAIModelsRequest
@@ -30,6 +30,33 @@ export const DiscoverSystemAIModelsRequestSchema: GenMessage<DiscoverSystemAIMod
   messageDesc(file_system_ai_probe, 0);
 
 /**
+ * ModelMeta carries per-model limits discovered from the provider's /models endpoint.
+ *
+ * @generated from message antrader.ModelMeta
+ */
+export type ModelMeta = Message<"antrader.ModelMeta"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * max_output_tokens is the model's maximum output token limit, if reported by the provider.
+   * 0 means not reported.
+   *
+   * @generated from field: int32 max_output_tokens = 2;
+   */
+  maxOutputTokens: number;
+};
+
+/**
+ * Describes the message antrader.ModelMeta.
+ * Use `create(ModelMetaSchema)` to create a new message.
+ */
+export const ModelMetaSchema: GenMessage<ModelMeta> = /*@__PURE__*/
+  messageDesc(file_system_ai_probe, 1);
+
+/**
  * @generated from message antrader.DiscoverSystemAIModelsResponse
  */
 export type DiscoverSystemAIModelsResponse = Message<"antrader.DiscoverSystemAIModelsResponse"> & {
@@ -47,6 +74,30 @@ export type DiscoverSystemAIModelsResponse = Message<"antrader.DiscoverSystemAIM
    * @generated from field: string default_model = 3;
    */
   defaultModel: string;
+
+  /**
+   * model_metas carries per-model metadata (e.g. token limits) where available.
+   * If the provider doesn't report metadata, this will be empty.
+   *
+   * @generated from field: repeated antrader.ModelMeta model_metas = 4;
+   */
+  modelMetas: ModelMeta[];
+
+  /**
+   * suggested_max_tokens is a sensible default derived from the most capable model's limit.
+   * 0 means no suggestion available.
+   *
+   * @generated from field: int32 suggested_max_tokens = 5;
+   */
+  suggestedMaxTokens: number;
+
+  /**
+   * suggested_timeout_seconds is a sensible default timeout based on provider characteristics.
+   * 0 means use the generic default.
+   *
+   * @generated from field: int32 suggested_timeout_seconds = 6;
+   */
+  suggestedTimeoutSeconds: number;
 };
 
 /**
@@ -54,7 +105,7 @@ export type DiscoverSystemAIModelsResponse = Message<"antrader.DiscoverSystemAIM
  * Use `create(DiscoverSystemAIModelsResponseSchema)` to create a new message.
  */
 export const DiscoverSystemAIModelsResponseSchema: GenMessage<DiscoverSystemAIModelsResponse> = /*@__PURE__*/
-  messageDesc(file_system_ai_probe, 1);
+  messageDesc(file_system_ai_probe, 2);
 
 /**
  * @generated from message antrader.ValidateSystemAIConnectionRequest
@@ -71,7 +122,7 @@ export type ValidateSystemAIConnectionRequest = Message<"antrader.ValidateSystem
  * Use `create(ValidateSystemAIConnectionRequestSchema)` to create a new message.
  */
 export const ValidateSystemAIConnectionRequestSchema: GenMessage<ValidateSystemAIConnectionRequest> = /*@__PURE__*/
-  messageDesc(file_system_ai_probe, 2);
+  messageDesc(file_system_ai_probe, 3);
 
 /**
  * @generated from message antrader.ValidateSystemAIConnectionResponse
@@ -98,5 +149,5 @@ export type ValidateSystemAIConnectionResponse = Message<"antrader.ValidateSyste
  * Use `create(ValidateSystemAIConnectionResponseSchema)` to create a new message.
  */
 export const ValidateSystemAIConnectionResponseSchema: GenMessage<ValidateSystemAIConnectionResponse> = /*@__PURE__*/
-  messageDesc(file_system_ai_probe, 3);
+  messageDesc(file_system_ai_probe, 4);
 

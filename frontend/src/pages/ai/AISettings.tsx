@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import {
   Alert,
   Button,
@@ -26,6 +26,8 @@ import {
   getDefaultAgentTemplates,
   mergeWithDefaultAgentTemplates,
 } from './defaultAgentTemplates';
+import { usePageQuery } from '@/hooks/usePageQuery';
+import { getErrorMessage } from '@/utils/error';
 
 const { Text } = Typography;
 
@@ -83,7 +85,6 @@ export default function AISettings() {
 
   const [agents, setAgentsState] = useState<AIAgentDefinitionView[]>([]);
   const [systemConfigs, setSystemConfigs] = useState<SystemAIConfig[]>([]);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [collapsedMap, setCollapsedMap] = useState<Record<string, boolean | undefined>>({});
 
@@ -105,30 +106,26 @@ export default function AISettings() {
   );
   const hasUsableModel = modelOptions.length > 0;
 
+  const loadPage = useCallback(
+    () =>
+      Promise.all([
+        aiApi.listAgents(),
+        listSystemAIConfigs()
+          .then((r) => r.items)
+          .catch(() => [] as SystemAIConfig[]),
+      ]).then(([list, sysList]) => ({ agents: list, systemConfigs: sysList })),
+    [],
+  );
+  const { data, loading, error, refetch } = usePageQuery(loadPage);
+
   useEffect(() => {
-    let mounted = true;
-    (async () => {
-      setLoading(true);
-      try {
-        const [list, sysList] = await Promise.all([
-          aiApi.listAgents(),
-          listSystemAIConfigs().then((r) => r.items).catch(() => [] as SystemAIConfig[]),
-        ]);
-        if (!mounted) return;
-        setAgentsState(list);
-        setSystemConfigs(sysList);
-        useAgentStore.getState().setAgents(list);
-      } catch (e: any) {
-        if (!mounted) return;
-        message.error(e?.message || t('ai.settings.agent.messages.saveFailed'));
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, [t]);
+    if (!data) return;
+    void Promise.resolve().then(() => {
+      setAgentsState(data.agents);
+      setSystemConfigs(data.systemConfigs);
+      useAgentStore.getState().setAgents(data.agents);
+    });
+  }, [data]);
 
   useEffect(() => {
     if (agents.length > prevCountRef.current && lastItemRef.current) {
@@ -196,10 +193,17 @@ export default function AISettings() {
     }
   };
 
-  if (loading) {
+  if (loading && !data) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Spin size="large" />
+      <div className="p-6">
+        <div className="mb-4">
+          <Typography.Title level={3} style={{ margin: 0 }}>
+            {t('ai.settings.pageTitle')}
+          </Typography.Title>
+        </div>
+        <div className="flex items-center justify-center py-12">
+          <Spin size="large" />
+        </div>
       </div>
     );
   }
@@ -211,6 +215,20 @@ export default function AISettings() {
           {t('ai.settings.pageTitle')}
         </Typography.Title>
       </div>
+
+      {error ? (
+        <Alert
+          type="error"
+          showIcon
+          className="mb-4"
+          message={getErrorMessage(error, t('ai.settings.agent.messages.saveFailed'))}
+          action={
+            <Button size="small" onClick={() => refetch()}>
+              {t('common.refresh')}
+            </Button>
+          }
+        />
+      ) : null}
 
       {!hasUsableModel ? (
         <Alert

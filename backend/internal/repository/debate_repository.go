@@ -15,18 +15,18 @@ import (
 
 // DebateSession represents a persisted multi-agent debate conversation.
 type DebateSession struct {
-	ID                     uuid.UUID      `db:"id" json:"id"`
-	UserID                 uuid.UUID      `db:"user_id" json:"userId"`
-	Title                  string         `db:"title" json:"title"`
-	Status                 string         `db:"status" json:"status"`
+	ID                     uuid.UUID         `db:"id" json:"id"`
+	UserID                 uuid.UUID         `db:"user_id" json:"userId"`
+	Title                  string            `db:"title" json:"title"`
+	Status                 string            `db:"status" json:"status"`
 	Agents                 model.StringArray `db:"agents" json:"agents"`
-	CurrentIntentTurnID    uuid.NullUUID  `db:"current_intent_turn_id" json:"currentIntentTurnId,omitempty"`
-	CurrentConsensusTurnID uuid.NullUUID  `db:"current_consensus_turn_id" json:"currentConsensusTurnId,omitempty"`
-	CurrentCodeTurnID      uuid.NullUUID  `db:"current_code_turn_id" json:"currentCodeTurnId,omitempty"`
-	TemplateID             sql.NullString `db:"template_id" json:"templateId,omitempty"`
-	ParamSchema            model.JSONB    `db:"param_schema" json:"paramSchema,omitempty"`
-	CreatedAt              time.Time      `db:"created_at" json:"createdAt"`
-	UpdatedAt              time.Time      `db:"updated_at" json:"updatedAt"`
+	CurrentIntentTurnID    uuid.NullUUID     `db:"current_intent_turn_id" json:"currentIntentTurnId,omitempty"`
+	CurrentConsensusTurnID uuid.NullUUID     `db:"current_consensus_turn_id" json:"currentConsensusTurnId,omitempty"`
+	CurrentCodeTurnID      uuid.NullUUID     `db:"current_code_turn_id" json:"currentCodeTurnId,omitempty"`
+	TemplateID             sql.NullString    `db:"template_id" json:"templateId,omitempty"`
+	ParamSchema            model.JSONB       `db:"param_schema" json:"paramSchema,omitempty"`
+	CreatedAt              time.Time         `db:"created_at" json:"createdAt"`
+	UpdatedAt              time.Time         `db:"updated_at" json:"updatedAt"`
 }
 
 // DebateTurn represents a single message / artifact within a debate session.

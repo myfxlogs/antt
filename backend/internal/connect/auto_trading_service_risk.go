@@ -176,11 +176,11 @@ func (s *AutoTradingService) CalculatePositionSize(ctx context.Context, req *con
 	}
 
 	result, err := s.autoTradingSvc.CalculatePositionSize(ctx, &model.PositionSizingRequest{
-		AccountID:       accountID,
-		Symbol:          req.Msg.Symbol,
-		AccountBalance:  req.Msg.AccountBalance,
-		StopLossPips:    req.Msg.StopLossPips,
-		RiskPercent:     req.Msg.RiskPercent,
+		AccountID:      accountID,
+		Symbol:         req.Msg.Symbol,
+		AccountBalance: req.Msg.AccountBalance,
+		StopLossPips:   req.Msg.StopLossPips,
+		RiskPercent:    req.Msg.RiskPercent,
 	})
 	if err != nil {
 		return nil, err

@@ -1,0 +1,71 @@
+.shell {
+  height: 100vh;
+  background: #141414;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 12px;
+  background: #1f1f1f;
+  border-bottom: 1px solid #303030;
+}
+
+.sidebar {
+  background: #1a1a1a !important;
+}
+
+.resourceMenu {
+  background: transparent;
+  border-right: none;
+}
+
+.workbench {
+  background: #141414;
+  min-height: 0;
+  overflow: auto;
+}
+
+.inspector {
+  background: #1a1a1a !important;
+  border-left: 1px solid #303030;
+}
+
+.inspectorContent {
+  padding: 16px;
+  color: #d9d9d9;
+}
+
+.inspectorContent h4 {
+  color: #e8e8e8;
+  margin-bottom: 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.muted {
+  color: #595959;
+  font-size: 12px;
+}
+
+.taskdock {
+  height: 28px;
+  background: #1a1a1a;
+  border-top: 1px solid #303030;
+}
+
+.taskdock :global(.ant-tabs-small > .ant-tabs-nav .ant-tabs-tab) {
+  font-size: 11px;
+  padding: 2px 8px;
+  color: #8c8c8c;
+}
+
+.taskContent {
+  padding: 4px 12px;
+  color: #595959;
+  font-size: 11px;
+  font-family: monospace;
+}

@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file backtest_run_start.proto.
  */
 export const file_backtest_run_start: GenFile = /*@__PURE__*/
-  fileDesc("ChhiYWNrdGVzdF9ydW5fc3RhcnQucHJvdG8SCGFudHJhZGVyIqsDChdTdGFydEJhY2t0ZXN0UnVuUmVxdWVzdBIMCgRjb2RlGAEgASgJEhIKCmFjY291bnRfaWQYAiABKAkSDgoGc3ltYm9sGAMgASgJEhEKCXRpbWVmcmFtZRgEIAEoCRIXCg9pbml0aWFsX2NhcGl0YWwYBSABKAESJwoEbW9kZRgGIAEoDjIZLmFudHJhZGVyLkJhY2t0ZXN0UnVuTW9kZRItCgRmcm9tGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEgAiAEBEisKAnRvGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEgBiAEBEhcKCmRhdGFzZXRfaWQYCSABKAlIAogBARIYCgt0ZW1wbGF0ZV9pZBgKIAEoCUgDiAEBEh4KEXRlbXBsYXRlX2RyYWZ0X2lkGAsgASgJSASIAQESFQoNZXh0cmFfc3ltYm9scxgMIAMoCUIHCgVfZnJvbUIFCgNfdG9CDQoLX2RhdGFzZXRfaWRCDgoMX3RlbXBsYXRlX2lkQhQKEl90ZW1wbGF0ZV9kcmFmdF9pZCIqChhTdGFydEJhY2t0ZXN0UnVuUmVzcG9uc2USDgoGcnVuX2lkGAEgASgJQh5aHGFudHRyYWRlci9nZW4vcHJvdG87YW50cmFkZXJiBnByb3RvMw", [file_google_protobuf_timestamp, file_backtest_run]);
+  fileDesc("ChhiYWNrdGVzdF9ydW5fc3RhcnQucHJvdG8SCGFudHJhZGVyIq8EChdTdGFydEJhY2t0ZXN0UnVuUmVxdWVzdBIMCgRjb2RlGAEgASgJEhIKCmFjY291bnRfaWQYAiABKAkSDgoGc3ltYm9sGAMgASgJEhEKCXRpbWVmcmFtZRgEIAEoCRIXCg9pbml0aWFsX2NhcGl0YWwYBSABKAESJwoEbW9kZRgGIAEoDjIZLmFudHJhZGVyLkJhY2t0ZXN0UnVuTW9kZRItCgRmcm9tGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEgAiAEBEisKAnRvGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEgBiAEBEhcKCmRhdGFzZXRfaWQYCSABKAlIAogBARIYCgt0ZW1wbGF0ZV9pZBgKIAEoCUgDiAEBEh4KEXRlbXBsYXRlX2RyYWZ0X2lkGAsgASgJSASIAQESFQoNZXh0cmFfc3ltYm9scxgMIAMoCRIVCghsZXZlcmFnZRgNIAEoAUgFiAEBEhoKDWNvbnRyYWN0X3NpemUYDiABKAFIBogBARIcCg9vb3Nfc3BsaXRfcmF0aW8YDyABKAFIB4gBAUIHCgVfZnJvbUIFCgNfdG9CDQoLX2RhdGFzZXRfaWRCDgoMX3RlbXBsYXRlX2lkQhQKEl90ZW1wbGF0ZV9kcmFmdF9pZEILCglfbGV2ZXJhZ2VCEAoOX2NvbnRyYWN0X3NpemVCEgoQX29vc19zcGxpdF9yYXRpbyIqChhTdGFydEJhY2t0ZXN0UnVuUmVzcG9uc2USDgoGcnVuX2lkGAEgASgJQh5aHGFudHRyYWRlci9nZW4vcHJvdG87YW50cmFkZXJiBnByb3RvMw", [file_google_protobuf_timestamp, file_backtest_run]);
 
 /**
  * @generated from message antrader.StartBacktestRunRequest
@@ -82,6 +82,24 @@ export type StartBacktestRunRequest = Message<"antrader.StartBacktestRunRequest"
    * @generated from field: repeated string extra_symbols = 12;
    */
   extraSymbols: string[];
+
+  /**
+   * @generated from field: optional double leverage = 13;
+   */
+  leverage?: number | undefined;
+
+  /**
+   * @generated from field: optional double contract_size = 14;
+   */
+  contractSize?: number | undefined;
+
+  /**
+   * Sprint B: OOS 分割比例（0.0~1.0），例如 0.3 表示最后 30% 为样本外验证期。
+   * 为 0 或未设置时仅计算全窗口指标，不产生分割指标。
+   *
+   * @generated from field: optional double oos_split_ratio = 15;
+   */
+  oosSplitRatio?: number | undefined;
 };
 
 /**

@@ -9,13 +9,13 @@ import (
 )
 
 type ConnectionPool struct {
-	cfg      *config.MT5Config
-	maxSize  int
-	poolMu   sync.RWMutex
-	pool     []*MT5Connection
-	created  int
-	closed   bool
-	client   *MT5Client
+	cfg     *config.MT5Config
+	maxSize int
+	poolMu  sync.RWMutex
+	pool    []*MT5Connection
+	created int
+	closed  bool
+	client  *MT5Client
 }
 
 func NewConnectionPool(cfg *config.MT5Config, maxSize int) *ConnectionPool {
@@ -142,16 +142,16 @@ func (p *ConnectionPool) Stats() map[string]interface{} {
 }
 
 type PoolManager struct {
-	cfg       *config.MT5Config
-	pools     map[string]*ConnectionPool
-	mu        sync.RWMutex
+	cfg         *config.MT5Config
+	pools       map[string]*ConnectionPool
+	mu          sync.RWMutex
 	defaultPool *ConnectionPool
 }
 
 func NewPoolManager(cfg *config.MT5Config) *PoolManager {
 	pm := &PoolManager{
-		cfg:     cfg,
-		pools:   make(map[string]*ConnectionPool),
+		cfg:   cfg,
+		pools: make(map[string]*ConnectionPool),
 	}
 	pm.defaultPool = NewConnectionPool(cfg, 10)
 	return pm

@@ -6,9 +6,9 @@ import (
 
 	"go.uber.org/zap"
 
-	mt4pb "anttrader/mt4"
 	"anttrader/internal/model/mt4"
 	"anttrader/internal/mt4client"
+	mt4pb "anttrader/mt4"
 )
 
 var logger = zap.L()
@@ -59,7 +59,7 @@ func (a *MT4Adapter) GetQuotes(ctx context.Context, symbols []string) ([]*mt4.Qu
 		if err != nil {
 			return nil, err
 		}
-		
+
 		quotes := make([]*mt4.Quote, 0, len(symbolList))
 		for _, symbol := range symbolList {
 			quote, err := a.conn.Quote(ctx, symbol)

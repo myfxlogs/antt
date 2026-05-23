@@ -6,11 +6,12 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "anttrader/gen/proto;antrader";
 
-service AgentService {
-  rpc IssueAgentToken(IssueAgentTokenRequest) returns (IssueAgentTokenResponse);
+// AgentTokenService — P4 外部 Agent / MCP 网关的令牌与审计面（母方案 §13、§15.1）。
+service AgentTokenService {
+  rpc CreateAgentToken(CreateAgentTokenRequest) returns (CreateAgentTokenResponse);
   rpc ListAgentTokens(ListAgentTokensRequest) returns (ListAgentTokensResponse);
   rpc RevokeAgentToken(RevokeAgentTokenRequest) returns (AgentToken);
-  rpc ListAgentAudit(ListAgentAuditRequest) returns (ListAgentAuditResponse);
+  rpc ListAgentAuditLogs(ListAgentAuditLogsRequest) returns (ListAgentAuditLogsResponse);
   rpc GetAgentCapabilities(GetAgentCapabilitiesRequest) returns (AgentCapabilities);
 }
 
@@ -29,6 +30,7 @@ message AgentToken {
   google.protobuf.Timestamp last_used_at = 12;
   google.protobuf.Timestamp created_at = 13;
   google.protobuf.Timestamp updated_at = 14;
+  google.protobuf.Timestamp revoked_at = 15;
 }
 
 message AgentAuditEntry {
@@ -46,9 +48,15 @@ message AgentAuditEntry {
   string response_summary = 12;
   int64 duration_ms = 13;
   google.protobuf.Timestamp created_at = 14;
+  // P4 审计规范字段（与母方案 §13.5 对齐；明文密钥与完整策略代码禁止入库）。
+  string tool_name = 15;
+  string scope_used = 16;
+  string request_hash = 17;
+  string status = 18;
+  string error_code = 19;
 }
 
-message IssueAgentTokenRequest {
+message CreateAgentTokenRequest {
   string name = 1;
   repeated string scopes = 2;
   repeated string account_allowlist = 3;
@@ -58,7 +66,7 @@ message IssueAgentTokenRequest {
   google.protobuf.Timestamp expires_at = 7;
 }
 
-message IssueAgentTokenResponse {
+message CreateAgentTokenResponse {
   AgentToken token = 1;
   string plaintext_token = 2;
 }
@@ -73,13 +81,13 @@ message RevokeAgentTokenRequest {
   string token_id = 1;
 }
 
-message ListAgentAuditRequest {
+message ListAgentAuditLogsRequest {
   string token_id = 1;
   int32 limit = 2;
   int32 offset = 3;
 }
 
-message ListAgentAuditResponse {
+message ListAgentAuditLogsResponse {
   repeated AgentAuditEntry entries = 1;
 }
 

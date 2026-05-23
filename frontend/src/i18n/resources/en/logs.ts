@@ -41,6 +41,12 @@ const logs = {
       open: 'Open',
       close: 'Close',
     },
+    empty: {
+      noData: 'No log rows for the current filters',
+      noMatch: 'No rows match the extra filters; try clearing them',
+      ctaBind: 'Bind an account',
+      ctaReset: 'Reset filters and refresh',
+    },
   },
 } as const;
 

@@ -6,7 +6,7 @@ import "strings"
 // upstream text server-side so users never need to "slim prompts" manually.
 const (
 	codeGenMaxIntentRunes = 12000
-	codeGenMaxAgentRunes = 3500
+	codeGenMaxAgentRunes  = 3500
 	codeGenMaxAgentBlocks = 16
 )
 

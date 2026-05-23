@@ -46,3 +46,8 @@ func (s *KlineService) GetKlinesFromDB(ctx context.Context, symbol, timeframe st
 	}
 	return result, nil
 }
+
+// GetDistinctSymbolsFromDB returns every symbol that has kline rows in the database.
+func (s *KlineService) GetDistinctSymbolsFromDB(ctx context.Context) ([]string, error) {
+	return s.klineRepo.GetDistinctSymbols(ctx)
+}

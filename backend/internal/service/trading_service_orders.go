@@ -68,21 +68,9 @@ func (s *TradingService) OrderSend(ctx context.Context, userID uuid.UUID, req *O
 }
 
 func (s *TradingService) orderSendMT4(ctx context.Context, accountID uuid.UUID, account *model.MTAccount, req *OrderSendRequest) (*OrderResponse, error) {
-	conn, err := s.getMT4Connection(accountID)
+	conn, err := s.getMT4ConnectionOrReconnect(ctx, accountID, account)
 	if err != nil {
-		if connectErr := s.connManager.Connect(ctx, account); connectErr != nil {
-			logger.Error("MT4 reconnect failed",
-				zap.String("account_id", accountID.String()),
-				zap.Error(connectErr))
-			return nil, connectErr
-		}
-		conn, err = s.getMT4Connection(accountID)
-		if err != nil {
-			logger.Error("MT4 get connection after reconnect failed",
-				zap.String("account_id", accountID.String()),
-				zap.Error(err))
-			return nil, err
-		}
+		return nil, err
 	}
 
 	op, err := ParseOrderTypeMT4(req.Type)
@@ -118,21 +106,9 @@ func (s *TradingService) orderSendMT4(ctx context.Context, accountID uuid.UUID, 
 }
 
 func (s *TradingService) orderSendMT5(ctx context.Context, accountID uuid.UUID, account *model.MTAccount, req *OrderSendRequest) (*OrderResponse, error) {
-	conn, err := s.getMT5Connection(accountID)
+	conn, err := s.getMT5ConnectionOrReconnect(ctx, accountID, account)
 	if err != nil {
-		if connectErr := s.connManager.Connect(ctx, account); connectErr != nil {
-			logger.Error("MT5 reconnect failed",
-				zap.String("account_id", accountID.String()),
-				zap.Error(connectErr))
-			return nil, connectErr
-		}
-		conn, err = s.getMT5Connection(accountID)
-		if err != nil {
-			logger.Error("MT5 get connection after reconnect failed",
-				zap.String("account_id", accountID.String()),
-				zap.Error(err))
-			return nil, err
-		}
+		return nil, err
 	}
 
 	op, err := ParseOrderTypeMT5(req.Type)

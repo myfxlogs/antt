@@ -54,9 +54,9 @@ type MT5Connection struct {
 	streamClient       pb.StreamsClient
 
 	// 实时流通道
-	quoteCh   chan *pb.Quote
-	profitCh  chan *pb.ProfitUpdate
-	orderCh   chan *pb.OrderUpdateSummary
+	quoteCh  chan *pb.Quote
+	profitCh chan *pb.ProfitUpdate
+	orderCh  chan *pb.OrderUpdateSummary
 }
 
 type MT5Client struct {

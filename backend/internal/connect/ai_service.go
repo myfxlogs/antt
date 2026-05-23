@@ -140,7 +140,7 @@ func (s *AIService) Chat(ctx context.Context, req *connect.Request[v1.ChatReques
 	}), nil
 }
 
-// ChatStream streams assistant tokens; see docs/AI对话体验与可靠性优化.md
+// ChatStream streams assistant tokens; see docs/进行中/AI对话体验与可靠性优化.md
 func (s *AIService) ChatStream(ctx context.Context, req *connect.Request[v1.ChatRequest], stream *connect.ServerStream[v1.ChatStreamChunk]) error {
 	userID, err := getUserIDFromContext(ctx)
 	if err != nil {
@@ -180,12 +180,13 @@ func (s *AIService) ChatStream(ctx context.Context, req *connect.Request[v1.Chat
 
 	persistChatTurn(ctx, s, convID, userID, req.Msg.GetMessage(), full)
 	_ = stream.Send(&v1.ChatStreamChunk{
-		Done:               true,
-		PromptTokens:       int32(usage.PromptTokens),
-		CompletionTokens:   int32(usage.CompletionTokens),
+		Done:             true,
+		PromptTokens:     int32(usage.PromptTokens),
+		CompletionTokens: int32(usage.CompletionTokens),
 	})
 	return nil
 }
+
 // extractContextField 从 context 字符串中提取 "Key: value" 格式的字段值
 func extractContextField(ctx, key string) string {
 	prefix := key + ":"

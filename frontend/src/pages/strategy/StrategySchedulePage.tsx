@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Button, Card, Form, Space, Typography, message } from "antd";
+import { Alert, Button, Card, Form, Space, Typography, message } from "antd";
+import { useLocation, useNavigate } from "react-router-dom";
+import { usePageQuery } from "@/hooks/usePageQuery";
+import { getErrorMessage } from "@/utils/error";
 import { accountApi } from "../../client/account";
 import { marketApi } from "../../client/market";
 import { pythonStrategyApi } from "../../client/pythonStrategy";
@@ -17,12 +20,14 @@ import TriggerModal from "./components/TriggerModal";
 import ScheduleHealthModal from "./components/ScheduleHealthModal";
 import ScheduleTable from "./components/ScheduleTable";
 import { DEFAULT_TEMPLATES } from "./StrategyTemplatePage.defaults";
-import { getDeviceLocale, getDeviceTimeZone } from "@/utils/date";
+import { formatScheduleDisplayTime } from "./scheduleDisplayTime";
 import {
   buildParametersFromForm,
   parseParametersToForm,
 } from "./StrategyScheduleParams";
 import { useTranslation } from "react-i18next";
+import { ProductComplianceBanner } from "@/components/product/ProductComplianceBanner";
+
 const { Title } = Typography;
 
 function buildSymbolOptions(list: any[]) {
@@ -31,12 +36,68 @@ function buildSymbolOptions(list: any[]) {
   ).map((value) => ({ value, label: value }));
 }
 
+type SchedulePageData = { templates: any[]; accounts: any[]; schedules: any[] };
+
+const SCHEDULE_PLAYBOOK_LS = "anttrader.strategy.schedules.playbook.v1.dismissed";
+
+/** Stable fallback so `useMemo(..., [templates])` deps are not a new `[]` each render. */
+const STABLE_EMPTY_LIST: any[] = [];
+
 export default function StrategySchedulePage() {
   const { t } = useTranslation();
-  const [loading, setLoading] = useState(false);
-  const [schedules, setSchedules] = useState<any[]>([]);
-  const [templates, setTemplates] = useState<any[]>([]);
-  const [accounts, setAccounts] = useState<any[]>([]);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [scheduleGuideDismissed, setScheduleGuideDismissed] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return !!localStorage.getItem(SCHEDULE_PLAYBOOK_LS);
+    } catch {
+      return false;
+    }
+  });
+  const [actionLoading, setActionLoading] = useState(false);
+  const loadPage = useCallback(
+    (): Promise<SchedulePageData> =>
+      Promise.all([
+        strategyTemplateApi.list(),
+        accountApi.list(),
+        strategyScheduleV2Api.list(),
+      ]).then(([tpls, accs, schs]) => ({
+        templates: (tpls as any[]) || [],
+        accounts: (accs as any[]) || [],
+        schedules: (schs as any[]) || [],
+      })),
+    [],
+  );
+  const { data, loading: listLoading, error: listError, refetch } = usePageQuery(loadPage);
+  const templates = useMemo(() => data?.templates ?? STABLE_EMPTY_LIST, [data]);
+  const accounts = useMemo(() => data?.accounts ?? STABLE_EMPTY_LIST, [data]);
+  const schedules = useMemo(() => data?.schedules ?? STABLE_EMPTY_LIST, [data]);
+  const loading = listLoading || actionLoading;
+
+  const templateFilterId = useMemo(() => {
+    const q = new URLSearchParams(location.search || "");
+    return String(q.get("templateId") || "").trim();
+  }, [location.search]);
+
+  const filteredSchedules = useMemo(() => {
+    if (!templateFilterId) return schedules;
+    return (schedules || []).filter(
+      (row: any) => String(row?.templateId || row?.template_id || "") === templateFilterId,
+    );
+  }, [schedules, templateFilterId]);
+
+  const filterTemplateName = useMemo(() => {
+    if (!templateFilterId) return "";
+    const hit = (templates || []).find((x: any) => String(x?.id) === templateFilterId);
+    return String(hit?.name || templateFilterId);
+  }, [templates, templateFilterId]);
+
+  const showSchedulePlaybook =
+    !listLoading &&
+    !listError &&
+    schedules.length === 0 &&
+    !scheduleGuideDismissed;
 
   const [openEdit, setOpenEdit] = useState(false);
   const [editing, setEditing] = useState<any | null>(null);
@@ -64,57 +125,7 @@ export default function StrategySchedulePage() {
 
   const [form] = Form.useForm<ScheduleFormValues>();
 
-  const formatTime = (v: any) => {
-    if (!v) return "-";
-    const locale = getDeviceLocale();
-    const timeZone = getDeviceTimeZone();
-    if (typeof v === "object") {
-      const toDate = (v as any)?.toDate;
-      if (typeof toDate === "function") {
-        try {
-          const d = toDate.call(v);
-          if (d instanceof Date && !Number.isNaN(d.getTime())) {
-            return d.toLocaleString(locale, { timeZone, hour12: false });
-          }
-        } catch (_e) {
-          // ignore
-        }
-      }
-
-      const seconds = (v as any)?.seconds;
-      const nanos = (v as any)?.nanos;
-      const secNum =
-        typeof seconds === "number"
-          ? seconds
-          : typeof seconds === "bigint"
-            ? Number(seconds)
-            : undefined;
-      if (typeof secNum === "number" && Number.isFinite(secNum)) {
-        const nanoNum =
-          typeof nanos === "number"
-            ? nanos
-            : typeof nanos === "bigint"
-              ? Number(nanos)
-              : 0;
-        const ms =
-          secNum * 1000 +
-          (Number.isFinite(nanoNum) ? Math.floor(nanoNum / 1_000_000) : 0);
-        const d = new Date(ms);
-        if (!Number.isNaN(d.getTime())) {
-          return d.toLocaleString(locale, { timeZone, hour12: false });
-        }
-      }
-    }
-    if (v instanceof Date) {
-      return v.toLocaleString(locale, { timeZone, hour12: false });
-    }
-    const s = String(v);
-    const d = new Date(s);
-    if (!Number.isNaN(d.getTime())) {
-      return d.toLocaleString(locale, { timeZone, hour12: false });
-    }
-    return s;
-  };
+  const formatTime = formatScheduleDisplayTime;
 
   const loadScheduleHealth = useCallback(
     async (row: any) => {
@@ -134,37 +145,15 @@ export default function StrategySchedulePage() {
     [t],
   );
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    try {
-      const result = await Promise.all([
-        strategyTemplateApi.list(),
-        accountApi.list(),
-        strategyScheduleV2Api.list(),
-      ]);
-      const tpls = (result?.[0] as any[]) || [];
-      const accs = (result?.[1] as any[]) || [];
-      const schs = (result?.[2] as any[]) || [];
-      setTemplates(tpls);
-      setAccounts(accs);
-      setSchedules(schs);
-    } catch (e: any) {
-      message.error(e?.message || t("common.loadingFailed"));
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
-
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  useEffect(() => {
-    const t = setInterval(() => {
-      void refresh();
-    }, 10_000);
-    return () => clearInterval(t);
-  }, [refresh]);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        refetch();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [refetch]);
 
   const templatesForSelect = useMemo(() => {
     const out: any[] = [];
@@ -238,11 +227,13 @@ export default function StrategySchedulePage() {
     const symbol = String(qs.get("symbol") || "").trim();
     const timeframe = String(qs.get("timeframe") || "").trim();
     if (!accountId && !symbol && !timeframe) return;
-    openCreate();
-    if (accountId) form.setFieldValue("accountId", accountId);
-    if (timeframe) form.setFieldValue("timeframe", timeframe);
-    if (accountId) void loadSymbols(accountId, symbol);
-    if (symbol) form.setFieldValue("symbol", symbol);
+    void Promise.resolve().then(() => {
+      openCreate();
+      if (accountId) form.setFieldValue("accountId", accountId);
+      if (timeframe) form.setFieldValue("timeframe", timeframe);
+      if (accountId) void loadSymbols(accountId, symbol);
+      if (symbol) form.setFieldValue("symbol", symbol);
+    });
   }, [form, openCreate, loadSymbols]);
 
   const openUpdate = (row: any) => {
@@ -355,7 +346,7 @@ export default function StrategySchedulePage() {
     // 后端存储 scheduleType 仍沿用 interval/cron 两种兼容值（kline_close 与 hf_quote 走 cron 分支）。
     const backendScheduleType = sType === "interval" ? "interval" : "cron";
 
-    setLoading(true);
+    setActionLoading(true);
     try {
       if (editing?.id) {
         await strategyScheduleV2Api.update({
@@ -418,37 +409,37 @@ export default function StrategySchedulePage() {
       setOpenEdit(false);
       setEditing(null);
       form.resetFields();
-      await refresh();
+      refetch();
     } catch (e: any) {
       message.error(e?.message || t("common.saveFailed"));
     } finally {
-      setLoading(false);
+      setActionLoading(false);
     }
   };
 
   const onToggleActive = async (row: any, next: boolean) => {
-    setLoading(true);
+    setActionLoading(true);
     try {
       await strategyScheduleV2Api.toggle(row.id, next);
       message.success(next ? t("common.enabled") : t("common.disabled"));
-      await refresh();
+      refetch();
     } catch (e: any) {
       message.error(e?.message || t("common.operationFailed"));
     } finally {
-      setLoading(false);
+      setActionLoading(false);
     }
   };
 
   const onDelete = async (row: any) => {
-    setLoading(true);
+    setActionLoading(true);
     try {
       await strategyScheduleV2Api.delete(row.id);
       message.success(t("common.deleted"));
-      await refresh();
+      refetch();
     } catch (e: any) {
       message.error(e?.message || t("common.deleteFailed"));
     } finally {
-      setLoading(false);
+      setActionLoading(false);
     }
   };
 
@@ -582,22 +573,71 @@ export default function StrategySchedulePage() {
     if (!openEdit) return;
     if (editing?.id) return;
     if (!accountIdWatch) {
-      setSymbols([]);
+      void Promise.resolve().then(() => setSymbols([]));
       return;
     }
-    void loadSymbols(accountIdWatch);
+    void Promise.resolve().then(() => void loadSymbols(accountIdWatch));
   }, [accountIdWatch, openEdit, editing?.id, loadSymbols]);
 
   return (
-    <div className="p-4">
+    <div className="p-4 max-w-[1400px] mx-auto">
       <Card>
         <Space orientation="vertical" style={{ width: "100%" }}>
+          <ProductComplianceBanner />
+          {listError ? (
+            <Alert
+              type="error"
+              showIcon
+              message={getErrorMessage(listError, t("common.loadingFailed"))}
+              action={
+                <Button size="small" onClick={() => refetch()}>
+                  {t("common.refresh")}
+                </Button>
+              }
+            />
+          ) : null}
+          {showSchedulePlaybook ? (
+            <Alert
+              type="info"
+              showIcon
+              closable
+              message={t("strategy.schedules.playbook.title")}
+              description={
+                <div style={{ whiteSpace: "pre-line" }}>
+                  {t("strategy.schedules.playbook.body")}
+                </div>
+              }
+              onClose={() => {
+                try {
+                  localStorage.setItem(SCHEDULE_PLAYBOOK_LS, "1");
+                } catch {
+                  /* ignore */
+                }
+                setScheduleGuideDismissed(true);
+              }}
+            />
+          ) : null}
+          {templateFilterId ? (
+            <Alert
+              type="info"
+              showIcon
+              message={t("strategy.schedules.filterByTemplate.title", {
+                name: filterTemplateName,
+              })}
+              description={t("strategy.schedules.filterByTemplate.body")}
+              action={
+                <Button size="small" onClick={() => navigate("/strategy/schedules")}>
+                  {t("strategy.schedules.filterByTemplate.clear")}
+                </Button>
+              }
+            />
+          ) : null}
           <Space style={{ width: "100%", justifyContent: "space-between" }}>
             <Title level={4} style={{ margin: 0 }}>
               {t("strategy.schedules.title")}
             </Title>
             <Space>
-              <Button onClick={() => void refresh()} loading={loading}>
+              <Button onClick={() => refetch()} loading={loading}>
                 {t("common.refresh")}
               </Button>
               <Button type="primary" onClick={openCreate}>
@@ -607,7 +647,7 @@ export default function StrategySchedulePage() {
           </Space>
 
           <ScheduleTable
-            schedules={schedules}
+            schedules={filteredSchedules}
             templates={templates}
             accounts={accounts}
             loading={loading}
@@ -623,6 +663,7 @@ export default function StrategySchedulePage() {
             }}
             onManualTrigger={(row) => void onManualTrigger(row)}
             onDelete={(row) => void onDelete(row)}
+            onOpenCreate={openCreate}
           />
         </Space>
       </Card>

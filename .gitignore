@@ -17,6 +17,7 @@ tools/proto-gen/bin/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+strategy-service/.venv/
 nginx/logs/
 .mypy_cache/
 

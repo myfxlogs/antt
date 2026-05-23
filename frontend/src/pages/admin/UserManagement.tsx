@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Card, Table, Input, Select, Space, Tag, Modal, Form, Popconfirm, Drawer, Descriptions, Button } from 'antd';
+import { useCallback, useState } from 'react';
+import { Alert, Button, Card, Descriptions, Drawer, Form, Input, Modal, Popconfirm, Select, Space, Table, Tag } from 'antd';
 import { IconPlus, IconTrash, IconUserOff, IconUserCheck, IconKey } from '@tabler/icons-react';
 import { adminApi, type UserWithAccounts, type UserListParams, type CreateUserRequest, type UpdateUserRequest } from '@/client/admin';
 import { formatDateTime } from '@/utils/date';
@@ -7,14 +7,12 @@ import { useTranslation } from 'react-i18next';
 import { showError, showSuccess } from '@/utils/message';
 import { getErrorMessage } from '@/utils/error';
 import GradientButton from '@/components/common/GradientButton';
+import { usePageQuery } from '@/hooks/usePageQuery';
 
 const { Search } = Input;
 
 export default function UserManagement() {
   const { t } = useTranslation();
-  const [users, setUsers] = useState<UserWithAccounts[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [total, setTotal] = useState(0);
   const [params, setParams] = useState<UserListParams>({ page: 1, pageSize: 20 });
   const [createModalVisible, setCreateModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
@@ -25,22 +23,10 @@ export default function UserManagement() {
   const [editForm] = Form.useForm();
   const [passwordForm] = Form.useForm();
 
-  const fetchUsers = useCallback(async () => {
-    setLoading(true);
-    try {
-      const result = await adminApi.listUsers(params);
-      setUsers(result.users);
-      setTotal(result.total);
-    } catch (error) {
-      showError(getErrorMessage(error, '加载用户列表失败'));
-    } finally {
-      setLoading(false);
-    }
-  }, [params]);
-
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+  const loadUsers = useCallback(() => adminApi.listUsers(params), [params]);
+  const { data, loading, error, refetch } = usePageQuery(loadUsers);
+  const users = data?.users ?? [];
+  const total = data?.total ?? 0;
 
   const handleCreate = async (values: CreateUserRequest) => {
     try {
@@ -48,7 +34,7 @@ export default function UserManagement() {
       showSuccess(t('admin.userManagement.messages.userCreatedSuccess'));
       setCreateModalVisible(false);
       createForm.resetFields();
-      fetchUsers();
+      refetch();
     } catch (_error) {
       showError(t('admin.userManagement.messages.userCreateFailed'));
     }
@@ -61,7 +47,7 @@ export default function UserManagement() {
       showSuccess(t('admin.userManagement.messages.userUpdatedSuccess'));
       setEditModalVisible(false);
       editForm.resetFields();
-      fetchUsers();
+      refetch();
     } catch (_error) {
       showError(t('admin.userManagement.messages.userUpdateFailed'));
     }
@@ -71,7 +57,7 @@ export default function UserManagement() {
     try {
       await adminApi.deleteUser(id);
       showSuccess(t('admin.userManagement.messages.userDeletedSuccess'));
-      fetchUsers();
+      refetch();
     } catch (_error) {
       showError(t('admin.userManagement.messages.userDeleteFailed'));
     }
@@ -86,7 +72,7 @@ export default function UserManagement() {
         await adminApi.enableUser(user.id);
         showSuccess(t('admin.userManagement.messages.userEnabled'));
       }
-      fetchUsers();
+      refetch();
     } catch (_error) {
       showError(t('common.operationFailed'));
     }
@@ -240,6 +226,19 @@ export default function UserManagement() {
           {t('admin.userManagement.addUser')}
         </GradientButton>
       </div>
+
+      {error ? (
+        <Alert
+          type="error"
+          showIcon
+          message={getErrorMessage(error, '加载用户列表失败')}
+          action={
+            <Button size="small" onClick={() => refetch()}>
+              {t('common.refresh')}
+            </Button>
+          }
+        />
+      ) : null}
 
       <Card>
         <div className="mb-4 flex gap-4 flex-wrap">

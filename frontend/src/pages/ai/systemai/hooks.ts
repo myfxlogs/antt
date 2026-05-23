@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { message } from 'antd'
 import {
   clearSystemAISecret,
   discoverSystemAIModels,
@@ -8,7 +9,7 @@ import {
   updateSystemAISecret,
   validateSystemAI,
 } from './api'
-import { OFFICIAL_PROVIDER_BASE_URLS, toFriendlyDiscoverMessage } from './constants'
+import { OFFICIAL_PROVIDER_BASE_URLS, PROVIDER_DEFAULTS, toFriendlyDiscoverMessage } from './constants'
 import type { AIConfig } from './model'
 
 export function useSystemAIPage() {
@@ -76,6 +77,7 @@ export function useSystemAIPage() {
   }, [])
 
   const load = useCallback(async () => {
+    await Promise.resolve()
     setLoading(true)
     try {
       await fetchConfigs()
@@ -96,7 +98,11 @@ export function useSystemAIPage() {
     }
   }
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      void load()
+    })
+  }, [load])
 
   const selectedConfig = useMemo(
     () => configs.find((c) => c.provider_id === selectedProviderId) || null,
@@ -109,35 +115,40 @@ export function useSystemAIPage() {
     const providerChanged = nextId !== prevProviderIdRef.current
     prevProviderIdRef.current = nextId
 
-    if (!selectedConfig) {
-      setDraft((prev) => prev?.provider_id === selectedProviderId ? prev : null)
-    } else if (providerChanged) {
-      const fixedBase = OFFICIAL_PROVIDER_BASE_URLS[selectedConfig.provider_id]
-      const enforcedBase = isCustomProvider(selectedConfig.provider_id)
-        ? (selectedConfig.base_url || '')
-        : (fixedBase || '')
-      setDraft({
-        ...selectedConfig,
-        base_url: enforcedBase,
-      })
-    } else {
-      setDraft((prev) => (prev ? {
-        ...prev,
-        has_secret: selectedConfig.has_secret,
-        updated_at: selectedConfig.updated_at,
-        models: prev.models && prev.models.length > 0 ? prev.models : selectedConfig.models,
-      } : prev))
-    }
+    void Promise.resolve().then(() => {
+      if (!selectedConfig) {
+        setDraft((prev) => prev?.provider_id === selectedProviderId ? prev : null)
+      } else if (providerChanged) {
+        const fixedBase = OFFICIAL_PROVIDER_BASE_URLS[selectedConfig.provider_id]
+        const enforcedBase = isCustomProvider(selectedConfig.provider_id)
+          ? (selectedConfig.base_url || '')
+          : (fixedBase || '')
+        const defaults = PROVIDER_DEFAULTS[selectedConfig.provider_id] || { timeout_seconds: 300, max_tokens: 4096 }
+        setDraft({
+          ...selectedConfig,
+          base_url: enforcedBase,
+          // Fill provider-specific defaults when the stored value is zero/unset
+          timeout_seconds: selectedConfig.timeout_seconds || defaults.timeout_seconds,
+          max_tokens: selectedConfig.max_tokens || defaults.max_tokens,
+        })
+      } else {
+        setDraft((prev) => (prev ? {
+          ...prev,
+          has_secret: selectedConfig.has_secret,
+          updated_at: selectedConfig.updated_at,
+          models: prev.models && prev.models.length > 0 ? prev.models : selectedConfig.models,
+        } : prev))
+      }
 
-    if (providerChanged) {
-      setSecretInput('')
-      setNotice('')
-      setError('')
-      setValidated(false)
-      setLastAutoSavedSecretKey('')
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedConfig])
+      if (providerChanged) {
+        setSecretInput('')
+        setNotice('')
+        setError('')
+        setValidated(false)
+        setLastAutoSavedSecretKey('')
+      }
+    })
+  }, [selectedConfig, selectedProviderId])
 
   useEffect(() => {
     if (!draft) return
@@ -159,11 +170,12 @@ export function useSystemAIPage() {
         setValidated(false)
         setDraft((prev) => prev ? { ...prev, has_secret: true } : prev)
         setLastAutoDiscoverKey('')
-        setNotice('密钥已保存，正在自动发现模型...')
+        message.success(t('ai.settings.messages.secretSaved', { defaultValue: '密钥已保存，正在自动发现模型...' }))
         void silentReload()
       } catch (e) {
-        const msg = e instanceof Error ? e.message : '密钥自动保存失败'
+        const msg = e instanceof Error ? e.message : t('ai.settings.messages.secretSaveFailed', { defaultValue: '密钥自动保存失败' })
         setError(msg)
+        message.error(msg)
       } finally {
         setSavingSecret(false)
       }
@@ -193,17 +205,29 @@ export function useSystemAIPage() {
         const models = (body?.models || []) as string[]
         if (models.length > 0) {
           setDiscoveredModels(models)
-          // 仅在用户尚未选定 default_model 时，用建议清单的首项填一个，
-          // 避免覆盖手动键入的免费模型 id。
           setDraft((prev) => {
             if (!prev) return prev
             const next = { ...prev }
             if (!(next.default_model || '').trim()) {
               next.default_model = body?.default_model || models[0]
             }
+            // Auto-fill suggested limits from provider discovery
+            if (body?.suggested_max_tokens && body.suggested_max_tokens > 0 && !next.max_tokens) {
+              next.max_tokens = body.suggested_max_tokens
+            }
+            if (body?.suggested_timeout_seconds && body.suggested_timeout_seconds > 0 && !next.timeout_seconds) {
+              next.timeout_seconds = body.suggested_timeout_seconds
+            }
             return next
           })
-          setNotice(`已自动发现 ${models.length} 个模型（仅作选择建议）`)
+          const parts: string[] = [t('ai.settings.messages.modelsDiscovered', { count: models.length, defaultValue: `已自动发现 ${models.length} 个模型` })]
+          if (body?.suggested_max_tokens && body.suggested_max_tokens > 0) {
+            parts.push(t('ai.settings.messages.suggestedMaxTokens', { value: body.suggested_max_tokens, defaultValue: `建议 Max Tokens: ${body.suggested_max_tokens}` }))
+          }
+          if (body?.suggested_timeout_seconds && body.suggested_timeout_seconds > 0) {
+            parts.push(t('ai.settings.messages.suggestedTimeout', { value: body.suggested_timeout_seconds, defaultValue: `建议 Timeout: ${body.suggested_timeout_seconds}s` }))
+          }
+          setNotice(parts.join('，'))
           setError('')
           setValidated(false)
           setLastAutoDiscoverKey(key)
@@ -261,12 +285,14 @@ export function useSystemAIPage() {
     try {
       await persistDraftConfig(draft)
       setConfigs((prev) => prev.some((item) => item.provider_id === draft.provider_id) ? prev.map((item) => item.provider_id === draft.provider_id ? draft : item) : [...prev, draft])
-      setNotice('配置已保存')
+      setNotice('')
       setError('')
+      message.success(t('ai.settings.messages.configSaved', { defaultValue: '配置已保存' }))
       void silentReload()
     } catch (e) {
-      const msg = e instanceof Error ? e.message : '配置保存失败'
+      const msg = e instanceof Error ? e.message : t('ai.settings.messages.configSaveFailed', { defaultValue: '配置保存失败' })
       setError(msg)
+      message.error(msg)
       throw e
     } finally {
       setSavingConfig(false)
@@ -275,6 +301,7 @@ export function useSystemAIPage() {
 
   const startNewCustomProviderDraft = () => {
     const providerId = `openai_compatible_${Date.now().toString(36)}`
+    const defaults = PROVIDER_DEFAULTS['openai_compatible'] || { timeout_seconds: 300, max_tokens: 4096 }
     const cfg: AIConfig = {
       provider_id: providerId,
       name: '',
@@ -283,8 +310,8 @@ export function useSystemAIPage() {
       models: [],
       default_model: '',
       temperature: 0.2,
-      timeout_seconds: 300,
-      max_tokens: 4096,
+      timeout_seconds: defaults.timeout_seconds,
+      max_tokens: defaults.max_tokens,
       purposes: [],
       primary_for: [],
       enabled: false,
@@ -298,7 +325,7 @@ export function useSystemAIPage() {
     setSecretInput('')
     setDiscoveredModels([])
     setValidated(false)
-    setNotice(t('ai.systemAI.customProvider.fillNameFirst', { defaultValue: '请先填写厂商名称，再保存这个自定义模型服务。' }))
+    message.info(t('ai.systemAI.customProvider.fillNameFirst', { defaultValue: '请先填写厂商名称，再保存这个自定义模型服务。' }))
     setError('')
   }
 
@@ -314,13 +341,17 @@ export function useSystemAIPage() {
     setSavingConfig(true)
     try {
       await persistDraftConfig(optimistic)
-      setNotice(next ? '已启用' : '已停用')
+      setNotice('')
       setError('')
+      message.success(next
+        ? t('ai.settings.messages.providerEnabled', { defaultValue: '已启用' })
+        : t('ai.settings.messages.providerDisabled', { defaultValue: '已停用' }))
       void silentReload()
     } catch (e) {
       setDraft((prev) => prev ? { ...prev, enabled: !next } : prev)
-      const msg = e instanceof Error ? e.message : '更新启用状态失败'
+      const msg = e instanceof Error ? e.message : t('ai.settings.messages.toggleFailed', { defaultValue: '更新启用状态失败' })
       setError(msg)
+      message.error(msg)
     } finally {
       setSavingConfig(false)
     }
@@ -341,7 +372,7 @@ export function useSystemAIPage() {
       setLastAutoSavedSecretKey('')
       setLastAutoDiscoverKey('')
       setDiscoveredModels([])
-      setNotice(t('ai.systemAI.customProvider.deleted', { defaultValue: '自定义厂商已删除' }))
+      message.success(t('ai.systemAI.customProvider.deleted', { defaultValue: '自定义厂商已删除' }))
       setError('')
       setValidated(false)
       void silentReload()
@@ -353,6 +384,7 @@ export function useSystemAIPage() {
         return
       }
       const resetBaseURL = OFFICIAL_PROVIDER_BASE_URLS[draft.provider_id] || ''
+      const defaults = PROVIDER_DEFAULTS[draft.provider_id] || { timeout_seconds: 300, max_tokens: 4096 }
       await updateSystemAIConfig(draft.provider_id, {
         name: draft.name,
         base_url: resetBaseURL,
@@ -360,8 +392,8 @@ export function useSystemAIPage() {
         models: [],
         default_model: '',
         temperature: 0.2,
-        timeout_seconds: 300,
-        max_tokens: 4096,
+        timeout_seconds: defaults.timeout_seconds,
+        max_tokens: defaults.max_tokens,
         purposes: draft.purposes || [],
         primary_for: [],
         enabled: false,
@@ -377,13 +409,13 @@ export function useSystemAIPage() {
         models: [],
         default_model: '',
         temperature: 0.2,
-        timeout_seconds: 300,
-        max_tokens: 4096,
+        timeout_seconds: defaults.timeout_seconds,
+        max_tokens: defaults.max_tokens,
         primary_for: [],
         enabled: false,
         has_secret: false,
       } : prev)
-      setNotice('密钥已删除，厂商配置已恢复默认初始化')
+      message.success(t('ai.settings.messages.secretDeleted', { defaultValue: '密钥已删除，厂商配置已恢复默认' }))
       setError('')
       setValidated(false)
       void silentReload()
@@ -393,7 +425,8 @@ export function useSystemAIPage() {
         removeLocalCustomProvider()
         return
       }
-      setError(msg || '删除密钥失败')
+      setError(msg || t('ai.settings.messages.secretDeleteFailed', { defaultValue: '删除密钥失败' }))
+      message.error(msg || t('ai.settings.messages.secretDeleteFailed', { defaultValue: '删除密钥失败' }))
     } finally {
       setSavingSecret(false)
     }

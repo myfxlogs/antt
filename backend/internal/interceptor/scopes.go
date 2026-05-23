@@ -3,29 +3,70 @@ package interceptor
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"connectrpc.com/connect"
 )
 
 // Standard API key scopes (industry standard naming)
 const (
-	ScopeMarketRead     = "market:read"
-	ScopeTradeRead      = "trade:read"
-	ScopeTradeWrite     = "trade:write"
-	ScopeAccountRead    = "account:read"
-	ScopeAccountWrite   = "account:write"
-	ScopeStrategyRun    = "strategy:run"
-	ScopeStreamEvents   = "stream:events"
-	ScopeStreamQuotes   = "stream:quotes"
-	ScopeStreamOrders   = "stream:orders"
-	ScopeStreamProfits  = "stream:profits"
+	ScopeMarketRead    = "market:read"
+	ScopeTradeRead     = "trade:read"
+	ScopeTradeWrite    = "trade:write"
+	ScopeAccountRead   = "account:read"
+	ScopeAccountWrite  = "account:write"
+	ScopeStrategyRun   = "strategy:run"
+	ScopeStreamEvents  = "stream:events"
+	ScopeStreamQuotes  = "stream:quotes"
+	ScopeStreamOrders  = "stream:orders"
+	ScopeStreamProfits = "stream:profits"
 )
 
+// Agent token scopes (P4 §13.3). Each maps to a set of allowed procedure families.
+const (
+	AgentScopeRead     = "R"  // read-only market/account/template/backtest data
+	AgentScopeBacktest = "B"  // start backtest runs & experiments
+	AgentScopeWrite    = "W"  // strategy IDE validate/write draft
+	AgentScopeAI       = "AI" // AI service procedures
+)
+
+// agentScopeProcedureAllowlist maps agent scopes to procedure patterns that the scope unlocks.
+// Patterns are matched case-insensitively against the full Connect procedure string.
+func agentScopeProcedureAllowlist() map[string][]string {
+	return map[string][]string{
+		AgentScopeRead: {
+			"marketservice",
+			"accountservice",
+			"strategyservice",       // list/get templates
+			"pythonstrategyservice", // get backtest results
+			"marketregimeservice",
+			"objective_score_service",
+			"schedulehealthservice",
+			"backtestrunqueryservice",
+			"klinecacheservice",
+			"onboardingservice",
+		},
+		AgentScopeBacktest: {
+			"pythonstrategyservice/startbacktest",
+			"strategyexperimentservice",
+		},
+		AgentScopeWrite: {
+			"strategyideservice",
+			"codeassistservice",
+		},
+		AgentScopeAI: {
+			"aiservice",
+			"systemaiservice",
+			"aidebateservice",
+			"debate_v2_service",
+			"aichatservice",
+		},
+	}
+}
+
 // RequireScopes checks if the current context has all required scopes.
-// Returns a frontend-friendly error if missing any scope.
+// For agent tokens (agt_…), delegates to agent scope enforcement.
 func RequireScopes(ctx context.Context, requiredScopes ...string) error {
-	// Only enforce scopes for API key authentication.
-	// JWT-authenticated frontend users should not be blocked by API key scopes.
 	if !IsAPIKeyAuthenticated(ctx) {
 		return nil
 	}
@@ -35,11 +76,54 @@ func RequireScopes(ctx context.Context, requiredScopes ...string) error {
 		return newScopeError(requiredScopes, nil)
 	}
 
+	// Agent tokens use R/B/W/AI scopes — delegate to agent scope check.
+	if containsAgentScope(scopes) {
+		return nil // agent scope enforcement happens at the interceptor level per procedure
+	}
+
 	missing := missingScopes(scopes, requiredScopes)
 	if len(missing) > 0 {
 		return newScopeError(requiredScopes, scopes)
 	}
 	return nil
+}
+
+// containsAgentScope returns true if any of the given scopes is an agent-style scope (R, B, W, AI).
+func containsAgentScope(scopes []string) bool {
+	for _, s := range scopes {
+		switch strings.ToUpper(strings.TrimSpace(s)) {
+		case AgentScopeRead, AgentScopeBacktest, AgentScopeWrite, AgentScopeAI:
+			return true
+		}
+	}
+	return false
+}
+
+// RequireAgentScopeForProcedure checks whether the agent token's scopes cover the given procedure.
+// Returns nil if allowed, or a PermissionDenied error.
+// Must only be called when an agent token is present in context.
+func RequireAgentScopeForProcedure(ctx context.Context, procedure string) error {
+	enf := GetAgentEnforcement(ctx)
+	if enf == nil {
+		return nil // not an agent token
+	}
+	scopes := enf.Scopes
+	if len(scopes) == 0 {
+		return connect.NewError(connect.CodePermissionDenied,
+			fmt.Errorf("agent token has no scopes; procedure %q not allowed", procedure))
+	}
+	allowlist := agentScopeProcedureAllowlist()
+	proc := strings.ToLower(procedure)
+	for _, scope := range scopes {
+		patterns := allowlist[strings.ToUpper(strings.TrimSpace(scope))]
+		for _, pat := range patterns {
+			if strings.Contains(proc, strings.ToLower(pat)) {
+				return nil
+			}
+		}
+	}
+	return connect.NewError(connect.CodePermissionDenied,
+		fmt.Errorf("agent token scopes %v do not cover procedure %q", scopes, procedure))
 }
 
 // missingScopes returns required scopes not present in provided scopes.

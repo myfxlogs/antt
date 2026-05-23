@@ -16,17 +16,18 @@ import (
 )
 
 type Lifecycle struct {
-	cfg             *config.Config
-	connMgr         *connection.ConnectionManager
-	streamMgr       *stream.Manager
-	backtestWorker  *service.BacktestRunWorker
-	scheduleRunner  *service.StrategyScheduleRunner
-	cacheService    *cache.CacheService
-	systemCollector *monitoring.SystemMetricsCollector
+	cfg                      *config.Config
+	connMgr                  *connection.ConnectionManager
+	streamMgr                *stream.Manager
+	backtestWorker           *service.BacktestRunWorker
+	strategyExperimentWorker *service.StrategyExperimentWorker
+	scheduleRunner           *service.StrategyScheduleRunner
+	cacheService             *cache.CacheService
+	systemCollector          *monitoring.SystemMetricsCollector
 }
 
 func NewLifecycle(cfg *config.Config, c *Container) *Lifecycle {
-	return &Lifecycle{cfg: cfg, connMgr: c.ConnMgr, streamMgr: c.StreamMgr, backtestWorker: c.BacktestWorker, scheduleRunner: c.ScheduleRunner, cacheService: c.CacheService, systemCollector: c.SystemCollector}
+	return &Lifecycle{cfg: cfg, connMgr: c.ConnMgr, streamMgr: c.StreamMgr, backtestWorker: c.BacktestWorker, strategyExperimentWorker: c.StrategyExperimentWorker, scheduleRunner: c.ScheduleRunner, cacheService: c.CacheService, systemCollector: c.SystemCollector}
 }
 
 func (l *Lifecycle) Start(ctx context.Context) {
@@ -37,6 +38,13 @@ func (l *Lifecycle) Start(ctx context.Context) {
 		go func() {
 			if err := l.backtestWorker.Start(ctx); err != nil {
 				logger.Warn("Backtest run worker stopped", zap.Error(err))
+			}
+		}()
+	}
+	if l.strategyExperimentWorker != nil {
+		go func() {
+			if err := l.strategyExperimentWorker.Start(ctx); err != nil {
+				logger.Warn("Strategy experiment worker stopped", zap.Error(err))
 			}
 		}()
 	}

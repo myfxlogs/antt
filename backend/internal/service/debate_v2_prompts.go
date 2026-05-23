@@ -233,7 +233,7 @@ func AgentSystemPromptV2(agent AgentPromptInput, intentPrompt string, upstream [
 	return b.String()
 }
 
-// CodeSystemPromptV2 asks the model to emit one runnable ```python block`` ``
+// CodeSystemPromptV2 asks the model to emit one runnable ```python block“ “
 // that passes the AntTrader sandbox validator. The rules below mirror the
 // stricter single-agent `code` prompt in backend/.../ai.ts and
 // strategy_validation.go so what the model produces actually runs end-to-end.
@@ -356,8 +356,9 @@ func CodeSystemPromptV2(intentPrompt string, agentPrompts []UpstreamSummary, loc
 		"",
 		"[Output format — strict]",
 		"1. Reply with exactly ONE ```python ... ``` fenced code block and NOTHING else. No prose before it, no prose after it.",
-		"2. Inside the fence, only real Python code. NO Markdown bullets ('- ', '* ', '###'), NO full-width punctuation, NO nested ``` fences.",
-		"3. The first top-level `def` must be `def run(context):`. Helpers may appear before or after it.",
+		"2. Inside the fence, only real Python code. NO Markdown bullets ('- ', '* ', '###'), NO full-width punctuation.",
+		"3. NEVER put another ``` inside the Python block — no nested code fences, no markdown fences in comments or strings. The sandbox will REJECT your entire output if it contains nested ```.",
+		"4. The first top-level `def` must be `def run(context):`. Helpers may appear before or after it.",
 		"",
 		"[Mandatory entry-point skeleton — copy verbatim, then fill in the TODO without changing the signature]",
 		"```python",
@@ -426,10 +427,13 @@ func KickoffUserMessageV2(agentName, agentType, locale string) string {
 // --------------------------------------------------------------------------
 
 var (
-	reFenceBlock  = regexp.MustCompile("(?s)```[\\s\\S]*?```")
-	rePythonBlock = regexp.MustCompile("(?s)```(?:python)?\\s*([\\s\\S]*?)```")
-	reTrailSpace  = regexp.MustCompile(`[ \t]+\n`)
-	reMultiBlank  = regexp.MustCompile(`\n{3,}`)
+	reFenceBlock       = regexp.MustCompile("(?s)```[\\s\\S]*?```")
+	rePythonBlock      = regexp.MustCompile("(?s)```(?:python)?\\s*([\\s\\S]*?)```")
+	rePythonBlockOuter = regexp.MustCompile("(?s)```(?:python)?\\s*\\n?([\\s\\S]*)\\n?```")
+	reNestedFence      = regexp.MustCompile("(?m)^\\s*```[\\w]*\\s*$")
+	reAllFences        = regexp.MustCompile("```[\\w]*")
+	reTrailSpace       = regexp.MustCompile(`[ \t]+\n`)
+	reMultiBlank       = regexp.MustCompile(`\n{3,}`)
 )
 
 // StripCodeBlocksV2 removes ```...``` fenced blocks and tidies up extra
@@ -444,12 +448,37 @@ func StripCodeBlocksV2(text string) string {
 	return strings.TrimSpace(s)
 }
 
-// ExtractPythonBlockV2 returns the contents of the first ```python block`` ``
-// it finds, empty string otherwise.
+// ExtractPythonBlockV2 returns the contents of the first ```python block,
+// stripping any nested ``` fences that the model may have leaked.
+// Uses outermost matching: finds first ```(python) and last ``` in text.
 func ExtractPythonBlockV2(text string) string {
-	m := rePythonBlock.FindStringSubmatch(text)
+	m := rePythonBlockOuter.FindStringSubmatch(text)
 	if len(m) < 2 {
 		return ""
 	}
-	return strings.TrimSpace(m[1])
+	code := strings.TrimSpace(m[1])
+	// Strip standalone ``` fence lines (nested blocks).
+	code = reNestedFence.ReplaceAllString(code, "")
+	// Remove any remaining ``` artifacts inline (e.g. in string literals).
+	code = reAllFences.ReplaceAllString(code, "")
+	code = strings.TrimSpace(code)
+	if code == "" {
+		return ""
+	}
+	code = reMultiBlank.ReplaceAllString(code, "\n\n")
+	return strings.TrimSpace(code)
+}
+
+// cleanPythonOutput is a defensive post-processor applied to every LLM-generated
+// Python block before sandbox validation. It removes common LLM artifacts.
+func cleanPythonOutput(code string) string {
+	code = strings.TrimSpace(code)
+	// Strip standalone ``` fence lines.
+	code = reNestedFence.ReplaceAllString(code, "")
+	// Strip any remaining ``` artifacts inline.
+	code = reAllFences.ReplaceAllString(code, "")
+	code = strings.TrimSpace(code)
+	// Collapse excess blank lines.
+	code = reMultiBlank.ReplaceAllString(code, "\n\n")
+	return code
 }

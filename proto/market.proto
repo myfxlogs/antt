@@ -8,6 +8,8 @@ import public "market_quote.proto";
 import public "market_symbol.proto";
 import public "market_kline.proto";
 import public "market_watch.proto";
+import public "market_regime.proto";
+import public "market_cache.proto";
 
 service MarketService {
   rpc GetQuote(GetQuoteRequest) returns (Quote);

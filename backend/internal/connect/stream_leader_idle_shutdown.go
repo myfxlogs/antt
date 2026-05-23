@@ -43,8 +43,6 @@ func (s *StreamService) scheduleIdleShutdown(accountID string, seq uint64) {
 				return nil
 			}
 
-
-
 			s.stopSupervisor(accountID)
 			if s.connManager != nil {
 				uid, err := uuid.Parse(accountID)

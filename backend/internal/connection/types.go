@@ -126,13 +126,13 @@ type ConnectionManager struct {
 	mt4Config       *config.MT4Config
 	mt5Config       *config.MT5Config
 
-	historySyncMu   sync.Mutex
+	historySyncMu  sync.Mutex
 	lastAutoSyncAt map[uuid.UUID]time.Time
 
-	connections map[uuid.UUID]*AccountConnection
-	lockChecker *lockutil.LockOrderChecker
+	connections   map[uuid.UUID]*AccountConnection
+	lockChecker   *lockutil.LockOrderChecker
 	connectionsMu *lockutil.SafeLocker
-	stateMu     *lockutil.SafeLocker
+	stateMu       *lockutil.SafeLocker
 
 	mt4Client *mt4client.MT4Client
 	mt5Client *mt5client.MT5Client
@@ -153,12 +153,12 @@ func (m *ConnectionManager) AddSubscription(accountID uuid.UUID, streamType stri
 	conn, exists := m.connections[accountID]
 	if !exists || conn == nil {
 		conn = &AccountConnection{
-			AccountID:      accountID,
-			State:          StateDisconnected,
-			LastActive:     time.Now(),
-			subscriptions:  make(map[string]int),
-			ReconnectCnt:   0,
-			LastError:      "",
+			AccountID:       accountID,
+			State:           StateDisconnected,
+			LastActive:      time.Now(),
+			subscriptions:   make(map[string]int),
+			ReconnectCnt:    0,
+			LastError:       "",
 			LastConnectedAt: time.Time{},
 		}
 		m.connections[accountID] = conn
@@ -224,28 +224,28 @@ func NewConnectionManager(
 	mt5Config *config.MT5Config,
 ) *ConnectionManager {
 	ctx, cancel := context.WithCancel(context.Background())
-	
+
 	lockChecker := lockutil.NewLockOrderChecker()
-	
+
 	connectionsMu := lockutil.NewSafeLocker("connections", 1, lockChecker)
 	stateMu := lockutil.NewSafeLocker("state", 2, lockChecker)
 
 	return &ConnectionManager{
-		accountRepo:     accountRepo,
-		tradeRecordRepo: tradeRecordRepo,
-		logRepo:         logRepo,
-		mt4Config:       mt4Config,
-		mt5Config:       mt5Config,
-		lastAutoSyncAt:  make(map[uuid.UUID]time.Time),
-		connections:     make(map[uuid.UUID]*AccountConnection),
-		lockChecker:     lockChecker,
-		connectionsMu:   connectionsMu,
-		stateMu:         stateMu,
-		mt4Client:       mt4client.NewMT4Client(mt4Config),
-		mt5Client:       mt5client.NewMT5Client(mt5Config),
+		accountRepo:         accountRepo,
+		tradeRecordRepo:     tradeRecordRepo,
+		logRepo:             logRepo,
+		mt4Config:           mt4Config,
+		mt5Config:           mt5Config,
+		lastAutoSyncAt:      make(map[uuid.UUID]time.Time),
+		connections:         make(map[uuid.UUID]*AccountConnection),
+		lockChecker:         lockChecker,
+		connectionsMu:       connectionsMu,
+		stateMu:             stateMu,
+		mt4Client:           mt4client.NewMT4Client(mt4Config),
+		mt5Client:           mt5client.NewMT5Client(mt5Config),
 		connLogThrottleLast: make(map[string]time.Time),
-		ctx:             ctx,
-		cancel:          cancel,
+		ctx:                 ctx,
+		cancel:              cancel,
 	}
 }
 

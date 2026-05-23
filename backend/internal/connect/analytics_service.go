@@ -418,17 +418,17 @@ func convertAccountAnalyticsToProto(a *model.AccountAnalytics) *v1.AccountAnalyt
 		proto.DailyPnl = make([]*v1.DailyPnL, len(a.DailyPnL))
 		for i, d := range a.DailyPnL {
 			proto.DailyPnl[i] = &v1.DailyPnL{
-				Date:                  d.Date,
-				Profit:                d.PnL,
-				Trades:                int32(d.Trades),
-				Day:                   d.Day,
-				Lots:                  d.Lots,
-				Balance:               d.Balance,
-				ProfitFactor:          d.ProfitFactor,
-				MaxFloatingLossAmount: d.MaxFloatingLossAmount,
-				MaxFloatingLossRatio:  d.MaxFloatingLossRatio,
+				Date:                    d.Date,
+				Profit:                  d.PnL,
+				Trades:                  int32(d.Trades),
+				Day:                     d.Day,
+				Lots:                    d.Lots,
+				Balance:                 d.Balance,
+				ProfitFactor:            d.ProfitFactor,
+				MaxFloatingLossAmount:   d.MaxFloatingLossAmount,
+				MaxFloatingLossRatio:    d.MaxFloatingLossRatio,
 				MaxFloatingProfitAmount: d.MaxFloatingProfitAmount,
-				MaxFloatingProfitRatio: d.MaxFloatingProfitRatio,
+				MaxFloatingProfitRatio:  d.MaxFloatingProfitRatio,
 			}
 		}
 	}
@@ -437,17 +437,17 @@ func convertAccountAnalyticsToProto(a *model.AccountAnalytics) *v1.AccountAnalyt
 		proto.HourlyStats = make([]*v1.HourlyStats, len(a.HourlyStats))
 		for i, h := range a.HourlyStats {
 			proto.HourlyStats[i] = &v1.HourlyStats{
-				Hour:                   int32(h.HourStart),
-				Profit:                 h.Profit,
-				Trades:                 int32(h.Trades),
-				WinRate:                h.WinRate,
-				Lots:                   h.Lots,
-				Balance:                h.Balance,
-				ProfitFactor:           h.ProfitFactor,
-				MaxFloatingLossAmount:  h.MaxFloatingLossAmount,
-				MaxFloatingLossRatio:   h.MaxFloatingLossRatio,
+				Hour:                    int32(h.HourStart),
+				Profit:                  h.Profit,
+				Trades:                  int32(h.Trades),
+				WinRate:                 h.WinRate,
+				Lots:                    h.Lots,
+				Balance:                 h.Balance,
+				ProfitFactor:            h.ProfitFactor,
+				MaxFloatingLossAmount:   h.MaxFloatingLossAmount,
+				MaxFloatingLossRatio:    h.MaxFloatingLossRatio,
 				MaxFloatingProfitAmount: h.MaxFloatingProfitAmount,
-				MaxFloatingProfitRatio: h.MaxFloatingProfitRatio,
+				MaxFloatingProfitRatio:  h.MaxFloatingProfitRatio,
 			}
 		}
 	}

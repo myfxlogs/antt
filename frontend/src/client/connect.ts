@@ -28,8 +28,13 @@ import { EconomicDataService } from "../gen/economic_data_pb";
 import { ScheduleHealthService } from "../gen/schedule_health_pb";
 import { StrategyExperimentService } from "../gen/strategy_experiment_pb";
 import { MarketRegimeService } from "../gen/market_regime_pb";
+import { IndicatorComposerService } from "../gen/indicator_composer_pb";
+import { KlineCacheService } from "../gen/market_cache_pb";
 import { StrategyAssetService } from "../gen/strategy_asset_pb";
 import { JobService } from "../gen/job_pb";
+import { AgentTokenService } from "../gen/agent_gateway_pb";
+import { OnboardingService } from "../gen/onboarding_pb";
+import { StrategyIdeService } from "../gen/strategy_ide_pb";
 import { streamTransport, transport } from "./transport";
 
 export const authClient = createClient(AuthService, transport);
@@ -86,6 +91,11 @@ export const strategyExperimentClient = createClient(
   transport,
 );
 export const marketRegimeClient = createClient(MarketRegimeService, transport);
+export const klineCacheClient = createClient(KlineCacheService, transport);
 export const strategyAssetClient = createClient(StrategyAssetService, transport);
 export const jobClient = createClient(JobService, transport);
 export const jobStreamClient = createClient(JobService, streamTransport);
+export const agentClient = createClient(AgentTokenService, transport);
+export const onboardingClient = createClient(OnboardingService, transport);
+export const strategyIdeClient = createClient(StrategyIdeService, transport);
+export const indicatorComposerClient = createClient(IndicatorComposerService, transport);

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Modal, Select, Tag } from 'antd';
+import { Alert, Button, Modal, Select, Tag, message } from 'antd';
 import { showSuccess, showError, showWarning } from '@/utils/message';
 import {
   IconArrowLeft,
@@ -17,6 +17,8 @@ import ErrorDetails from '@/components/common/ErrorDetails';
 import type { BindAccountRequest } from '@/types/account';
 import { useTranslation } from 'react-i18next';
 
+const BIND_ACCOUNT_PLAYBOOK_LS = 'anttrader.accounts.bind.playbook.v1.dismissed';
+
 interface BrokerServer {
   name: string;
   access: string[];
@@ -29,6 +31,14 @@ interface BrokerSearchResult {
 
 export default function BindAccount() {
   const { t } = useTranslation();
+  const [playbookOpen, setPlaybookOpen] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      return !localStorage.getItem(BIND_ACCOUNT_PLAYBOOK_LS);
+    } catch {
+      return true;
+    }
+  });
   const [loading, setLoading] = useState(false);
   const [searching, setSearching] = useState(false);
   const [step, setStep] = useState(1);
@@ -446,6 +456,25 @@ export default function BindAccount() {
             {t('accounts.bind.title')}
           </h1>
         </div>
+
+        {playbookOpen ? (
+          <Alert
+            type="info"
+            showIcon
+            closable
+            className="mb-4"
+            message={t('accounts.bind.playbook.title')}
+            description={t('accounts.bind.playbook.body')}
+            onClose={() => {
+              try {
+                localStorage.setItem(BIND_ACCOUNT_PLAYBOOK_LS, '1');
+              } catch {
+                /* ignore */
+              }
+              setPlaybookOpen(false);
+            }}
+          />
+        ) : null}
 
         <div
           className="rounded-2xl p-6"

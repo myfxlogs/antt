@@ -5,7 +5,7 @@
     from app.engine import run_backtest
     result = run_backtest(req)
 
-实现按 docs/domains/backtest-system.md §7.4 契约落地。
+实现按 docs/进行中/domains/backtest-system.md §7.4 契约落地。
 """
 
 from app.engine.runner import BacktestRunner, run_backtest

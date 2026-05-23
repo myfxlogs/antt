@@ -9,6 +9,7 @@ import {
 	type ScheduleLaunchFormValues,
 	type SubmitParams,
 } from './StrategyTemplateScheduleLaunchForm';
+import { deferEffect } from '@/pages/strategy/lib/deferEffect';
 
 export type ScheduleFlowState = {
 	templateId?: string;
@@ -94,14 +95,18 @@ export const StrategyTemplateScheduleLaunchModal: React.FC<StrategyTemplateSched
 
 	useEffect(() => {
 		if (!open || !scheduleFlow.templateId) {
-			setRequiredParams([]);
-			setParamValues({});
+			deferEffect(() => {
+				setRequiredParams([]);
+				setParamValues({});
+			});
 			return;
 		}
 		let cancelled = false;
-		setRequiredParams([]);
-		setParamValues({});
 		void (async () => {
+			await Promise.resolve();
+			if (cancelled) return;
+			setRequiredParams([]);
+			setParamValues({});
 			try {
 				const tpl: any = await strategyApi.getTemplate(String(scheduleFlow.templateId || ''));
 				const code = String(tpl?.code || '');
@@ -241,7 +246,7 @@ export const StrategyTemplateScheduleLaunchModal: React.FC<StrategyTemplateSched
 				timeframe: String((run as any)?.timeframe || 'H1'),
 				scheduleType: 'kline_close',
 				intervalMs: 300_000,
-				enableAfterCreate: true,
+				enableAfterCreate: false,
 		  }
 		: {};
 	const isTerminal = isTerminalRun(scoreSnapshot?.run);
@@ -264,38 +269,27 @@ export const StrategyTemplateScheduleLaunchModal: React.FC<StrategyTemplateSched
 				<div>
 					{hasRun ? (
 						<>
-							<div className="text-sm text-gray-700">
-								{t('strategy.templates.scheduleLaunch.score')}
+							<div className="flex items-baseline gap-3 mb-2">
+								<div>
+									<span className="text-xs text-gray-500">{t('strategy.templates.scheduleLaunch.score')}</span>
+									<div className="text-xl font-semibold">
+										{typeof scoreValue === 'number' ? `${scoreValue}%` : '-'}
+									</div>
+								</div>
+								<div className="text-xs text-gray-500">{t('strategy.templates.scheduleLaunch.keyMetrics')}</div>
 							</div>
-							<div className="text-2xl font-semibold mt-1">
-								{typeof scoreValue === 'number' ? `${scoreValue}%` : '-'}
-							</div>
-							<div className="mt-3 text-sm text-gray-700">
-								{t('strategy.templates.scheduleLaunch.keyMetrics')}
-							</div>
-							<div className="mt-2 text-sm text-gray-600 whitespace-pre-wrap">
-								{t('strategy.templates.scheduleLaunch.metrics.totalReturn')}:{' '}
-								{formatPercent(pickMetric(scoreSnapshot.metrics, ['totalReturn', 'total_return']))}
-								{'\n'}
-								{t('strategy.templates.scheduleLaunch.metrics.annualReturn')}:{' '}
-								{formatPercent(pickMetric(scoreSnapshot.metrics, ['annualReturn', 'annual_return']))}
-								{'\n'}
-								{t('strategy.templates.scheduleLaunch.metrics.maxDrawdown')}:{' '}
-								{formatPercent(pickMetric(scoreSnapshot.metrics, ['maxDrawdown', 'max_drawdown']))}
-								{'\n'}
-								{t('strategy.templates.scheduleLaunch.metrics.sharpe')}:{' '}
-								{formatFloat(pickMetric(scoreSnapshot.metrics, ['sharpeRatio', 'sharpe_ratio']))}
-								{'\n'}
-								{t('strategy.templates.scheduleLaunch.metrics.winRate')}:{' '}
-								{formatPercent(pickMetric(scoreSnapshot.metrics, ['winRate', 'win_rate']))}
-								{'\n'}
-								{t('strategy.templates.scheduleLaunch.metrics.totalTrades')}:{' '}
-								{formatInt(pickMetric(scoreSnapshot.metrics, ['totalTrades', 'total_trades']))}
+							<div className="grid grid-cols-3 gap-x-4 gap-y-0.5 text-xs text-gray-600">
+								<div>{t('strategy.templates.scheduleLaunch.metrics.totalReturn')}: {formatPercent(pickMetric(scoreSnapshot.metrics, ['totalReturn', 'total_return']))}</div>
+								<div>{t('strategy.templates.scheduleLaunch.metrics.annualReturn')}: {formatPercent(pickMetric(scoreSnapshot.metrics, ['annualReturn', 'annual_return']))}</div>
+								<div>{t('strategy.templates.scheduleLaunch.metrics.maxDrawdown')}: {formatPercent(pickMetric(scoreSnapshot.metrics, ['maxDrawdown', 'max_drawdown']))}</div>
+								<div>{t('strategy.templates.scheduleLaunch.metrics.sharpe')}: {formatFloat(pickMetric(scoreSnapshot.metrics, ['sharpeRatio', 'sharpe_ratio']))}</div>
+								<div>{t('strategy.templates.scheduleLaunch.metrics.winRate')}: {formatPercent(pickMetric(scoreSnapshot.metrics, ['winRate', 'win_rate']))}</div>
+								<div>{t('strategy.templates.scheduleLaunch.metrics.totalTrades')}: {formatInt(pickMetric(scoreSnapshot.metrics, ['totalTrades', 'total_trades']))}</div>
 							</div>
 						</>
 					) : null}
 
-					<div className="mt-5 border-t pt-4">
+					<div className="mt-3 border-t pt-2">
 						<div className="text-sm text-gray-700 mb-2">
 							{t('strategy.templates.scheduleLaunch.launchSection')}
 						</div>
@@ -322,6 +316,7 @@ export const StrategyTemplateScheduleLaunchModal: React.FC<StrategyTemplateSched
 						{scheduleFlow.templateId ? (
 							<StrategyTemplateScheduleLaunchForm
 								open={open}
+								gateRun={scoreSnapshot?.run}
 								accounts={accounts}
 								symbols={symbols}
 								symbolsLoading={symbolsLoading}

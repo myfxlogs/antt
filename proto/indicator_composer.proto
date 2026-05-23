@@ -1,0 +1,154 @@
+syntax = "proto3";
+
+package antrader;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "anttrader/gen/proto;antrader";
+
+// IndicatorComposerService manages user-defined indicator packages built from a JSON DSL.
+// Implements P2 (DSL composition), P3 (sandbox registration), P4 (asset publishing), P5 (review flow).
+service IndicatorComposerService {
+  // Validate a DSL definition without persisting.
+  rpc ValidateIndicatorDSL(ValidateIndicatorDSLRequest) returns (ValidateIndicatorDSLResponse);
+
+  // Create a user-defined indicator package from DSL (draft).
+  rpc CreateIndicatorPackage(CreateIndicatorPackageRequest) returns (IndicatorPackage);
+
+  // List caller's indicator packages.
+  rpc ListIndicatorPackages(ListIndicatorPackagesRequest) returns (ListIndicatorPackagesResponse);
+
+  // Get single package (caller-owned only).
+  rpc GetIndicatorPackage(GetIndicatorPackageRequest) returns (IndicatorPackage);
+
+  // Update package DSL (draft only).
+  rpc UpdateIndicatorPackageDSL(UpdateIndicatorPackageDSLRequest) returns (IndicatorPackage);
+
+  // Evaluate a package against kline data (returns computed feature values).
+  rpc EvaluateIndicatorPackage(EvaluateIndicatorPackageRequest) returns (EvaluateIndicatorPackageResponse);
+
+  // Submit for review (P5).
+  rpc SubmitIndicatorForReview(SubmitIndicatorForReviewRequest) returns (IndicatorPackage);
+
+  // Admin review (P5).
+  rpc ReviewIndicatorPackage(ReviewIndicatorPackageRequest) returns (IndicatorPackage);
+
+  // Clone a public package into caller's workspace (P4/P5).
+  rpc CloneIndicatorPackage(CloneIndicatorPackageRequest) returns (IndicatorPackage);
+
+  // Archive a non-active package.
+  rpc ArchiveIndicatorPackage(ArchiveIndicatorPackageRequest) returns (IndicatorPackage);
+}
+
+// ==================== Indicator Package entity ====================
+
+message IndicatorPackage {
+  string id = 1;
+  string user_id = 2;
+  string name = 3;
+  string version = 4;
+  google.protobuf.Struct dsl_json = 5;
+  repeated string output_keys = 6;
+  string status = 7;           // draft | active | archived
+  string review_status = 8;    // pending | approved | rejected
+  string visibility = 9;       // private | public
+  string license_type = 10;    // free | one_time | subscription
+  double price = 11;
+  string rating_summary = 12;
+  int32 clone_count = 13;
+  string description = 14;
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp updated_at = 16;
+  google.protobuf.Timestamp activated_at = 17;
+}
+
+// ==================== Validate DSL ====================
+
+message ValidateIndicatorDSLRequest {
+  google.protobuf.Struct dsl_json = 1;
+}
+
+message DSLValidationError {
+  string path = 1;   // JSON path to the problematic node
+  string message = 2;
+}
+
+message ValidateIndicatorDSLResponse {
+  bool valid = 1;
+  repeated DSLValidationError errors = 2;
+}
+
+// ==================== Create Package ====================
+
+message CreateIndicatorPackageRequest {
+  string name = 1;
+  google.protobuf.Struct dsl_json = 2;
+  string description = 3;
+  string visibility = 4;  // private (default) | public
+}
+
+// ==================== List Packages ====================
+
+message ListIndicatorPackagesRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+  // Optional: also list public packages from other users (marketplace browse).
+  bool include_public = 3;
+}
+
+message ListIndicatorPackagesResponse {
+  repeated IndicatorPackage packages = 1;
+}
+
+// ==================== Get Package ====================
+
+message GetIndicatorPackageRequest {
+  string package_id = 1;
+}
+
+// ==================== Update DSL ====================
+
+message UpdateIndicatorPackageDSLRequest {
+  string package_id = 1;
+  google.protobuf.Struct dsl_json = 2;
+}
+
+// ==================== Evaluate ====================
+
+message EvaluateIndicatorPackageRequest {
+  string package_id = 1;
+  string account_id = 2;
+  string symbol = 3;
+  string timeframe = 4;
+  int32 count = 5;
+}
+
+message EvaluateIndicatorPackageResponse {
+  map<string, double> features = 1;  // output_key -> computed value
+}
+
+// ==================== Review (P5) ====================
+
+message SubmitIndicatorForReviewRequest {
+  string package_id = 1;
+}
+
+message ReviewIndicatorPackageRequest {
+  string package_id = 1;
+  string review_status = 2;    // approved | rejected
+  string rating_summary = 3;
+}
+
+// ==================== Clone (P4/P5) ====================
+
+message CloneIndicatorPackageRequest {
+  string package_id = 1;
+  string name = 2;
+}
+
+// ==================== Archive ====================
+
+message ArchiveIndicatorPackageRequest {
+  string package_id = 1;
+}

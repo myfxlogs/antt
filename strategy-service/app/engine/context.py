@@ -1,6 +1,6 @@
 """Execution context builder.
 
-契约：docs/domains/backtest-system.md §7.4.3 · context.py
+契约：docs/进行中/domains/backtest-system.md §7.4.3 · context.py
 
 Produces the ``dict`` that gets passed to the sandbox ``run(context)``. Keys
 are aligned with the legacy ``app/backtest.py`` contract **plus** the fields

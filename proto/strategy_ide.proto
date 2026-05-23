@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "strategy_messages.proto";
+
+// Strategy IDE unary surface (母方案 §7.5). Long backtests stay on BacktestRun + Job/SSE.
+service StrategyIdeService {
+  rpc GetIdeContext(GetIdeContextRequest) returns (GetIdeContextResponse);
+  rpc ValidateDraft(ValidateDraftRequest) returns (ValidateDraftResponse);
+  rpc ExtractMetadata(ExtractMetadataRequest) returns (ExtractMetadataResponse);
+  rpc PreviewSignals(PreviewSignalsRequest) returns (PreviewSignalsResponse);
+}
+
+message StrategyMetadataParameter {
+  string key = 1;
+  string value_type = 2;
+  string default_value = 3;
+  string description = 4;
+}
+
+message StrategyMetadata {
+  string strategy_type = 1;
+  string name = 2;
+  string description = 3;
+  repeated StrategyMetadataParameter parameters = 4;
+  map<string, string> risk_defaults = 5;
+  repeated string required_columns = 6;
+  repeated string supported_timeframes = 7;
+  repeated string warnings = 8;
+}
+
+message GetIdeContextRequest {
+  optional string template_id = 1;
+  optional string account_id = 2;
+}
+
+message StrategyIdeTemplateSummary {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string code = 4;
+  string strategy_type = 5;
+}
+
+message GetIdeContextResponse {
+  repeated string suggested_symbols = 1;
+  repeated string timeframes = 2;
+  double default_initial_capital = 3;
+  optional StrategyIdeTemplateSummary template = 4;
+}
+
+message ValidateDraftRequest {
+  string code = 1;
+}
+
+message ValidateDraftResponse {
+  bool valid = 1;
+  repeated string errors = 2;
+  repeated string warnings = 3;
+  StrategyMetadata metadata = 4;
+}
+
+message ExtractMetadataRequest {
+  string code = 1;
+}
+
+message ExtractMetadataResponse {
+  StrategyMetadata metadata = 1;
+}
+
+message PreviewSignalsRequest {
+  string code = 1;
+  string account_id = 2;
+  string symbol = 3;
+  string timeframe = 4;
+}
+
+message PreviewSignalsResponse {
+  bool success = 1;
+  StrategySignal signal = 2;
+  repeated string logs = 3;
+  string error = 4;
+}

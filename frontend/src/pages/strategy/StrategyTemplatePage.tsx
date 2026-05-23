@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Form, message, Space } from "antd";
+import { Alert, Button, Form, message, Select, Space, Typography } from "antd";
 import dayjs from "dayjs";
 import "dayjs/locale/zh-cn";
 import { strategyTemplateApi } from "@/client/strategy";
@@ -26,7 +26,7 @@ import StrategyTemplateDialogs from "./components/StrategyTemplateDialogs";
 import StrategyTemplateHeaderCard from "./components/StrategyTemplateHeaderCard";
 import StrategyTemplateListCard from "./components/StrategyTemplateListCard";
 import { useTranslation } from "react-i18next";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   type QuickRangeKey,
   quickRangeLabel,
@@ -34,32 +34,36 @@ import {
 } from "./StrategyTemplatePage.utils";
 import { useStrategyTemplateRuns } from "./hooks/useStrategyTemplateRuns";
 import { buildStrategyTemplateColumns } from "./StrategyTemplateColumns";
+import {
+  StrategyTemplatePresetPlaybookAlert,
+  TEMPLATES_PRESET_PLAYBOOK_LS,
+} from "./StrategyTemplatePresetPlaybookAlert";
+import { usePageQuery } from "@/hooks/usePageQuery";
+import { getErrorMessage } from "@/utils/error";
+import { extractStrategyTypeFromCode } from "@/utils/strategyMetadata";
+const { Text } = Typography;
+
+const STABLE_EMPTY_TEMPLATES: StrategyTemplate[] = [];
+const STABLE_EMPTY_ACCOUNTS: any[] = [];
 
 const StrategyTemplatePage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const location = useLocation();
+  const navigate = useNavigate();
   dayjs.locale(
     getDeviceLocale().toLowerCase().startsWith("zh") ? "zh-cn" : "en",
   );
 
-  const [templates, setTemplates] = useState<StrategyTemplate[]>([]);
-  const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [editingTemplate, setEditingTemplate] =
     useState<StrategyTemplate | null>(null);
   const [codeModalVisible, setCodeModalVisible] = useState(false);
   const [viewingCode, setViewingCode] = useState<string>("");
   const [codeValidating, setCodeValidating] = useState(false);
-  // The exact code string that last passed extended strategy validation.
-  // Save is blocked unless the current code === this value, forcing the user
-  // to (re-)run validation after every edit.
+  // Save blocked unless current code === lastValidatedCode (forces re-validate after every edit).
   const [lastValidatedCode, setLastValidatedCode] = useState<string>("");
 
-  // Required-parameter form state lives with the Backtest modal — strategies
-  // do not request these at code-write time (symbol/timeframe/account come
-  // from the schedule context, and user-defined params are filled at
-  // backtest/schedule submit). See `submitBacktest` for how the values are
-  // injected into the code that gets sent to the engine.
+  // Backtest modal form state for strategy-defined required-param injection (see submitBacktest).
   const [backtestRequiredParams, setBacktestRequiredParams] = useState<
     RequiredParamSpec[]
   >([]);
@@ -73,7 +77,49 @@ const StrategyTemplatePage: React.FC = () => {
   const [backtestSubmitting, setBacktestSubmitting] = useState(false);
   const [backtestTemplate, setBacktestTemplate] =
     useState<StrategyTemplate | null>(null);
-  const [accounts, setAccounts] = useState<any[]>([]);
+  const [strategyTypeFilter, setStrategyTypeFilter] = useState<string>("");
+  const loadHeaderData = useCallback(
+    () =>
+      Promise.all([
+        strategyTemplateApi
+          .list(
+            strategyTypeFilter
+              ? { strategyType: strategyTypeFilter }
+              : undefined,
+          )
+          .then((response) => (response as StrategyTemplate[]) || []),
+        accountApi.list().then((data) => (data as any[]) || []),
+      ]).then(([templates, accounts]) => ({ templates, accounts })),
+    [strategyTypeFilter],
+  );
+  const {
+    data: headerData,
+    loading: headerLoading,
+    error: headerError,
+    refetch: refetchHeader,
+  } = usePageQuery(loadHeaderData);
+  const templates = useMemo(
+    () => headerData?.templates ?? STABLE_EMPTY_TEMPLATES,
+    [headerData],
+  );
+  const accounts = useMemo(
+    () => headerData?.accounts ?? STABLE_EMPTY_ACCOUNTS,
+    [headerData],
+  );
+  const [presetGuideDismissed, setPresetGuideDismissed] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return !!localStorage.getItem(TEMPLATES_PRESET_PLAYBOOK_LS);
+    } catch {
+      return false;
+    }
+  });
+
+  const showPresetPlaybook =
+    !headerLoading &&
+    !headerError &&
+    templates.length === 0 &&
+    !presetGuideDismissed;
   const [symbols, setSymbols] = useState<{ value: string; label: string }[]>(
     [],
   );
@@ -126,27 +172,6 @@ const StrategyTemplatePage: React.FC = () => {
     });
   }, [backtestModalOpen, quickRange, backtestForm, t]);
 
-  const fetchTemplates = useCallback(async () => {
-    setLoading(true);
-    try {
-      const response = await strategyTemplateApi.list();
-      setTemplates((response as any) || []);
-    } catch (_error) {
-      message.error(t("strategy.templates.messages.fetchTemplateListFailed"));
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
-
-  const fetchAccounts = async () => {
-    try {
-      const data = (await accountApi.list()) as any[];
-      setAccounts(data || []);
-    } catch (_e) {
-      setAccounts([]);
-    }
-  };
-
   const loadSymbols = async (accountId: string) => {
     if (!accountId) {
       setSymbols([]);
@@ -174,10 +199,8 @@ const StrategyTemplatePage: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchTemplates();
-    fetchAccounts();
-    fetchRuns();
-  }, [fetchTemplates, fetchRuns]);
+    void fetchRuns();
+  }, [fetchRuns]);
 
   // Re-fetch templates whenever the UI language changes so backend-provided
   // i18n name/description for preset strategies update in place. Mirrors the
@@ -185,96 +208,84 @@ const StrategyTemplatePage: React.FC = () => {
   // request; here we refresh the cached list instead.
   useEffect(() => {
     const onLang = () => {
-      void fetchTemplates();
+      refetchHeader();
     };
     i18n.on("languageChanged", onLang);
     return () => {
       i18n.off("languageChanged", onLang);
     };
-  }, [i18n, fetchTemplates]);
+  }, [i18n, refetchHeader]);
 
   useEffect(() => {
-    const search = new URLSearchParams(location.search || "");
-    const tid = String(search.get("templateId") || "").trim();
-    const rid = String(search.get("runId") || "").trim();
-    const openLatest = search.get("openLatestRun") === "1";
-    const groupParam = String(search.get("group") || "")
-      .trim()
-      .toLowerCase();
-    if (groupParam === "user" || groupParam === "system") {
-      setTemplateGroup(groupParam);
-    }
-    if (tid) {
-      setHighlightTemplateId(tid);
-      // Jump to the tab that contains the highlighted template so the row is visible.
-      // Skip the auto-detect when the caller already specified the group explicitly,
-      // since the templates list may not be loaded yet at this point.
-      if (groupParam !== "user" && groupParam !== "system") {
-        const found = (templates || []).find(
-          (x: any) => String(x?.id || "") === tid,
-        );
-        if (found) {
-          const tags = Array.isArray((found as any)?.tags)
-            ? (found as any).tags
-            : [];
-          const isSystem =
-            Boolean((found as any)?.isSystem) ||
-            tags.includes("preset") ||
-            tid.startsWith("default-");
-          setTemplateGroup(isSystem ? "system" : "user");
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      const search = new URLSearchParams(location.search || "");
+      const tid = String(search.get("templateId") || "").trim();
+      const rid = String(search.get("runId") || "").trim();
+      const openLatest = search.get("openLatestRun") === "1";
+      const groupParam = String(search.get("group") || "")
+        .trim()
+        .toLowerCase();
+      if (groupParam === "user" || groupParam === "system") {
+        setTemplateGroup(groupParam);
+      }
+      if (tid) {
+        setHighlightTemplateId(tid);
+        if (groupParam !== "user" && groupParam !== "system") {
+          const found = (templates || []).find(
+            (x: any) => String(x?.id || "") === tid,
+          );
+          if (found) {
+            const tags = Array.isArray((found as any)?.tags)
+              ? (found as any).tags
+              : [];
+            const isSystem =
+              Boolean((found as any)?.isSystem) ||
+              tags.includes("preset") ||
+              tid.startsWith("default-");
+            setTemplateGroup(isSystem ? "system" : "user");
+          }
         }
       }
-    }
 
-    if (rid) {
-      setSelectedRunId(rid);
-      setRunDrawerOpen(true);
-      if (!deepLinkNotifiedRef.current) {
-        deepLinkNotifiedRef.current = true;
-        message.info(t("strategy.templates.messages.navigatedFromDebate"));
-      }
-      return;
-    }
-    if (openLatest && tid) {
-      const timer = window.setTimeout(() => {
-        const latest = (runs || [])
-          .filter((r) => String(r?.templateId || r?.template_id || "") === tid)
-          .sort(
-            (a, b) =>
-              new Date(String(b?.createdAt || b?.created_at || "")).getTime() -
-              new Date(String(a?.createdAt || a?.created_at || "")).getTime(),
-          )[0];
-        if (latest?.id) {
-          setSelectedRunId(String(latest.id));
-          setRunDrawerOpen(true);
-        }
+      if (rid) {
+        setSelectedRunId(rid);
+        setRunDrawerOpen(true);
         if (!deepLinkNotifiedRef.current) {
           deepLinkNotifiedRef.current = true;
           message.info(t("strategy.templates.messages.navigatedFromDebate"));
         }
-      }, 300);
-      return () => window.clearTimeout(timer);
-    }
+        return;
+      }
+      if (openLatest && tid) {
+        timer = window.setTimeout(() => {
+          const latest = (runs || [])
+            .filter((r) => String(r?.templateId || r?.template_id || "") === tid)
+            .sort(
+              (a, b) =>
+                new Date(String(b?.createdAt || b?.created_at || "")).getTime() -
+                new Date(String(a?.createdAt || a?.created_at || "")).getTime(),
+            )[0];
+          if (latest?.id) {
+            setSelectedRunId(String(latest.id));
+            setRunDrawerOpen(true);
+          }
+          if (!deepLinkNotifiedRef.current) {
+            deepLinkNotifiedRef.current = true;
+            message.info(t("strategy.templates.messages.navigatedFromDebate"));
+          }
+        }, 300);
+      }
+    });
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
   }, [location.search, runs, t, setRunDrawerOpen, setSelectedRunId, templates]);
 
-  const handleCreate = () => {
-    setEditingTemplate(null);
-    form.resetFields();
-    setLastValidatedCode("");
-    setModalVisible(true);
-  };
-
-  const handleEdit = (template: StrategyTemplate) => {
-    setEditingTemplate(template);
-    setLastValidatedCode("");
-    form.setFieldsValue({
-      name: template.name,
-      description: template.description,
-      code: template.code,
-      isPublic: template.isPublic,
-    });
-    setModalVisible(true);
-  };
+  const handleCreate = () => navigate("/strategy/ide");
 
   const validateTemplateCode = async () => {
     const code = String(form.getFieldValue("code") || "");
@@ -296,12 +307,11 @@ const StrategyTemplatePage: React.FC = () => {
       setLastValidatedCode(code);
       message.success(t("strategy.templates.messages.codeValidationPassed"));
       return true;
-    } catch (e: any) {
+    } catch (e: unknown) {
       message.error(
-        String(
-          e?.message ||
-            e ||
-            t("strategy.templates.messages.codeValidationFailed"),
+        getErrorMessage(
+          e,
+          t("strategy.templates.messages.codeValidationFailed"),
         ),
       );
       return false;
@@ -340,12 +350,10 @@ const StrategyTemplatePage: React.FC = () => {
       } else {
         await strategyTemplateApi.create(data);
         message.success(t("strategy.templates.messages.templateCreated"));
-        // A freshly created template is always user-created; jump the user to
-        // the "自建模板" tab so the new row is visible.
-        setTemplateGroup("user");
+        setTemplateGroup("user"); // jump to user-created tab
       }
       setModalVisible(false);
-      fetchTemplates();
+      refetchHeader();
     } catch (_error) {
       message.error(t("common.saveFailed"));
     } finally {
@@ -357,9 +365,8 @@ const StrategyTemplatePage: React.FC = () => {
     try {
       await strategyTemplateApi.delete(id);
       message.success(t("strategy.templates.messages.templateDeleted"));
-      fetchTemplates();
+      refetchHeader();
     } catch (error: any) {
-      // 后端对系统模板返回 permission_denied，给出明确提示。
       const code = String(error?.code || "").toLowerCase();
       const msg = String(error?.rawMessage || error?.message || "");
       if (
@@ -408,14 +415,19 @@ const StrategyTemplatePage: React.FC = () => {
     let full: StrategyTemplate;
     try {
       full = await fetchTemplateCodeIfNeeded(template);
-      setBacktestTemplate(full);
     } catch (_e) {
       message.error(t("strategy.templates.messages.readStrategyCodeFailed"));
       return;
     }
-    // Ask the static analyser which `params['xxx']` keys the strategy reads
-    // so we can render a form section in the backtest modal. Failure is
-    // non-fatal — the user can still submit a backtest with no extra params.
+    const tid = String((full as any)?.id || "").trim();
+    if (tid) {
+      navigate(
+        `/strategy/ide/${encodeURIComponent(tid)}?focus=backtest`,
+      );
+      return;
+    }
+    setBacktestTemplate(full);
+    // Ask static analyser for params['xxx'] keys to render backtest form section.
     setBacktestRequiredParams([]);
     setBacktestParamValues({});
     try {
@@ -502,11 +514,7 @@ const StrategyTemplatePage: React.FC = () => {
             .filter((s) => !!s && s !== String(values.symbol))
         : [];
 
-      // Enforce the strategy-defined required params at submit time. The
-      // grpc StartBacktestRunRequest does not carry a `params` field today,
-      // so we splice the chosen values into the code as a wrapper that
-      // mutates ``context['params']`` before delegating to the user's
-      // ``run``. Saved templates are NOT modified.
+      // Splice chosen param values into code before sending to engine (wraps context['params']).
       const missingParams = backtestRequiredParams
         .filter((p) => p.required)
         .filter((p) => {
@@ -566,10 +574,7 @@ const StrategyTemplatePage: React.FC = () => {
 
   const handleCopyCode = async (code: string) => {
     const ok = await copyToClipboard(code);
-    if (ok) {
-      message.success(t("strategy.templates.messages.codeCopied"));
-      return;
-    }
+    if (ok) { message.success(t("strategy.templates.messages.codeCopied")); return; }
     message.error(t("strategy.templates.messages.copyFailed"));
   };
 
@@ -590,16 +595,8 @@ const StrategyTemplatePage: React.FC = () => {
           setModalVisible(true);
         },
         onEdit: (record) => {
-          void (async () => {
-            try {
-              const full = await fetchTemplateCodeIfNeeded(record);
-              handleEdit(full);
-            } catch (_e) {
-              message.error(
-                t("strategy.templates.messages.readStrategyCodeFailed"),
-              );
-            }
-          })();
+          const id = String((record as any)?.id || "").trim();
+          if (id) navigate(`/strategy/ide/${encodeURIComponent(id)}`);
         },
         onDelete: handleDelete,
         onLaunchSchedule: (record) => {
@@ -608,7 +605,7 @@ const StrategyTemplatePage: React.FC = () => {
           setScheduleFlow({
             publishing: false,
             creating: false,
-            enableAfterCreate: true,
+            enableAfterCreate: false,
             templateId: String(record?.id || ""),
             templateDraftId: undefined,
           });
@@ -620,21 +617,35 @@ const StrategyTemplatePage: React.FC = () => {
             void loadSymbols(defaultAccountId);
           }
         },
+        onOpenTemplateHub: (record) => {
+          const id = String(record?.id || "").trim();
+          if (!id) return;
+          navigate(`/strategy/workspace/template/${encodeURIComponent(id)}`);
+        },
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, accounts, backtestTemplate],
+    [t, accounts, backtestTemplate, navigate],
   );
 
   const dataSource = useMemo(() => {
-    if (templates.length > 0) return templates;
-    return (DEFAULT_TEMPLATES || []).map((tpl: any) => ({
-      ...tpl,
-      name: tpl?.nameKey ? t(String(tpl.nameKey)) : tpl?.name,
-      description: tpl?.descriptionKey
-        ? t(String(tpl.descriptionKey))
-        : tpl?.description,
-    }));
-  }, [templates, t]);
+    const mapped =
+      templates.length > 0
+        ? templates
+        : (DEFAULT_TEMPLATES || []).map((tpl: any) => ({
+            ...tpl,
+            name: tpl?.nameKey ? t(String(tpl.nameKey)) : tpl?.name,
+            description: tpl?.descriptionKey
+              ? t(String(tpl.descriptionKey))
+              : tpl?.description,
+          }));
+    if (!strategyTypeFilter) return mapped;
+    return (mapped as any[]).filter((tpl) => {
+      const st =
+        String((tpl as any)?.strategyType || "").trim() ||
+        extractStrategyTypeFromCode(String((tpl as any)?.code || ""));
+      return st === strategyTypeFilter;
+    });
+  }, [templates, t, strategyTypeFilter]);
 
   const runPanelActions = {
     setSelectedRunId,
@@ -673,7 +684,7 @@ const StrategyTemplatePage: React.FC = () => {
     setScoreOpen,
     setScoreRunId,
     setScoreSnapshot,
-    fetchTemplates,
+    fetchTemplates: refetchHeader,
     fetchRuns,
   };
   const dialogBacktest = {
@@ -700,20 +711,53 @@ const StrategyTemplatePage: React.FC = () => {
   return (
     <div style={{ padding: 24 }}>
       <Space orientation="vertical" size="large" style={{ width: "100%" }}>
+        {headerError ? (
+          <Alert
+            type="error"
+            showIcon
+            message={getErrorMessage(
+              headerError,
+              t("strategy.templates.messages.fetchTemplateListFailed"),
+            )}
+            action={
+              <Button size="small" onClick={() => refetchHeader()}>
+                {t("common.refresh")}
+              </Button>
+            }
+          />
+        ) : null}
+        <StrategyTemplatePresetPlaybookAlert
+          open={showPresetPlaybook}
+          onDismissed={() => setPresetGuideDismissed(true)}
+        />
         <StrategyTemplateHeaderCard
-          onRefresh={fetchTemplates}
+          onRefresh={refetchHeader}
           onCreate={handleCreate}
         />
+        <Space wrap style={{ marginBottom: 8 }} align="center">
+          <Text type="secondary">{t("strategy.typeFilter.label")}</Text>
+          <Select
+            allowClear
+            placeholder={t("strategy.typeFilter.all")}
+            style={{ minWidth: 200 }}
+            value={strategyTypeFilter || undefined}
+            onChange={(v) => setStrategyTypeFilter(v == null ? "" : String(v))}
+            options={[
+              { value: "SignalStrategy", label: t("strategy.typeFilter.signal") },
+            ]}
+          />
+        </Space>
 
         {/* Templates list first (system / user tabs), then backtest reports. */}
         <StrategyTemplateListCard
           dataSource={dataSource as StrategyTemplate[]}
           templatesCount={templates.length}
           templateGroup={templateGroup}
-          loading={loading}
+          loading={headerLoading}
           columns={columns}
           highlightTemplateId={highlightTemplateId}
           onTemplateGroupChange={setTemplateGroup}
+          onCreateClick={handleCreate}
         />
 
         <StrategyTemplateBacktestRunsPanel

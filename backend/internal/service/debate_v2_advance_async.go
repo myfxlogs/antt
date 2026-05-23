@@ -39,6 +39,9 @@ func (s *DebateV2Service) StartAdvanceJob(ctx context.Context, userID, sessionID
 	if !asyncLLM {
 		return "", errors.New("next step does not require async advance")
 	}
+	if err := s.ensureDebateJobQuota(userID); err != nil {
+		return "", err
+	}
 	if err := s.repo.UpdateSession(ctx, sessionID, userID, &repository.SessionPatch{
 		Status: strPtr(statusFromStepKey(nextStep)),
 	}); err != nil {
@@ -98,6 +101,9 @@ func (s *DebateV2Service) StartRejectCodeJob(ctx context.Context, userID, sessio
 	current := stepKeyFromStatus(sess.Status)
 	if current != v2StepCode && current != v2StepDone {
 		return "", errors.New("reject is only valid after code has been generated")
+	}
+	if err := s.ensureDebateJobQuota(userID); err != nil {
+		return "", err
 	}
 	if _, err := s.addV2Turn(ctx, sessionID, userID, "v2_user", "user", fb, v2TurnMeta{StepKey: v2StepCode, Kind: "reject"}); err != nil {
 		return "", err
@@ -185,6 +191,7 @@ func (s *DebateV2Service) runCodeGenerationStreamed(ctx context.Context, userID 
 	}
 	text = strings.TrimSpace(text)
 	python := ExtractPythonBlockV2(text)
+	python = cleanPythonOutput(python)
 	meta := providerUsageMeta(provider, &ai.Response{Content: text, Usage: usage})
 	meta.StepKey = v2StepCode
 	meta.Python = python

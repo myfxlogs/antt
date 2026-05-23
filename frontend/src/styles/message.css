@@ -1,20 +1,90 @@
-/* Centered message styles */
-.centered-message {
-  text-align: center !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  margin: 0 auto !important;
-  width: fit-content !important;
-  max-width: 80vw !important;
-}
+/* -------------------------------------------------------------------------- */
+/* Ant Design Message: 居中、限宽、换行，且高于 Modal，避免被弹窗遮挡         */
+/* -------------------------------------------------------------------------- */
 
-/* Override antd message positioning */
 .ant-message {
+  z-index: 5000 !important;
   text-align: center !important;
+  pointer-events: none;
 }
 
-.ant-message-notice-content {
+.ant-message .ant-message-notice-wrapper {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+  padding: 0 12px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.ant-message .ant-message-notice {
+  max-width: min(720px, 94vw) !important;
+  margin-inline: auto !important;
+  pointer-events: auto;
+}
+
+.ant-message .ant-message-notice-content {
+  display: block !important;
+  max-width: 100% !important;
   text-align: center !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  line-height: 1.55 !important;
+  box-sizing: border-box !important;
+}
+
+/* 图标 + 文案：允许换行并保持整体视觉居中 */
+.ant-message .ant-message-custom-content {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  text-align: center !important;
+  max-width: 100% !important;
+}
+
+.ant-message .ant-message-custom-content > span:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+}
+
+/* showError / showSuccess 传入的 className（挂在 notice 根上） */
+.centered-message.ant-message-notice {
+  max-width: min(720px, 94vw) !important;
+  margin-inline: auto !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 页面内 Alert：长文案居中、随视口宽度自适应                                 */
+/* -------------------------------------------------------------------------- */
+
+.at-responsive-alert.ant-alert {
+  max-width: min(960px, calc(100vw - 32px));
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+.at-responsive-alert .ant-alert-message,
+.at-responsive-alert .ant-alert-description {
+  text-align: center;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+/* Form.Item 校验说明：长错误句居中、换行 */
+.at-form-help-wrap {
+  display: block;
+  max-width: min(720px, 100%);
+  margin: 0 auto;
+  text-align: center;
+  white-space: pre-line;
+  word-break: break-word;
+  line-height: 1.55;
 }
 
 /* Centered modal styles */

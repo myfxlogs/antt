@@ -27,55 +27,57 @@ import (
 )
 
 type Container struct {
-	DB                *pgxpool.Pool
-	SQLXDB            *sqlx.DB
-	RedisClient       *redis.Client
-	ConnMgr           *connection.ConnectionManager
-	StreamMgr         *stream.Manager
-	BacktestWorker    *service.BacktestRunWorker
-	ScheduleRunner    *service.StrategyScheduleRunner
-	CacheService      *cache.CacheService
-	MonitoringService *monitoring.MonitoringService
-	SystemCollector   *monitoring.SystemMetricsCollector
-	APIKeySvc         *service.APIKeyService
-	DynamicConfigSvc  *service.DynamicConfigService
-	AICfgSvc          *service.AIConfigService
-	AIAgentSvc        *service.AIAgentService
-	SystemAISvc       *systemai.Service
-	UserRepo          *repository.UserRepository
-	AccountRepo       *repository.AccountRepository
-	KlineRepo         *repository.KlineRepository
-	TradeLogRepo      *repository.TradeLogRepository
-	TradeRecordRepo   *repository.TradeRecordRepository
-	AnalyticsRepo     *repository.AnalyticsRepository
-	StrategyRepo      *repository.StrategyRepository
-	AdminRepo         *repository.AdminRepository
-	AutoTradingRepo   *repository.AutoTradingRepository
-	TemplateRepo      *repository.StrategyTemplateRepository
-	ScheduleRepo      *repository.StrategyScheduleRepository
-	LogRepo           *repository.LogRepository
-	AuthSvc           *service.AuthService
-	AccountSvc        *service.AccountService
-	TradingSvc        *service.TradingService
-	MarketSvc         *service.MarketService
-	KlineSvc          *service.KlineService
-	AnalyticsSvc      *service.AnalyticsService
-	BrokerSvc         *service.BrokerService
-	AIManager         *ai.Manager
-	AdvisorSvc        *service.AdvisorService
-	ReportSvc         *service.AIReportService
-	PythonSvc         *service.PythonStrategyService
-	BacktestDataset   *service.BacktestDatasetService
-	TickDataset       *service.TickDatasetService
-	BacktestRunSvc    *service.BacktestRunService
-	AdminSvc          *service.AdminService
-	AutoTradingSvc    *service.AutoTradingService
-	TemplateSvc       *service.StrategyTemplateService
-	ScheduleSvc       *service.StrategyScheduleService
-	LogSvc            *service.LogService
-	EconCalendarSvc   *service.EconomicCalendarService
-	DebateV2Svc       *service.DebateV2Service
-	AICodeAssist      *service.AICodeAssistService
+	DB                       *pgxpool.Pool
+	SQLXDB                   *sqlx.DB
+	RedisClient              *redis.Client
+	ConnMgr                  *connection.ConnectionManager
+	StreamMgr                *stream.Manager
+	BacktestWorker           *service.BacktestRunWorker
+	StrategyExperimentWorker *service.StrategyExperimentWorker
+	ScheduleRunner           *service.StrategyScheduleRunner
+	CacheService             *cache.CacheService
+	MonitoringService        *monitoring.MonitoringService
+	SystemCollector          *monitoring.SystemMetricsCollector
+	APIKeySvc                *service.APIKeyService
+	DynamicConfigSvc         *service.DynamicConfigService
+	AICfgSvc                 *service.AIConfigService
+	AIAgentSvc               *service.AIAgentService
+	SystemAISvc              *systemai.Service
+	UserRepo                 *repository.UserRepository
+	AccountRepo              *repository.AccountRepository
+	KlineRepo                *repository.KlineRepository
+	TradeLogRepo             *repository.TradeLogRepository
+	TradeRecordRepo          *repository.TradeRecordRepository
+	AnalyticsRepo            *repository.AnalyticsRepository
+	StrategyRepo             *repository.StrategyRepository
+	AdminRepo                *repository.AdminRepository
+	AutoTradingRepo          *repository.AutoTradingRepository
+	TemplateRepo             *repository.StrategyTemplateRepository
+	ScheduleRepo             *repository.StrategyScheduleRepository
+	LogRepo                  *repository.LogRepository
+	AuthSvc                  *service.AuthService
+	AccountSvc               *service.AccountService
+	TradingSvc               *service.TradingService
+	MarketSvc                *service.MarketService
+	KlineSvc                 *service.KlineService
+	AnalyticsSvc             *service.AnalyticsService
+	BrokerSvc                *service.BrokerService
+	AIManager                *ai.Manager
+	AdvisorSvc               *service.AdvisorService
+	ReportSvc                *service.AIReportService
+	PythonSvc                *service.PythonStrategyService
+	BacktestDataset          *service.BacktestDatasetService
+	TickDataset              *service.TickDatasetService
+	BacktestRunSvc           *service.BacktestRunService
+	AdminSvc                 *service.AdminService
+	AutoTradingSvc           *service.AutoTradingService
+	TemplateSvc              *service.StrategyTemplateService
+	ScheduleSvc              *service.StrategyScheduleService
+	LogSvc                   *service.LogService
+	EconCalendarSvc          *service.EconomicCalendarService
+	DebateV2Svc              *service.DebateV2Service
+	AICodeAssist             *service.AICodeAssistService
+	KlineCacheSvc            *service.KlineCacheService
 }
 
 func NewContainer(cfg *config.Config) (*Container, error) {
@@ -149,7 +151,12 @@ func NewContainer(cfg *config.Config) (*Container, error) {
 	backtestDatasetSvc := service.NewBacktestDatasetService(backtestDatasetRepo)
 	tickDatasetSvc := service.NewTickDatasetService(tickDatasetRepo, redisClient)
 	backtestRunWorker := service.NewBacktestRunWorker(backtestRunSvc, pythonSvc, klineSvc, dynamicConfigSvc, backtestDatasetSvc, tickDatasetSvc)
-	templateSvc := service.NewStrategyTemplateService(templateRepo)
+	templateSvc := service.NewStrategyTemplateService(templateRepo, pythonSvc)
+	strategyExperimentRepo := repository.NewStrategyExperimentRepository(sqlxDB)
+	strategyExperimentJobRepo := repository.NewJobRepository(sqlxDB)
+	marketRegimeModelRepo := repository.NewMarketRegimeModelRepository(sqlxDB)
+	experimentRegimeDet := service.NewExperimentRegimeDetector(klineSvc, marketRegimeModelRepo)
+	strategyExperimentWorker := service.NewStrategyExperimentWorker(strategyExperimentRepo, strategyExperimentJobRepo, backtestRunSvc, templateSvc, experimentRegimeDet)
 	scheduleSvc := service.NewStrategyScheduleService(scheduleRepo, templateRepo, accountRepo, dynamicConfigSvc, pythonSvc, klineSvc, backtestDatasetSvc, backtestRunSvc)
 	scheduleRunner := service.NewStrategyScheduleRunner(scheduleRepo, templateRepo, accountRepo, connMgr, klineSvc, pythonSvc, execGateway, tradingSvc, logSvc)
 	if sqlxDB != nil {
@@ -157,7 +164,11 @@ func NewContainer(cfg *config.Config) (*Container, error) {
 	}
 	adminSvc := service.NewAdminService(adminRepo, userRepo, dynamicConfigSvc)
 	debateV2Svc := service.NewDebateV2Service(repository.NewDebateRepository(sqlxDB), aiCfgSvc, aiAgentSvc).WithSystemAI(newSystemAIProviderAdapter(systemAISvc))
-	return &Container{DB: db, SQLXDB: sqlxDB, RedisClient: redisClient, ConnMgr: connMgr, StreamMgr: streamMgr, BacktestWorker: backtestRunWorker, ScheduleRunner: scheduleRunner, CacheService: cacheService, MonitoringService: monitoringService, SystemCollector: systemCollector, APIKeySvc: apiKeySvc, DynamicConfigSvc: dynamicConfigSvc, AICfgSvc: aiCfgSvc, AIAgentSvc: aiAgentSvc, SystemAISvc: systemAISvc, UserRepo: userRepo, AccountRepo: accountRepo, KlineRepo: klineRepo, TradeLogRepo: tradeLogRepo, TradeRecordRepo: tradeRecordRepo, AnalyticsRepo: analyticsRepo, StrategyRepo: strategyRepo, AdminRepo: adminRepo, AutoTradingRepo: autoTradingRepo, TemplateRepo: templateRepo, ScheduleRepo: scheduleRepo, LogRepo: logRepo, AuthSvc: authSvc, AccountSvc: accountSvc, TradingSvc: tradingSvc, MarketSvc: marketSvc, KlineSvc: klineSvc, AnalyticsSvc: analyticsSvc, BrokerSvc: brokerSvc, AIManager: aiManager, AdvisorSvc: advisorSvc, ReportSvc: reportSvc, PythonSvc: pythonSvc, BacktestDataset: backtestDatasetSvc, TickDataset: tickDatasetSvc, BacktestRunSvc: backtestRunSvc, AdminSvc: adminSvc, AutoTradingSvc: autoTradingSvc, TemplateSvc: templateSvc, ScheduleSvc: scheduleSvc, LogSvc: logSvc, EconCalendarSvc: econCalendarSvc, DebateV2Svc: debateV2Svc, AICodeAssist: service.NewAICodeAssistService(aiCfgSvc)}, nil
+	var klineCacheSvc *service.KlineCacheService
+	if cacheService != nil {
+		klineCacheSvc = service.NewKlineCacheService(cacheService)
+	}
+	return &Container{DB: db, SQLXDB: sqlxDB, RedisClient: redisClient, ConnMgr: connMgr, StreamMgr: streamMgr, BacktestWorker: backtestRunWorker, StrategyExperimentWorker: strategyExperimentWorker, ScheduleRunner: scheduleRunner, CacheService: cacheService, MonitoringService: monitoringService, SystemCollector: systemCollector, APIKeySvc: apiKeySvc, DynamicConfigSvc: dynamicConfigSvc, AICfgSvc: aiCfgSvc, AIAgentSvc: aiAgentSvc, SystemAISvc: systemAISvc, UserRepo: userRepo, AccountRepo: accountRepo, KlineRepo: klineRepo, TradeLogRepo: tradeLogRepo, TradeRecordRepo: tradeRecordRepo, AnalyticsRepo: analyticsRepo, StrategyRepo: strategyRepo, AdminRepo: adminRepo, AutoTradingRepo: autoTradingRepo, TemplateRepo: templateRepo, ScheduleRepo: scheduleRepo, LogRepo: logRepo, AuthSvc: authSvc, AccountSvc: accountSvc, TradingSvc: tradingSvc, MarketSvc: marketSvc, KlineSvc: klineSvc, AnalyticsSvc: analyticsSvc, BrokerSvc: brokerSvc, AIManager: aiManager, AdvisorSvc: advisorSvc, ReportSvc: reportSvc, PythonSvc: pythonSvc, BacktestDataset: backtestDatasetSvc, TickDataset: tickDatasetSvc, BacktestRunSvc: backtestRunSvc, AdminSvc: adminSvc, AutoTradingSvc: autoTradingSvc, TemplateSvc: templateSvc, ScheduleSvc: scheduleSvc, LogSvc: logSvc, EconCalendarSvc: econCalendarSvc, DebateV2Svc: debateV2Svc, AICodeAssist: service.NewAICodeAssistService(aiCfgSvc), KlineCacheSvc: klineCacheSvc}, nil
 }
 
 func newExecutionGateway(tradingSvc *service.TradingService, accountRepo *repository.AccountRepository, logSvc *service.LogService, redisClient *redis.Client) (*service.EngineSelector, *service.ExecutionGateway) {

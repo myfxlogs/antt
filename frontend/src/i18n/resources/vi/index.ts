@@ -6,6 +6,8 @@ import ai from './ai';
 import analytics from './analytics';
 import logs from './logs';
 import strategy from './strategy';
+import indicatorComposer from './indicatorComposer';
+import product from './product';
 
 const vi = {
   ...base,
@@ -16,6 +18,8 @@ const vi = {
   ...analytics,
   ...logs,
   ...strategy,
+  indicatorComposer,
+  ...product,
 } as const;
 
 export default vi;

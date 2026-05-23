@@ -2,6 +2,7 @@ import type { PartialMessage } from '@bufbuild/protobuf';
 import { create } from '@bufbuild/protobuf';
 import { timestampDate } from '@bufbuild/protobuf/wkt';
 import { strategyClient } from './connect';
+import { ListTemplatesRequestSchema } from '../gen/strategy_template_requests_pb';
 import type { BacktestMetrics } from '../gen/common_pb';
 import { ScheduleConfigSchema, type ScheduleConfig } from '../gen/strategy_schedule_entity_pb';
 import type { TemplateParameter } from '../gen/strategy_template_entity_pb';
@@ -66,8 +67,11 @@ function normalizeScheduleConfig(cfg: PartialMessage<ScheduleConfig> | undefined
 }
 
 export const strategyApi = {
-  listTemplates: async () => {
-    const response = await strategyClient.listTemplates({});
+  listTemplates: async (opts?: { strategyType?: string }) => {
+    const st = String(opts?.strategyType || '').trim();
+    const response = await strategyClient.listTemplates(
+      create(ListTemplatesRequestSchema, { strategyType: st }),
+    );
     return response.templates;
   },
 
@@ -271,6 +275,8 @@ export const strategyTemplateApi = {
   create: strategyApi.createTemplate,
   update: strategyApi.updateTemplate,
   delete: strategyApi.deleteTemplate,
+  createTemplateDraft: strategyApi.createTemplateDraft,
+  updateTemplateDraft: strategyApi.updateTemplateDraft,
 };
 
 export const strategyScheduleV2Api = {

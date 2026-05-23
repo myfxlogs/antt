@@ -5,14 +5,16 @@
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
-import type { Message } from "@bufbuild/protobuf";
+import { file_google_protobuf_struct, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { BacktestMetrics } from "./common_pb";
+import { file_common } from "./common_pb";
+import type { JsonObject, Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file backtest_run.proto.
  */
 export const file_backtest_run: GenFile = /*@__PURE__*/
-  fileDesc("ChJiYWNrdGVzdF9ydW4ucHJvdG8SCGFudHJhZGVyIuUFCgtCYWNrdGVzdFJ1bhIKCgJpZBgBIAEoCRISCgphY2NvdW50X2lkGAIgASgJEg4KBnN5bWJvbBgDIAEoCRIRCgl0aW1lZnJhbWUYBCABKAkSFwoKZGF0YXNldF9pZBgFIAEoCUgAiAEBEicKBG1vZGUYBiABKA4yGS5hbnRyYWRlci5CYWNrdGVzdFJ1bk1vZGUSLQoEZnJvbRgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIAYgBARIrCgJ0bxgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIAogBARIrCgZzdGF0dXMYCSABKA4yGy5hbnRyYWRlci5CYWNrdGVzdFJ1blN0YXR1cxINCgVlcnJvchgKIAEoCRIjChZweXRob25fc2VydmljZV92ZXJzaW9uGAsgASgJSAOIAQESLgoKY3JlYXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMwoKc3RhcnRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIBIgBARI0CgtmaW5pc2hlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIBYgBARIYCgt0ZW1wbGF0ZV9pZBgPIAEoCUgGiAEBEh4KEXRlbXBsYXRlX2RyYWZ0X2lkGBAgASgJSAeIAQESFQoNZXh0cmFfc3ltYm9scxgRIAMoCRITCgtpc190ZXJtaW5hbBgSIAEoCBIUCgxpc19zdWNjZWVkZWQYEyABKAhCDQoLX2RhdGFzZXRfaWRCBwoFX2Zyb21CBQoDX3RvQhkKF19weXRob25fc2VydmljZV92ZXJzaW9uQg0KC19zdGFydGVkX2F0Qg4KDF9maW5pc2hlZF9hdEIOCgxfdGVtcGxhdGVfaWRCFAoSX3RlbXBsYXRlX2RyYWZ0X2lkKnYKD0JhY2t0ZXN0UnVuTW9kZRIhCh1CQUNLVEVTVF9SVU5fTU9ERV9VTlNQRUNJRklFRBAAEiEKHUJBQ0tURVNUX1JVTl9NT0RFX0tMSU5FX1JBTkdFEAESHQoZQkFDS1RFU1RfUlVOX01PREVfREFUQVNFVBACKokCChFCYWNrdGVzdFJ1blN0YXR1cxIjCh9CQUNLVEVTVF9SVU5fU1RBVFVTX1VOU1BFQ0lGSUVEEAASHwobQkFDS1RFU1RfUlVOX1NUQVRVU19QRU5ESU5HEAESHwobQkFDS1RFU1RfUlVOX1NUQVRVU19SVU5OSU5HEAISIQodQkFDS1RFU1RfUlVOX1NUQVRVU19TVUNDRUVERUQQAxIeChpCQUNLVEVTVF9SVU5fU1RBVFVTX0ZBSUxFRBAEEigKJEJBQ0tURVNUX1JVTl9TVEFUVVNfQ0FOQ0VMX1JFUVVFU1RFRBAFEiAKHEJBQ0tURVNUX1JVTl9TVEFUVVNfQ0FOQ0VMRUQQBkIeWhxhbnR0cmFkZXIvZ2VuL3Byb3RvO2FudHJhZGVyYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChJiYWNrdGVzdF9ydW4ucHJvdG8SCGFudHJhZGVyItINCgtCYWNrdGVzdFJ1bhIKCgJpZBgBIAEoCRISCgphY2NvdW50X2lkGAIgASgJEg4KBnN5bWJvbBgDIAEoCRIRCgl0aW1lZnJhbWUYBCABKAkSFwoKZGF0YXNldF9pZBgFIAEoCUgAiAEBEicKBG1vZGUYBiABKA4yGS5hbnRyYWRlci5CYWNrdGVzdFJ1bk1vZGUSLQoEZnJvbRgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIAYgBARIrCgJ0bxgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIAogBARIrCgZzdGF0dXMYCSABKA4yGy5hbnRyYWRlci5CYWNrdGVzdFJ1blN0YXR1cxINCgVlcnJvchgKIAEoCRIjChZweXRob25fc2VydmljZV92ZXJzaW9uGAsgASgJSAOIAQESLgoKY3JlYXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMwoKc3RhcnRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIBIgBARI0CgtmaW5pc2hlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIBYgBARIYCgt0ZW1wbGF0ZV9pZBgPIAEoCUgGiAEBEh4KEXRlbXBsYXRlX2RyYWZ0X2lkGBAgASgJSAeIAQESFQoNZXh0cmFfc3ltYm9scxgRIAMoCRITCgtpc190ZXJtaW5hbBgSIAEoCBIUCgxpc19zdWNjZWVkZWQYEyABKAgSGAoLZGF0YV9zb3VyY2UYFCABKAlICIgBARIWCgljYWNoZV9oaXQYFSABKAhICYgBARIeChFjYWNoZV90dGxfc2Vjb25kcxgWIAEoBUgKiAEBEjUKD3JlZ2ltZV9hbmFseXNpcxgXIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RIC4gBARIbCg5lbmdpbmVfdmVyc2lvbhgYIAEoCUgMiAEBEiMKFnN0cmF0ZWd5X21ldGFkYXRhX2pzb24YGSABKAlIDYgBARIkChdwYXJhbWV0ZXJfc25hcHNob3RfanNvbhgaIAEoCUgOiAEBEigKG21hcmtldF93aW5kb3dfc25hcHNob3RfanNvbhgbIAEoCUgPiAEBEiEKFHJpc2tfYXNzZXNzbWVudF9qc29uGBwgASgJSBCIAQESIAoTcmVwcm9kdWNpYmlsaXR5X2tleRgdIAEoCUgRiAEBEjsKEGZhaWx1cmVfY2F0ZWdvcnkYHiABKA4yIS5hbnRyYWRlci5CYWNrdGVzdEZhaWx1cmVDYXRlZ29yeRIlChhjb3N0X21vZGVsX3NuYXBzaG90X2pzb24YHyABKAlIEogBARIcCg9pbml0aWFsX2NhcGl0YWwYICABKAFIE4gBARIVCghsZXZlcmFnZRghIAEoAUgUiAEBEhoKDWNvbnRyYWN0X3NpemUYIiABKAFIFYgBARJAChBjb250ZXh0X3NuYXBzaG90GCMgASgLMiEuYW50cmFkZXIuQmFja3Rlc3RDb250ZXh0U25hcHNob3RIFogBARI6Cg1zcGxpdF9tZXRyaWNzGCQgASgLMh4uYW50cmFkZXIuQmFja3Rlc3RTcGxpdE1ldHJpY3NIF4gBAUINCgtfZGF0YXNldF9pZEIHCgVfZnJvbUIFCgNfdG9CGQoXX3B5dGhvbl9zZXJ2aWNlX3ZlcnNpb25CDQoLX3N0YXJ0ZWRfYXRCDgoMX2ZpbmlzaGVkX2F0Qg4KDF90ZW1wbGF0ZV9pZEIUChJfdGVtcGxhdGVfZHJhZnRfaWRCDgoMX2RhdGFfc291cmNlQgwKCl9jYWNoZV9oaXRCFAoSX2NhY2hlX3R0bF9zZWNvbmRzQhIKEF9yZWdpbWVfYW5hbHlzaXNCEQoPX2VuZ2luZV92ZXJzaW9uQhkKF19zdHJhdGVneV9tZXRhZGF0YV9qc29uQhoKGF9wYXJhbWV0ZXJfc25hcHNob3RfanNvbkIeChxfbWFya2V0X3dpbmRvd19zbmFwc2hvdF9qc29uQhcKFV9yaXNrX2Fzc2Vzc21lbnRfanNvbkIWChRfcmVwcm9kdWNpYmlsaXR5X2tleUIbChlfY29zdF9tb2RlbF9zbmFwc2hvdF9qc29uQhIKEF9pbml0aWFsX2NhcGl0YWxCCwoJX2xldmVyYWdlQhAKDl9jb250cmFjdF9zaXplQhMKEV9jb250ZXh0X3NuYXBzaG90QhAKDl9zcGxpdF9tZXRyaWNzIv0DChdCYWNrdGVzdENvbnRleHRTbmFwc2hvdBISCgphY2NvdW50X2lkGAEgASgJEg4KBnN5bWJvbBgCIAEoCRIRCgl0aW1lZnJhbWUYAyABKAkSKAoEZnJvbRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJgoCdG8YBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhcKD2luaXRpYWxfY2FwaXRhbBgGIAEoARIcCg9jb3N0X21vZGVsX2pzb24YByABKAlIAIgBARIVCghsZXZlcmFnZRgIIAEoAUgBiAEBEhoKDWNvbnRyYWN0X3NpemUYCSABKAFIAogBARIjChZzdHJhdGVneV9tZXRhZGF0YV9qc29uGAogASgJSAOIAQESJAoXcGFyYW1ldGVyX3NuYXBzaG90X2pzb24YCyABKAlIBIgBARIhChRyZWdpbWVfc25hcHNob3RfanNvbhgMIAEoCUgFiAEBQhIKEF9jb3N0X21vZGVsX2pzb25CCwoJX2xldmVyYWdlQhAKDl9jb250cmFjdF9zaXplQhkKF19zdHJhdGVneV9tZXRhZGF0YV9qc29uQhoKGF9wYXJhbWV0ZXJfc25hcHNob3RfanNvbkIXChVfcmVnaW1lX3NuYXBzaG90X2pzb24i0QEKFEJhY2t0ZXN0U3BsaXRNZXRyaWNzEiwKCWluX3NhbXBsZRgBIAEoCzIZLmFudHJhZGVyLkJhY2t0ZXN0TWV0cmljcxIwCg1vdXRfb2Zfc2FtcGxlGAIgASgLMhkuYW50cmFkZXIuQmFja3Rlc3RNZXRyaWNzEhcKD29vc19zcGxpdF9yYXRpbxgDIAEoARIPCgdpc19mcm9tGAQgASgJEg0KBWlzX3RvGAUgASgJEhAKCG9vc19mcm9tGAYgASgJEg4KBm9vc190bxgHIAEoCSp2Cg9CYWNrdGVzdFJ1bk1vZGUSIQodQkFDS1RFU1RfUlVOX01PREVfVU5TUEVDSUZJRUQQABIhCh1CQUNLVEVTVF9SVU5fTU9ERV9LTElORV9SQU5HRRABEh0KGUJBQ0tURVNUX1JVTl9NT0RFX0RBVEFTRVQQAiqJAgoRQmFja3Rlc3RSdW5TdGF0dXMSIwofQkFDS1RFU1RfUlVOX1NUQVRVU19VTlNQRUNJRklFRBAAEh8KG0JBQ0tURVNUX1JVTl9TVEFUVVNfUEVORElORxABEh8KG0JBQ0tURVNUX1JVTl9TVEFUVVNfUlVOTklORxACEiEKHUJBQ0tURVNUX1JVTl9TVEFUVVNfU1VDQ0VFREVEEAMSHgoaQkFDS1RFU1RfUlVOX1NUQVRVU19GQUlMRUQQBBIoCiRCQUNLVEVTVF9SVU5fU1RBVFVTX0NBTkNFTF9SRVFVRVNURUQQBRIgChxCQUNLVEVTVF9SVU5fU1RBVFVTX0NBTkNFTEVEEAYqwwIKF0JhY2t0ZXN0RmFpbHVyZUNhdGVnb3J5EikKJUJBQ0tURVNUX0ZBSUxVUkVfQ0FURUdPUllfVU5TUEVDSUZJRUQQABIiCh5CQUNLVEVTVF9GQUlMVVJFX0NBVEVHT1JZX05PTkUQARIoCiRCQUNLVEVTVF9GQUlMVVJFX0NBVEVHT1JZX0NPREVfRVJST1IQAhIoCiRCQUNLVEVTVF9GQUlMVVJFX0NBVEVHT1JZX0RBVEFfRVJST1IQAxIyCi5CQUNLVEVTVF9GQUlMVVJFX0NBVEVHT1JZX0FDQ09VTlRfU1lNQk9MX0VSUk9SEAQSKgomQkFDS1RFU1RfRkFJTFVSRV9DQVRFR09SWV9FTkdJTkVfRVJST1IQBRIlCiFCQUNLVEVTVF9GQUlMVVJFX0NBVEVHT1JZX1VOS05PV04QBkIeWhxhbnR0cmFkZXIvZ2VuL3Byb3RvO2FudHJhZGVyYgZwcm90bzM", [file_google_protobuf_timestamp, file_google_protobuf_struct, file_common]);
 
 /**
  * @generated from message antrader.BacktestRun
@@ -115,6 +117,103 @@ export type BacktestRun = Message<"antrader.BacktestRun"> & {
    * @generated from field: bool is_succeeded = 19;
    */
   isSucceeded: boolean;
+
+  /**
+   * Data source and cache metadata for market regime and kline cache
+   *
+   * @generated from field: optional string data_source = 20;
+   */
+  dataSource?: string | undefined;
+
+  /**
+   * @generated from field: optional bool cache_hit = 21;
+   */
+  cacheHit?: boolean | undefined;
+
+  /**
+   * @generated from field: optional int32 cache_ttl_seconds = 22;
+   */
+  cacheTtlSeconds?: number | undefined;
+
+  /**
+   * Market regime analysis segmented by regime type
+   *
+   * @generated from field: optional google.protobuf.Struct regime_analysis = 23;
+   */
+  regimeAnalysis?: JsonObject | undefined;
+
+  /**
+   * --- P2 可解释 / 可复现（母方案 §9.4，JSON 字符串为 UTF-8 JSON 原文）---
+   *
+   * @generated from field: optional string engine_version = 24;
+   */
+  engineVersion?: string | undefined;
+
+  /**
+   * @generated from field: optional string strategy_metadata_json = 25;
+   */
+  strategyMetadataJson?: string | undefined;
+
+  /**
+   * @generated from field: optional string parameter_snapshot_json = 26;
+   */
+  parameterSnapshotJson?: string | undefined;
+
+  /**
+   * @generated from field: optional string market_window_snapshot_json = 27;
+   */
+  marketWindowSnapshotJson?: string | undefined;
+
+  /**
+   * 含 Python 引擎 legacy 评估 + RiskDecision 列表，见 docs/P2与P2.5-回测与风控RiskDecision契约.md
+   *
+   * @generated from field: optional string risk_assessment_json = 28;
+   */
+  riskAssessmentJson?: string | undefined;
+
+  /**
+   * @generated from field: optional string reproducibility_key = 29;
+   */
+  reproducibilityKey?: string | undefined;
+
+  /**
+   * @generated from field: antrader.BacktestFailureCategory failure_category = 30;
+   */
+  failureCategory: BacktestFailureCategory;
+
+  /**
+   * @generated from field: optional string cost_model_snapshot_json = 31;
+   */
+  costModelSnapshotJson?: string | undefined;
+
+  /**
+   * @generated from field: optional double initial_capital = 32;
+   */
+  initialCapital?: number | undefined;
+
+  /**
+   * @generated from field: optional double leverage = 33;
+   */
+  leverage?: number | undefined;
+
+  /**
+   * @generated from field: optional double contract_size = 34;
+   */
+  contractSize?: number | undefined;
+
+  /**
+   * Sprint A 统一回测上下文快照，供单次回测、实验候选、调度前复核复用。
+   *
+   * @generated from field: optional antrader.BacktestContextSnapshot context_snapshot = 35;
+   */
+  contextSnapshot?: BacktestContextSnapshot | undefined;
+
+  /**
+   * Sprint B: IS/OOS 分割回测指标（母方案 §8.3 样本内/外评估）。
+   *
+   * @generated from field: optional antrader.BacktestSplitMetrics split_metrics = 36;
+   */
+  splitMetrics?: BacktestSplitMetrics | undefined;
 };
 
 /**
@@ -123,6 +222,142 @@ export type BacktestRun = Message<"antrader.BacktestRun"> & {
  */
 export const BacktestRunSchema: GenMessage<BacktestRun> = /*@__PURE__*/
   messageDesc(file_backtest_run, 0);
+
+/**
+ * BacktestContextSnapshot – 统一回测上下文快照（优先级一：基础对象统一）。
+ * 可序列化为 JSON 并持久化；实验候选与调度前复核回测共用同一结构。
+ *
+ * @generated from message antrader.BacktestContextSnapshot
+ */
+export type BacktestContextSnapshot = Message<"antrader.BacktestContextSnapshot"> & {
+  /**
+   * @generated from field: string account_id = 1;
+   */
+  accountId: string;
+
+  /**
+   * @generated from field: string symbol = 2;
+   */
+  symbol: string;
+
+  /**
+   * @generated from field: string timeframe = 3;
+   */
+  timeframe: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp from = 4;
+   */
+  from?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp to = 5;
+   */
+  to?: Timestamp | undefined;
+
+  /**
+   * @generated from field: double initial_capital = 6;
+   */
+  initialCapital: number;
+
+  /**
+   * @generated from field: optional string cost_model_json = 7;
+   */
+  costModelJson?: string | undefined;
+
+  /**
+   * @generated from field: optional double leverage = 8;
+   */
+  leverage?: number | undefined;
+
+  /**
+   * @generated from field: optional double contract_size = 9;
+   */
+  contractSize?: number | undefined;
+
+  /**
+   * @generated from field: optional string strategy_metadata_json = 10;
+   */
+  strategyMetadataJson?: string | undefined;
+
+  /**
+   * @generated from field: optional string parameter_snapshot_json = 11;
+   */
+  parameterSnapshotJson?: string | undefined;
+
+  /**
+   * @generated from field: optional string regime_snapshot_json = 12;
+   */
+  regimeSnapshotJson?: string | undefined;
+};
+
+/**
+ * Describes the message antrader.BacktestContextSnapshot.
+ * Use `create(BacktestContextSnapshotSchema)` to create a new message.
+ */
+export const BacktestContextSnapshotSchema: GenMessage<BacktestContextSnapshot> = /*@__PURE__*/
+  messageDesc(file_backtest_run, 1);
+
+/**
+ * BacktestSplitMetrics — IS/OOS 分割回测指标（Sprint B: 样本内/外评估）。
+ * 单次回测在完整窗口执行后，按 split_ratio 将权益曲线和交易划分为
+ * 样本内（训练期）和样本外（验证期），分别计算指标。
+ *
+ * @generated from message antrader.BacktestSplitMetrics
+ */
+export type BacktestSplitMetrics = Message<"antrader.BacktestSplitMetrics"> & {
+  /**
+   * IS 指标（样本内 / 训练期）
+   *
+   * @generated from field: antrader.BacktestMetrics in_sample = 1;
+   */
+  inSample?: BacktestMetrics | undefined;
+
+  /**
+   * OOS 指标（样本外 / 验证期）
+   *
+   * @generated from field: antrader.BacktestMetrics out_of_sample = 2;
+   */
+  outOfSample?: BacktestMetrics | undefined;
+
+  /**
+   * 分割比例：OOS 窗口占全窗口的比例 (0.0 ~ 1.0)
+   *
+   * @generated from field: double oos_split_ratio = 3;
+   */
+  oosSplitRatio: number;
+
+  /**
+   * IS 窗口的起止时间（RFC3339 字符串）
+   *
+   * @generated from field: string is_from = 4;
+   */
+  isFrom: string;
+
+  /**
+   * @generated from field: string is_to = 5;
+   */
+  isTo: string;
+
+  /**
+   * OOS 窗口的起止时间（RFC3339 字符串）
+   *
+   * @generated from field: string oos_from = 6;
+   */
+  oosFrom: string;
+
+  /**
+   * @generated from field: string oos_to = 7;
+   */
+  oosTo: string;
+};
+
+/**
+ * Describes the message antrader.BacktestSplitMetrics.
+ * Use `create(BacktestSplitMetricsSchema)` to create a new message.
+ */
+export const BacktestSplitMetricsSchema: GenMessage<BacktestSplitMetrics> = /*@__PURE__*/
+  messageDesc(file_backtest_run, 2);
 
 /**
  * @generated from enum antrader.BacktestRunMode
@@ -195,4 +430,52 @@ export enum BacktestRunStatus {
  */
 export const BacktestRunStatusSchema: GenEnum<BacktestRunStatus> = /*@__PURE__*/
   enumDesc(file_backtest_run, 1);
+
+/**
+ * 回测失败粗分类（母方案 §9.5），与 error 文本正交，供产品与检索使用。
+ *
+ * @generated from enum antrader.BacktestFailureCategory
+ */
+export enum BacktestFailureCategory {
+  /**
+   * @generated from enum value: BACKTEST_FAILURE_CATEGORY_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: BACKTEST_FAILURE_CATEGORY_NONE = 1;
+   */
+  NONE = 1,
+
+  /**
+   * @generated from enum value: BACKTEST_FAILURE_CATEGORY_CODE_ERROR = 2;
+   */
+  CODE_ERROR = 2,
+
+  /**
+   * @generated from enum value: BACKTEST_FAILURE_CATEGORY_DATA_ERROR = 3;
+   */
+  DATA_ERROR = 3,
+
+  /**
+   * @generated from enum value: BACKTEST_FAILURE_CATEGORY_ACCOUNT_SYMBOL_ERROR = 4;
+   */
+  ACCOUNT_SYMBOL_ERROR = 4,
+
+  /**
+   * @generated from enum value: BACKTEST_FAILURE_CATEGORY_ENGINE_ERROR = 5;
+   */
+  ENGINE_ERROR = 5,
+
+  /**
+   * @generated from enum value: BACKTEST_FAILURE_CATEGORY_UNKNOWN = 6;
+   */
+  UNKNOWN = 6,
+}
+
+/**
+ * Describes the enum antrader.BacktestFailureCategory.
+ */
+export const BacktestFailureCategorySchema: GenEnum<BacktestFailureCategory> = /*@__PURE__*/
+  enumDesc(file_backtest_run, 2);
 

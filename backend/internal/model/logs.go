@@ -195,17 +195,17 @@ func NewSystemOperationLog(userID uuid.UUID, opType OperationType, module, actio
 }
 
 type LogQueryParams struct {
-	Page      int    `form:"page" json:"page"`
-	PageSize  int    `form:"page_size" json:"page_size"`
-	AccountID string `form:"account_id" json:"account_id"`
-	ScheduleID string `form:"schedule_id" json:"schedule_id"`
-	Symbol    string `form:"symbol" json:"symbol"`
-	StartDate string `form:"start_date" json:"start_date"`
-	EndDate   string `form:"end_date" json:"end_date"`
-	Status    string `form:"status" json:"status"`
-	Type      string `form:"type" json:"type"`
-	Module    string `form:"module" json:"module"`
-	Action    string `form:"action" json:"action"`
+	Page         int    `form:"page" json:"page"`
+	PageSize     int    `form:"page_size" json:"page_size"`
+	AccountID    string `form:"account_id" json:"account_id"`
+	ScheduleID   string `form:"schedule_id" json:"schedule_id"`
+	Symbol       string `form:"symbol" json:"symbol"`
+	StartDate    string `form:"start_date" json:"start_date"`
+	EndDate      string `form:"end_date" json:"end_date"`
+	Status       string `form:"status" json:"status"`
+	Type         string `form:"type" json:"type"`
+	Module       string `form:"module" json:"module"`
+	Action       string `form:"action" json:"action"`
 	ResourceType string `form:"resource_type" json:"resource_type"`
-	ResourceID string `form:"resource_id" json:"resource_id"`
+	ResourceID   string `form:"resource_id" json:"resource_id"`
 }

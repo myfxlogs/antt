@@ -1,6 +1,6 @@
 """Cost model: commission, slippage and rollover swaps.
 
-契约：docs/domains/backtest-system.md §7.4.3 · cost.py
+契约：docs/进行中/domains/backtest-system.md §7.4.3 · cost.py
 
 所有公式与旧 ``app/backtest.py`` 完全一致，以保证 I9 金标准下 bit-equal。
 """

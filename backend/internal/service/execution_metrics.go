@@ -6,20 +6,20 @@ import (
 )
 
 type ExecutionMetrics struct {
-	totalCalls       atomic.Int64
-	successCalls     atomic.Int64
-	engineErrors     atomic.Int64
-	timeouts         atomic.Int64
-	riskRejections   atomic.Int64
-	limitExceeded    atomic.Int64
-	circuitOpen      atomic.Int64
-	idempotencyHits  atomic.Int64
-	idempotencyMiss  atomic.Int64
+	totalCalls      atomic.Int64
+	successCalls    atomic.Int64
+	engineErrors    atomic.Int64
+	timeouts        atomic.Int64
+	riskRejections  atomic.Int64
+	limitExceeded   atomic.Int64
+	circuitOpen     atomic.Int64
+	idempotencyHits atomic.Int64
+	idempotencyMiss atomic.Int64
 
-	latencyMu     sync.Mutex
-	latencySumMs  int64
-	latencyCount  int64
-	latencyMaxMs  int64
+	latencyMu    sync.Mutex
+	latencySumMs int64
+	latencyCount int64
+	latencyMaxMs int64
 }
 
 func NewExecutionMetrics() *ExecutionMetrics {

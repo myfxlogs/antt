@@ -879,6 +879,113 @@ func (x *DeleteDebateV2SessionRequest) GetSessionId() string {
 	return ""
 }
 
+type IssueDebateV2JobStreamTokenRequest struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	JobId string `protobuf:"bytes,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	// Must match the SSE path segment: "advance-jobs" | "chat-jobs".
+	StreamKind string `protobuf:"bytes,2,opt,name=stream_kind,json=streamKind,proto3" json:"stream_kind,omitempty"`
+}
+
+func (x *IssueDebateV2JobStreamTokenRequest) Reset() {
+	*x = IssueDebateV2JobStreamTokenRequest{}
+	mi := &file_debate_v2_service_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IssueDebateV2JobStreamTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IssueDebateV2JobStreamTokenRequest) ProtoMessage() {}
+
+func (x *IssueDebateV2JobStreamTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_debate_v2_service_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IssueDebateV2JobStreamTokenRequest.ProtoReflect.Descriptor instead.
+func (*IssueDebateV2JobStreamTokenRequest) Descriptor() ([]byte, []int) {
+	return file_debate_v2_service_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *IssueDebateV2JobStreamTokenRequest) GetJobId() string {
+	if x != nil {
+		return x.JobId
+	}
+	return ""
+}
+
+func (x *IssueDebateV2JobStreamTokenRequest) GetStreamKind() string {
+	if x != nil {
+		return x.StreamKind
+	}
+	return ""
+}
+
+type IssueDebateV2JobStreamTokenResponse struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	StreamToken   string `protobuf:"bytes,1,opt,name=stream_token,json=streamToken,proto3" json:"stream_token,omitempty"`
+	ExpiresAtUnix int64  `protobuf:"varint,2,opt,name=expires_at_unix,json=expiresAtUnix,proto3" json:"expires_at_unix,omitempty"`
+}
+
+func (x *IssueDebateV2JobStreamTokenResponse) Reset() {
+	*x = IssueDebateV2JobStreamTokenResponse{}
+	mi := &file_debate_v2_service_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IssueDebateV2JobStreamTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IssueDebateV2JobStreamTokenResponse) ProtoMessage() {}
+
+func (x *IssueDebateV2JobStreamTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_debate_v2_service_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IssueDebateV2JobStreamTokenResponse.ProtoReflect.Descriptor instead.
+func (*IssueDebateV2JobStreamTokenResponse) Descriptor() ([]byte, []int) {
+	return file_debate_v2_service_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *IssueDebateV2JobStreamTokenResponse) GetStreamToken() string {
+	if x != nil {
+		return x.StreamToken
+	}
+	return ""
+}
+
+func (x *IssueDebateV2JobStreamTokenResponse) GetExpiresAtUnix() int64 {
+	if x != nil {
+		return x.ExpiresAtUnix
+	}
+	return 0
+}
+
 var File_debate_v2_service_proto protoreflect.FileDescriptor
 
 var file_debate_v2_service_proto_rawDesc = []byte{
@@ -976,7 +1083,20 @@ var file_debate_v2_service_proto_rawDesc = []byte{
 	0x44, 0x65, 0x62, 0x61, 0x74, 0x65, 0x56, 0x32, 0x53, 0x65, 0x73, 0x73, 0x69, 0x6f, 0x6e, 0x52,
 	0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x1d, 0x0a, 0x0a, 0x73, 0x65, 0x73, 0x73, 0x69, 0x6f,
 	0x6e, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x09, 0x73, 0x65, 0x73, 0x73,
-	0x69, 0x6f, 0x6e, 0x49, 0x64, 0x32, 0xd9, 0x0a, 0x0a, 0x0f, 0x44, 0x65, 0x62, 0x61, 0x74, 0x65,
+	0x69, 0x6f, 0x6e, 0x49, 0x64, 0x22, 0x5c, 0x0a, 0x22, 0x49, 0x73, 0x73, 0x75, 0x65, 0x44, 0x65,
+	0x62, 0x61, 0x74, 0x65, 0x56, 0x32, 0x4a, 0x6f, 0x62, 0x53, 0x74, 0x72, 0x65, 0x61, 0x6d, 0x54,
+	0x6f, 0x6b, 0x65, 0x6e, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x15, 0x0a, 0x06, 0x6a,
+	0x6f, 0x62, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x05, 0x6a, 0x6f, 0x62,
+	0x49, 0x64, 0x12, 0x1f, 0x0a, 0x0b, 0x73, 0x74, 0x72, 0x65, 0x61, 0x6d, 0x5f, 0x6b, 0x69, 0x6e,
+	0x64, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x52, 0x0a, 0x73, 0x74, 0x72, 0x65, 0x61, 0x6d, 0x4b,
+	0x69, 0x6e, 0x64, 0x22, 0x70, 0x0a, 0x23, 0x49, 0x73, 0x73, 0x75, 0x65, 0x44, 0x65, 0x62, 0x61,
+	0x74, 0x65, 0x56, 0x32, 0x4a, 0x6f, 0x62, 0x53, 0x74, 0x72, 0x65, 0x61, 0x6d, 0x54, 0x6f, 0x6b,
+	0x65, 0x6e, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x21, 0x0a, 0x0c, 0x73, 0x74,
+	0x72, 0x65, 0x61, 0x6d, 0x5f, 0x74, 0x6f, 0x6b, 0x65, 0x6e, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09,
+	0x52, 0x0b, 0x73, 0x74, 0x72, 0x65, 0x61, 0x6d, 0x54, 0x6f, 0x6b, 0x65, 0x6e, 0x12, 0x26, 0x0a,
+	0x0f, 0x65, 0x78, 0x70, 0x69, 0x72, 0x65, 0x73, 0x5f, 0x61, 0x74, 0x5f, 0x75, 0x6e, 0x69, 0x78,
+	0x18, 0x02, 0x20, 0x01, 0x28, 0x03, 0x52, 0x0d, 0x65, 0x78, 0x70, 0x69, 0x72, 0x65, 0x73, 0x41,
+	0x74, 0x55, 0x6e, 0x69, 0x78, 0x32, 0xd5, 0x0b, 0x0a, 0x0f, 0x44, 0x65, 0x62, 0x61, 0x74, 0x65,
 	0x56, 0x32, 0x53, 0x65, 0x72, 0x76, 0x69, 0x63, 0x65, 0x12, 0x4a, 0x0a, 0x0d, 0x53, 0x74, 0x61,
 	0x72, 0x74, 0x44, 0x65, 0x62, 0x61, 0x74, 0x65, 0x56, 0x32, 0x12, 0x1e, 0x2e, 0x61, 0x6e, 0x74,
 	0x72, 0x61, 0x64, 0x65, 0x72, 0x2e, 0x53, 0x74, 0x61, 0x72, 0x74, 0x44, 0x65, 0x62, 0x61, 0x74,
@@ -1062,9 +1182,17 @@ var file_debate_v2_service_proto_rawDesc = []byte{
 	0x65, 0x74, 0x65, 0x44, 0x65, 0x62, 0x61, 0x74, 0x65, 0x56, 0x32, 0x53, 0x65, 0x73, 0x73, 0x69,
 	0x6f, 0x6e, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x16, 0x2e, 0x67, 0x6f, 0x6f, 0x67,
 	0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x45, 0x6d, 0x70, 0x74,
-	0x79, 0x42, 0x1e, 0x5a, 0x1c, 0x61, 0x6e, 0x74, 0x74, 0x72, 0x61, 0x64, 0x65, 0x72, 0x2f, 0x67,
-	0x65, 0x6e, 0x2f, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x3b, 0x61, 0x6e, 0x74, 0x72, 0x61, 0x64, 0x65,
-	0x72, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x79, 0x12, 0x7a, 0x0a, 0x1b, 0x49, 0x73, 0x73, 0x75, 0x65, 0x44, 0x65, 0x62, 0x61, 0x74, 0x65,
+	0x56, 0x32, 0x4a, 0x6f, 0x62, 0x53, 0x74, 0x72, 0x65, 0x61, 0x6d, 0x54, 0x6f, 0x6b, 0x65, 0x6e,
+	0x12, 0x2c, 0x2e, 0x61, 0x6e, 0x74, 0x72, 0x61, 0x64, 0x65, 0x72, 0x2e, 0x49, 0x73, 0x73, 0x75,
+	0x65, 0x44, 0x65, 0x62, 0x61, 0x74, 0x65, 0x56, 0x32, 0x4a, 0x6f, 0x62, 0x53, 0x74, 0x72, 0x65,
+	0x61, 0x6d, 0x54, 0x6f, 0x6b, 0x65, 0x6e, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x2d,
+	0x2e, 0x61, 0x6e, 0x74, 0x72, 0x61, 0x64, 0x65, 0x72, 0x2e, 0x49, 0x73, 0x73, 0x75, 0x65, 0x44,
+	0x65, 0x62, 0x61, 0x74, 0x65, 0x56, 0x32, 0x4a, 0x6f, 0x62, 0x53, 0x74, 0x72, 0x65, 0x61, 0x6d,
+	0x54, 0x6f, 0x6b, 0x65, 0x6e, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x42, 0x1e, 0x5a,
+	0x1c, 0x61, 0x6e, 0x74, 0x74, 0x72, 0x61, 0x64, 0x65, 0x72, 0x2f, 0x67, 0x65, 0x6e, 0x2f, 0x70,
+	0x72, 0x6f, 0x74, 0x6f, 0x3b, 0x61, 0x6e, 0x74, 0x72, 0x61, 0x64, 0x65, 0x72, 0x62, 0x06, 0x70,
+	0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (
@@ -1079,31 +1207,33 @@ func file_debate_v2_service_proto_rawDescGZIP() []byte {
 	return file_debate_v2_service_proto_rawDescData
 }
 
-var file_debate_v2_service_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_debate_v2_service_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_debate_v2_service_proto_goTypes = []any{
-	(*StartDebateV2Request)(nil),            // 0: antrader.StartDebateV2Request
-	(*ChatDebateV2Request)(nil),             // 1: antrader.ChatDebateV2Request
-	(*DebateV2SessionRequest)(nil),          // 2: antrader.DebateV2SessionRequest
-	(*StartDebateV2AdvanceJobResponse)(nil), // 3: antrader.StartDebateV2AdvanceJobResponse
-	(*GetDebateV2AdvanceJobRequest)(nil),    // 4: antrader.GetDebateV2AdvanceJobRequest
-	(*GetDebateV2AdvanceJobResponse)(nil),   // 5: antrader.GetDebateV2AdvanceJobResponse
-	(*StartDebateV2ChatJobResponse)(nil),    // 6: antrader.StartDebateV2ChatJobResponse
-	(*RunDebateV2ChatJobRequest)(nil),       // 7: antrader.RunDebateV2ChatJobRequest
-	(*GetDebateV2ChatJobRequest)(nil),       // 8: antrader.GetDebateV2ChatJobRequest
-	(*GetDebateV2ChatJobResponse)(nil),      // 9: antrader.GetDebateV2ChatJobResponse
-	(*SetDebateV2ParamsRequest)(nil),        // 10: antrader.SetDebateV2ParamsRequest
-	(*RejectDebateV2CodeRequest)(nil),       // 11: antrader.RejectDebateV2CodeRequest
-	(*ListDebateV2SessionsRequest)(nil),     // 12: antrader.ListDebateV2SessionsRequest
-	(*ListDebateV2SessionsResponse)(nil),    // 13: antrader.ListDebateV2SessionsResponse
-	(*GetDebateV2SessionRequest)(nil),       // 14: antrader.GetDebateV2SessionRequest
-	(*DeleteDebateV2SessionRequest)(nil),    // 15: antrader.DeleteDebateV2SessionRequest
-	(*TemplateParameter)(nil),               // 16: antrader.TemplateParameter
-	(*DebateV2Session)(nil),                 // 17: antrader.DebateV2Session
-	(*emptypb.Empty)(nil),                   // 18: google.protobuf.Empty
+	(*StartDebateV2Request)(nil),                // 0: antrader.StartDebateV2Request
+	(*ChatDebateV2Request)(nil),                 // 1: antrader.ChatDebateV2Request
+	(*DebateV2SessionRequest)(nil),              // 2: antrader.DebateV2SessionRequest
+	(*StartDebateV2AdvanceJobResponse)(nil),     // 3: antrader.StartDebateV2AdvanceJobResponse
+	(*GetDebateV2AdvanceJobRequest)(nil),        // 4: antrader.GetDebateV2AdvanceJobRequest
+	(*GetDebateV2AdvanceJobResponse)(nil),       // 5: antrader.GetDebateV2AdvanceJobResponse
+	(*StartDebateV2ChatJobResponse)(nil),        // 6: antrader.StartDebateV2ChatJobResponse
+	(*RunDebateV2ChatJobRequest)(nil),           // 7: antrader.RunDebateV2ChatJobRequest
+	(*GetDebateV2ChatJobRequest)(nil),           // 8: antrader.GetDebateV2ChatJobRequest
+	(*GetDebateV2ChatJobResponse)(nil),          // 9: antrader.GetDebateV2ChatJobResponse
+	(*SetDebateV2ParamsRequest)(nil),            // 10: antrader.SetDebateV2ParamsRequest
+	(*RejectDebateV2CodeRequest)(nil),           // 11: antrader.RejectDebateV2CodeRequest
+	(*ListDebateV2SessionsRequest)(nil),         // 12: antrader.ListDebateV2SessionsRequest
+	(*ListDebateV2SessionsResponse)(nil),        // 13: antrader.ListDebateV2SessionsResponse
+	(*GetDebateV2SessionRequest)(nil),           // 14: antrader.GetDebateV2SessionRequest
+	(*DeleteDebateV2SessionRequest)(nil),        // 15: antrader.DeleteDebateV2SessionRequest
+	(*IssueDebateV2JobStreamTokenRequest)(nil),  // 16: antrader.IssueDebateV2JobStreamTokenRequest
+	(*IssueDebateV2JobStreamTokenResponse)(nil), // 17: antrader.IssueDebateV2JobStreamTokenResponse
+	(*TemplateParameter)(nil),                   // 18: antrader.TemplateParameter
+	(*DebateV2Session)(nil),                     // 19: antrader.DebateV2Session
+	(*emptypb.Empty)(nil),                       // 20: google.protobuf.Empty
 }
 var file_debate_v2_service_proto_depIdxs = []int32{
-	16, // 0: antrader.SetDebateV2ParamsRequest.params:type_name -> antrader.TemplateParameter
-	17, // 1: antrader.ListDebateV2SessionsResponse.sessions:type_name -> antrader.DebateV2Session
+	18, // 0: antrader.SetDebateV2ParamsRequest.params:type_name -> antrader.TemplateParameter
+	19, // 1: antrader.ListDebateV2SessionsResponse.sessions:type_name -> antrader.DebateV2Session
 	0,  // 2: antrader.DebateV2Service.StartDebateV2:input_type -> antrader.StartDebateV2Request
 	1,  // 3: antrader.DebateV2Service.ChatDebateV2:input_type -> antrader.ChatDebateV2Request
 	2,  // 4: antrader.DebateV2Service.AdvanceDebateV2:input_type -> antrader.DebateV2SessionRequest
@@ -1119,23 +1249,25 @@ var file_debate_v2_service_proto_depIdxs = []int32{
 	12, // 14: antrader.DebateV2Service.ListDebateV2Sessions:input_type -> antrader.ListDebateV2SessionsRequest
 	14, // 15: antrader.DebateV2Service.GetDebateV2Session:input_type -> antrader.GetDebateV2SessionRequest
 	15, // 16: antrader.DebateV2Service.DeleteDebateV2Session:input_type -> antrader.DeleteDebateV2SessionRequest
-	17, // 17: antrader.DebateV2Service.StartDebateV2:output_type -> antrader.DebateV2Session
-	17, // 18: antrader.DebateV2Service.ChatDebateV2:output_type -> antrader.DebateV2Session
-	17, // 19: antrader.DebateV2Service.AdvanceDebateV2:output_type -> antrader.DebateV2Session
-	3,  // 20: antrader.DebateV2Service.StartDebateV2AdvanceJob:output_type -> antrader.StartDebateV2AdvanceJobResponse
-	5,  // 21: antrader.DebateV2Service.GetDebateV2AdvanceJob:output_type -> antrader.GetDebateV2AdvanceJobResponse
-	6,  // 22: antrader.DebateV2Service.PrepareDebateV2ChatJob:output_type -> antrader.StartDebateV2ChatJobResponse
-	18, // 23: antrader.DebateV2Service.RunDebateV2ChatJob:output_type -> google.protobuf.Empty
-	9,  // 24: antrader.DebateV2Service.GetDebateV2ChatJob:output_type -> antrader.GetDebateV2ChatJobResponse
-	17, // 25: antrader.DebateV2Service.BackDebateV2:output_type -> antrader.DebateV2Session
-	17, // 26: antrader.DebateV2Service.SetDebateV2Params:output_type -> antrader.DebateV2Session
-	17, // 27: antrader.DebateV2Service.RejectDebateV2Code:output_type -> antrader.DebateV2Session
-	3,  // 28: antrader.DebateV2Service.StartDebateV2RejectCodeJob:output_type -> antrader.StartDebateV2AdvanceJobResponse
-	13, // 29: antrader.DebateV2Service.ListDebateV2Sessions:output_type -> antrader.ListDebateV2SessionsResponse
-	17, // 30: antrader.DebateV2Service.GetDebateV2Session:output_type -> antrader.DebateV2Session
-	18, // 31: antrader.DebateV2Service.DeleteDebateV2Session:output_type -> google.protobuf.Empty
-	17, // [17:32] is the sub-list for method output_type
-	2,  // [2:17] is the sub-list for method input_type
+	16, // 17: antrader.DebateV2Service.IssueDebateV2JobStreamToken:input_type -> antrader.IssueDebateV2JobStreamTokenRequest
+	19, // 18: antrader.DebateV2Service.StartDebateV2:output_type -> antrader.DebateV2Session
+	19, // 19: antrader.DebateV2Service.ChatDebateV2:output_type -> antrader.DebateV2Session
+	19, // 20: antrader.DebateV2Service.AdvanceDebateV2:output_type -> antrader.DebateV2Session
+	3,  // 21: antrader.DebateV2Service.StartDebateV2AdvanceJob:output_type -> antrader.StartDebateV2AdvanceJobResponse
+	5,  // 22: antrader.DebateV2Service.GetDebateV2AdvanceJob:output_type -> antrader.GetDebateV2AdvanceJobResponse
+	6,  // 23: antrader.DebateV2Service.PrepareDebateV2ChatJob:output_type -> antrader.StartDebateV2ChatJobResponse
+	20, // 24: antrader.DebateV2Service.RunDebateV2ChatJob:output_type -> google.protobuf.Empty
+	9,  // 25: antrader.DebateV2Service.GetDebateV2ChatJob:output_type -> antrader.GetDebateV2ChatJobResponse
+	19, // 26: antrader.DebateV2Service.BackDebateV2:output_type -> antrader.DebateV2Session
+	19, // 27: antrader.DebateV2Service.SetDebateV2Params:output_type -> antrader.DebateV2Session
+	19, // 28: antrader.DebateV2Service.RejectDebateV2Code:output_type -> antrader.DebateV2Session
+	3,  // 29: antrader.DebateV2Service.StartDebateV2RejectCodeJob:output_type -> antrader.StartDebateV2AdvanceJobResponse
+	13, // 30: antrader.DebateV2Service.ListDebateV2Sessions:output_type -> antrader.ListDebateV2SessionsResponse
+	19, // 31: antrader.DebateV2Service.GetDebateV2Session:output_type -> antrader.DebateV2Session
+	20, // 32: antrader.DebateV2Service.DeleteDebateV2Session:output_type -> google.protobuf.Empty
+	17, // 33: antrader.DebateV2Service.IssueDebateV2JobStreamToken:output_type -> antrader.IssueDebateV2JobStreamTokenResponse
+	18, // [18:34] is the sub-list for method output_type
+	2,  // [2:18] is the sub-list for method input_type
 	2,  // [2:2] is the sub-list for extension type_name
 	2,  // [2:2] is the sub-list for extension extendee
 	0,  // [0:2] is the sub-list for field type_name
@@ -1154,7 +1286,7 @@ func file_debate_v2_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_debate_v2_service_proto_rawDesc,
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -18,6 +18,9 @@ import (
 	"anttrader/internal/ai/zhipu"
 	"anttrader/internal/pkg/secretbox"
 	"anttrader/internal/repository"
+	"anttrader/pkg/logger"
+
+	"go.uber.org/zap"
 )
 
 // AIConfig 是 service 层向 AI 客户端构造器透传的运行时配置。
@@ -161,27 +164,54 @@ func (s *AIConfigService) pickEnabledSystemAIRow(ctx context.Context, userID uui
 			continue
 		}
 		if strings.TrimSpace(r.DefaultModel) == "" {
+			logger.Info("pickEnabledSystemAIRow: skipping row with empty default_model",
+				zap.String("user_id", userID.String()),
+				zap.String("provider_id", r.ProviderID))
 			continue
 		}
 		secret, sErr := s.decryptSecret(ctx, userID, r.ProviderID)
 		if sErr != nil || secret == "" {
+			logger.Warn("pickEnabledSystemAIRow: decrypt failed, skipping provider",
+				zap.String("user_id", userID.String()),
+				zap.String("provider_id", r.ProviderID),
+				zap.Error(sErr))
 			continue
 		}
 		return r, secret, nil
 	}
+	logger.Warn("pickEnabledSystemAIRow: no usable provider found",
+		zap.String("user_id", userID.String()),
+		zap.Int("rows_checked", len(rows)))
 	return nil, "", errors.New("no enabled & configured AI provider for user")
 }
 
 func (s *AIConfigService) decryptSecret(ctx context.Context, userID uuid.UUID, providerID string) (string, error) {
 	rec, err := s.systemAIRepo.GetSecret(ctx, userID, providerID)
-	if err != nil || rec == nil {
+	if err != nil {
+		logger.Warn("decryptSecret: db read failed",
+			zap.String("user_id", userID.String()),
+			zap.String("provider_id", providerID),
+			zap.Error(err))
 		return "", err
 	}
+	if rec == nil {
+		logger.Warn("decryptSecret: secret record is nil (has_secret=true but no ciphertext?)",
+			zap.String("user_id", userID.String()),
+			zap.String("provider_id", providerID))
+		return "", errors.New("secret record not found despite has_secret flag")
+	}
 	if s.box == nil {
+		logger.Warn("decryptSecret: secretbox not initialized (JWT secret empty?)",
+			zap.String("user_id", userID.String()),
+			zap.String("provider_id", providerID))
 		return "", errors.New("secret encryption is not initialized")
 	}
 	pt, err := s.box.Open(rec.Ciphertext, rec.Salt, rec.Nonce)
 	if err != nil {
+		logger.Warn("decryptSecret: decryption failed (JWT secret changed?)",
+			zap.String("user_id", userID.String()),
+			zap.String("provider_id", providerID),
+			zap.Error(err))
 		return "", err
 	}
 	return string(pt), nil

@@ -29,6 +29,29 @@ const toNumber = (v: any): number => {
   return Number.isFinite(n) ? n : 0;
 };
 
+/** Backend notes may be zh/en; avoid branching on a single locale only. */
+function strategyFitTextType(note: string): "success" | "warning" | "secondary" {
+  if (!note) return "secondary";
+  const lower = note.toLowerCase();
+  if (
+    note.includes("适配度高") ||
+    lower.includes("high fit") ||
+    lower.includes("good fit") ||
+    lower.includes("strong fit")
+  ) {
+    return "success";
+  }
+  if (
+    note.includes("注意") ||
+    lower.includes("caution") ||
+    lower.includes("warning") ||
+    lower.includes("watch")
+  ) {
+    return "warning";
+  }
+  return "secondary";
+}
+
 export default function ScheduleHealthModal({
   open,
   target,
@@ -135,6 +158,61 @@ export default function ScheduleHealthModal({
             {summary?.latestError || "-"}
           </Descriptions.Item>
         </Descriptions>
+
+        {summary?.marketRegime && (
+          <div style={{ marginBottom: 12 }}>
+            <Text strong>{t("strategy.schedules.health.marketRegime.sectionTitle")}</Text>
+            <Descriptions bordered size="small" column={2} style={{ marginTop: 8 }}>
+              <Descriptions.Item label={t("strategy.marketRegimeDetect.descriptions.regime")}>
+                <Tag color="blue">{summary.marketRegime.regime}</Tag>
+              </Descriptions.Item>
+              <Descriptions.Item label={t("strategy.marketRegimeDetect.descriptions.confidence")}>
+                {(summary.marketRegime.confidence * 100).toFixed(1)}%
+              </Descriptions.Item>
+              <Descriptions.Item label={t("strategy.marketRegimeDetect.descriptions.modelVersion")}>
+                {summary.marketRegime.modelVersion || "-"}
+              </Descriptions.Item>
+              <Descriptions.Item label={t("strategy.marketRegimeDetect.descriptions.strategyFamilies")}>
+                {summary.marketRegime.strategyFamilies?.join(", ") || "-"}
+              </Descriptions.Item>
+              {summary.marketRegime.regimeChanged !== undefined && (
+                <Descriptions.Item
+                  label={t("strategy.schedules.health.marketRegime.regimeChange")}
+                  span={summary.marketRegime.regimeChanged ? 2 : 1}
+                >
+                  {summary.marketRegime.regimeChanged ? (
+                    <Tag color="orange">
+                      {summary.marketRegime.previousRegime} → {summary.marketRegime.regime}
+                    </Tag>
+                  ) : (
+                    <Tag color="default">{t("strategy.schedules.health.marketRegime.unchanged")}</Tag>
+                  )}
+                </Descriptions.Item>
+              )}
+              {summary.marketRegime.strategyFitNote && (
+                <Descriptions.Item label={t("strategy.schedules.health.marketRegime.strategyFit")} span={2}>
+                  <Text type={strategyFitTextType(summary.marketRegime.strategyFitNote)}>
+                    {summary.marketRegime.strategyFitNote}
+                  </Text>
+                </Descriptions.Item>
+              )}
+              {summary.marketRegime.driftWarnings?.length > 0 && (
+                <Descriptions.Item label={t("strategy.schedules.health.marketRegime.driftWarnings")} span={2}>
+                  {summary.marketRegime.driftWarnings.map((w: string, i: number) => (
+                    <Alert
+                      key={i}
+                      type="warning"
+                      message={w}
+                      style={{
+                        marginBottom: i < summary.marketRegime.driftWarnings.length - 1 ? 4 : 0,
+                      }}
+                    />
+                  ))}
+                </Descriptions.Item>
+              )}
+            </Descriptions>
+          </div>
+        )}
 
         <Text strong>{t("strategy.schedules.health.sections.runLogs")}</Text>
         <Table

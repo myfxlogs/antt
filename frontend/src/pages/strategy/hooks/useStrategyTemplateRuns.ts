@@ -24,7 +24,7 @@ export function useStrategyTemplateRuns(t: (key: string) => string) {
   const [scheduleFlow, setScheduleFlow] = useState<ScheduleFlowState>({
     publishing: false,
     creating: false,
-    enableAfterCreate: true,
+    enableAfterCreate: false,
   });
 
   const fetchRuns = useCallback(async () => {

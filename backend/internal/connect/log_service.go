@@ -297,19 +297,19 @@ func (s *LogService) GetOperationLogs(ctx context.Context, req *connect.Request[
 			details = log.ErrorMessage
 		}
 		response.Logs = append(response.Logs, &v1.OperationLog{
-			Id:        log.ID.String(),
-			UserId:    log.UserID.String(),
-			Module:    log.Module,
-			Action:    log.Action,
-			Details:   details,
-			Ip:        log.IPAddress,
-			UserAgent: log.UserAgent,
-			Status:    string(log.Status),
+			Id:           log.ID.String(),
+			UserId:       log.UserID.String(),
+			Module:       log.Module,
+			Action:       log.Action,
+			Details:      details,
+			Ip:           log.IPAddress,
+			UserAgent:    log.UserAgent,
+			Status:       string(log.Status),
 			ErrorMessage: log.ErrorMessage,
 			ResourceType: log.ResourceType,
 			ResourceId:   resourceID,
 			DurationMs:   log.DurationMs,
-			CreatedAt: timestamppb.New(log.CreatedAt),
+			CreatedAt:    timestamppb.New(log.CreatedAt),
 		})
 	}
 

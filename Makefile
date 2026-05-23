@@ -22,9 +22,12 @@ clean:
 	@echo "Cleaning..."
 	@rm -rf $(BUILD_DIR)
 
+# Local DB password; override to match docker-compose / .env (see .env.example).
+DB_PASSWORD?=anttrader_local_db_only_not_for_production
+
 migrate:
 	@echo "Running migrations..."
-	@PGPASSWORD=HavEr7901 psql -U antuser -d antrader -h localhost -f backend/migrations/001_init.up.sql
+	@PGPASSWORD=$(DB_PASSWORD) psql -U antuser -d antrader -h localhost -f backend/migrations/001_init.up.sql
 
 deps:
 	@echo "Installing dependencies..."
@@ -51,7 +54,7 @@ docker-build:
 	@echo "Building Docker images..."
 	@docker compose build
 
-.PHONY: proto-tools proto check-lines verify
+.PHONY: proto-tools proto check-lines verify verify-all check-secrets
 
 proto-tools:
 	@echo "Installing proto generation toolchain..."
@@ -74,3 +77,18 @@ verify:
 	@$(MAKE) proto
 	@$(MAKE) check-lines
 	@cd backend && go test ./...
+
+check-secrets:
+	@echo "Checking for banned leaked secret literals..."
+	@python3 scripts/check-leaked-secret-strings.py
+
+# 与 .github/workflows/ci.yml 主路径对齐：backend 全量 go test（非 -short）、frontend lint+build、strategy-service compileall+pytest；不含 proto 全量重生成（见 CI proto-drift job）。
+verify-all: check-lines check-secrets
+	@python3 scripts/check-mainlayout-nav-i18n.py
+	@echo "== backend (vet + go test，与 CI backend job 一致) =="
+	@cd backend && go vet ./... && go test ./... -count=1
+	@echo "== frontend (lint + build; 需已 npm ci 或存在 node_modules) =="
+	@cd frontend && npm run lint && npm run build
+	@echo "== strategy-service (compileall + pytest，与 CI strategy-service job 一致) =="
+	@python3 -m compileall -q strategy-service/app
+	@cd strategy-service && python3 -m pytest -q

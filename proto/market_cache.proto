@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package antrader;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "anttrader/gen/proto;antrader";
+
+service KlineCacheService {
+  rpc GetKlineCacheStatus(GetKlineCacheStatusRequest) returns (KlineCacheStatus);
+  rpc InvalidateKlineCache(InvalidateKlineCacheRequest) returns (InvalidateKlineCacheResponse);
+}
+
+message KlineCacheStatus {
+  string cache_key = 1;
+  string source = 2;
+  string symbol = 3;
+  string timeframe = 4;
+  google.protobuf.Timestamp start_time = 5;
+  google.protobuf.Timestamp end_time = 6;
+  bool hit = 7;
+  int32 ttl_seconds = 8;
+  google.protobuf.Timestamp fetched_at = 9;
+  google.protobuf.Timestamp expired_at = 10;
+  int32 kline_count = 11;
+}
+
+message GetKlineCacheStatusRequest {
+  string account_id = 1;
+  string symbol = 2;
+  string timeframe = 3;
+  string from = 4;
+  string to = 5;
+}
+
+message InvalidateKlineCacheRequest {
+  string account_id = 1;
+  string symbol = 2;
+  string timeframe = 3;
+}
+
+message InvalidateKlineCacheResponse {
+  bool success = 1;
+  string message = 2;
+}

@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file schedule_health.proto.
  */
 export const file_schedule_health: GenFile = /*@__PURE__*/
-  fileDesc("ChVzY2hlZHVsZV9oZWFsdGgucHJvdG8SCGFudHJhZGVyIlcKGEdldFNjaGVkdWxlSGVhbHRoUmVxdWVzdBITCgtzY2hlZHVsZV9pZBgBIAEoCRIRCglydW5fbGltaXQYAiABKAUSEwoLb3JkZXJfbGltaXQYAyABKAUirgEKGUdldFNjaGVkdWxlSGVhbHRoUmVzcG9uc2USMAoHc3VtbWFyeRgBIAEoCzIfLmFudHJhZGVyLlNjaGVkdWxlSGVhbHRoU3VtbWFyeRIwCghydW5fbG9ncxgCIAMoCzIeLmFudHJhZGVyLlNjaGVkdWxlSGVhbHRoUnVuTG9nEi0KBm9yZGVycxgDIAMoCzIdLmFudHJhZGVyLlNjaGVkdWxlSGVhbHRoT3JkZXIiwgMKFVNjaGVkdWxlSGVhbHRoU3VtbWFyeRISCgp0b3RhbF9ydW5zGAEgASgFEhQKDHN1Y2Nlc3NfcnVucxgCIAEoBRITCgtmYWlsZWRfcnVucxgDIAEoBRIUCgxzdWNjZXNzX3JhdGUYBCABKAESLwoLbGFzdF9ydW5fYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhQKDGxhdGVzdF9lcnJvchgGIAEoCRIbChNsYXRlc3Rfb3JkZXJfdGlja2V0GAcgASgJEhsKE2xhdGVzdF9vcmRlcl9wcm9maXQYCCABKAESHwoXaGFzX2xhdGVzdF9vcmRlcl9wcm9maXQYCSABKAgSEwoLZ3JhZGVfbGV2ZWwYCiABKAkSEwoLZ3JhZGVfY29sb3IYCyABKAkSFwoPZ3JhZGVfbm90ZV9jb2RlGAwgASgJEhoKEmdyZWVuX3N1Y2Nlc3NfcmF0ZRgNIAEoARIdChVncmVlbl9tYXhfZmFpbGVkX3J1bnMYDiABKAUSGwoTeWVsbG93X3N1Y2Nlc3NfcmF0ZRgPIAEoARIXCg9taW5fc2FtcGxlX3NpemUYECABKAUiowEKFFNjaGVkdWxlSGVhbHRoUnVuTG9nEgoKAmlkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRITCgtzaWduYWxfdHlwZRgDIAEoCRITCgtkdXJhdGlvbl9tcxgEIAEoAxIVCg1lcnJvcl9tZXNzYWdlGAUgASgJEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIsQBChNTY2hlZHVsZUhlYWx0aE9yZGVyEgoKAmlkGAEgASgJEg4KBnRpY2tldBgCIAEoAxISCgpvcmRlcl90eXBlGAMgASgJEg4KBnN5bWJvbBgEIAEoCRIOCgZwcm9maXQYBSABKAESLQoJb3Blbl90aW1lGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjbG9zZV90aW1lGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDJ1ChVTY2hlZHVsZUhlYWx0aFNlcnZpY2USXAoRR2V0U2NoZWR1bGVIZWFsdGgSIi5hbnRyYWRlci5HZXRTY2hlZHVsZUhlYWx0aFJlcXVlc3QaIy5hbnRyYWRlci5HZXRTY2hlZHVsZUhlYWx0aFJlc3BvbnNlQh5aHGFudHRyYWRlci9nZW4vcHJvdG87YW50cmFkZXJiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("ChVzY2hlZHVsZV9oZWFsdGgucHJvdG8SCGFudHJhZGVyIlcKGEdldFNjaGVkdWxlSGVhbHRoUmVxdWVzdBITCgtzY2hlZHVsZV9pZBgBIAEoCRIRCglydW5fbGltaXQYAiABKAUSEwoLb3JkZXJfbGltaXQYAyABKAUi4QEKGUdldFNjaGVkdWxlSGVhbHRoUmVzcG9uc2USMAoHc3VtbWFyeRgBIAEoCzIfLmFudHJhZGVyLlNjaGVkdWxlSGVhbHRoU3VtbWFyeRIwCghydW5fbG9ncxgCIAMoCzIeLmFudHJhZGVyLlNjaGVkdWxlSGVhbHRoUnVuTG9nEi0KBm9yZGVycxgDIAMoCzIdLmFudHJhZGVyLlNjaGVkdWxlSGVhbHRoT3JkZXISMQoNbWFya2V0X3JlZ2ltZRgEIAEoCzIaLmFudHJhZGVyLk1hcmtldFJlZ2ltZUluZm8i/AEKEE1hcmtldFJlZ2ltZUluZm8SDgoGcmVnaW1lGAEgASgJEhIKCmNvbmZpZGVuY2UYAiABKAESFQoNbW9kZWxfdmVyc2lvbhgDIAEoCRIZChFzdHJhdGVneV9mYW1pbGllcxgEIAMoCRIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIXCg9wcmV2aW91c19yZWdpbWUYBiABKAkSFgoOcmVnaW1lX2NoYW5nZWQYByABKAgSGQoRc3RyYXRlZ3lfZml0X25vdGUYCCABKAkSFgoOZHJpZnRfd2FybmluZ3MYCSADKAkiwgMKFVNjaGVkdWxlSGVhbHRoU3VtbWFyeRISCgp0b3RhbF9ydW5zGAEgASgFEhQKDHN1Y2Nlc3NfcnVucxgCIAEoBRITCgtmYWlsZWRfcnVucxgDIAEoBRIUCgxzdWNjZXNzX3JhdGUYBCABKAESLwoLbGFzdF9ydW5fYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhQKDGxhdGVzdF9lcnJvchgGIAEoCRIbChNsYXRlc3Rfb3JkZXJfdGlja2V0GAcgASgJEhsKE2xhdGVzdF9vcmRlcl9wcm9maXQYCCABKAESHwoXaGFzX2xhdGVzdF9vcmRlcl9wcm9maXQYCSABKAgSEwoLZ3JhZGVfbGV2ZWwYCiABKAkSEwoLZ3JhZGVfY29sb3IYCyABKAkSFwoPZ3JhZGVfbm90ZV9jb2RlGAwgASgJEhoKEmdyZWVuX3N1Y2Nlc3NfcmF0ZRgNIAEoARIdChVncmVlbl9tYXhfZmFpbGVkX3J1bnMYDiABKAUSGwoTeWVsbG93X3N1Y2Nlc3NfcmF0ZRgPIAEoARIXCg9taW5fc2FtcGxlX3NpemUYECABKAUiowEKFFNjaGVkdWxlSGVhbHRoUnVuTG9nEgoKAmlkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRITCgtzaWduYWxfdHlwZRgDIAEoCRITCgtkdXJhdGlvbl9tcxgEIAEoAxIVCg1lcnJvcl9tZXNzYWdlGAUgASgJEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIsQBChNTY2hlZHVsZUhlYWx0aE9yZGVyEgoKAmlkGAEgASgJEg4KBnRpY2tldBgCIAEoAxISCgpvcmRlcl90eXBlGAMgASgJEg4KBnN5bWJvbBgEIAEoCRIOCgZwcm9maXQYBSABKAESLQoJb3Blbl90aW1lGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjbG9zZV90aW1lGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDJ1ChVTY2hlZHVsZUhlYWx0aFNlcnZpY2USXAoRR2V0U2NoZWR1bGVIZWFsdGgSIi5hbnRyYWRlci5HZXRTY2hlZHVsZUhlYWx0aFJlcXVlc3QaIy5hbnRyYWRlci5HZXRTY2hlZHVsZUhlYWx0aFJlc3BvbnNlQh5aHGFudHRyYWRlci9nZW4vcHJvdG87YW50cmFkZXJiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message antrader.GetScheduleHealthRequest
@@ -59,6 +59,11 @@ export type GetScheduleHealthResponse = Message<"antrader.GetScheduleHealthRespo
    * @generated from field: repeated antrader.ScheduleHealthOrder orders = 3;
    */
   orders: ScheduleHealthOrder[];
+
+  /**
+   * @generated from field: antrader.MarketRegimeInfo market_regime = 4;
+   */
+  marketRegime?: MarketRegimeInfo | undefined;
 };
 
 /**
@@ -67,6 +72,71 @@ export type GetScheduleHealthResponse = Message<"antrader.GetScheduleHealthRespo
  */
 export const GetScheduleHealthResponseSchema: GenMessage<GetScheduleHealthResponse> = /*@__PURE__*/
   messageDesc(file_schedule_health, 1);
+
+/**
+ * @generated from message antrader.MarketRegimeInfo
+ */
+export type MarketRegimeInfo = Message<"antrader.MarketRegimeInfo"> & {
+  /**
+   * @generated from field: string regime = 1;
+   */
+  regime: string;
+
+  /**
+   * @generated from field: double confidence = 2;
+   */
+  confidence: number;
+
+  /**
+   * @generated from field: string model_version = 3;
+   */
+  modelVersion: string;
+
+  /**
+   * @generated from field: repeated string strategy_families = 4;
+   */
+  strategyFamilies: string[];
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 5;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * detected transition if different from regime
+   *
+   * @generated from field: string previous_regime = 6;
+   */
+  previousRegime: string;
+
+  /**
+   * true when previous_regime != regime
+   *
+   * @generated from field: bool regime_changed = 7;
+   */
+  regimeChanged: boolean;
+
+  /**
+   * hint about current strategy fit
+   *
+   * @generated from field: string strategy_fit_note = 8;
+   */
+  strategyFitNote: string;
+
+  /**
+   * indicator drift alerts
+   *
+   * @generated from field: repeated string drift_warnings = 9;
+   */
+  driftWarnings: string[];
+};
+
+/**
+ * Describes the message antrader.MarketRegimeInfo.
+ * Use `create(MarketRegimeInfoSchema)` to create a new message.
+ */
+export const MarketRegimeInfoSchema: GenMessage<MarketRegimeInfo> = /*@__PURE__*/
+  messageDesc(file_schedule_health, 2);
 
 /**
  * @generated from message antrader.ScheduleHealthSummary
@@ -158,7 +228,7 @@ export type ScheduleHealthSummary = Message<"antrader.ScheduleHealthSummary"> & 
  * Use `create(ScheduleHealthSummarySchema)` to create a new message.
  */
 export const ScheduleHealthSummarySchema: GenMessage<ScheduleHealthSummary> = /*@__PURE__*/
-  messageDesc(file_schedule_health, 2);
+  messageDesc(file_schedule_health, 3);
 
 /**
  * @generated from message antrader.ScheduleHealthRunLog
@@ -200,7 +270,7 @@ export type ScheduleHealthRunLog = Message<"antrader.ScheduleHealthRunLog"> & {
  * Use `create(ScheduleHealthRunLogSchema)` to create a new message.
  */
 export const ScheduleHealthRunLogSchema: GenMessage<ScheduleHealthRunLog> = /*@__PURE__*/
-  messageDesc(file_schedule_health, 3);
+  messageDesc(file_schedule_health, 4);
 
 /**
  * @generated from message antrader.ScheduleHealthOrder
@@ -247,7 +317,7 @@ export type ScheduleHealthOrder = Message<"antrader.ScheduleHealthOrder"> & {
  * Use `create(ScheduleHealthOrderSchema)` to create a new message.
  */
 export const ScheduleHealthOrderSchema: GenMessage<ScheduleHealthOrder> = /*@__PURE__*/
-  messageDesc(file_schedule_health, 4);
+  messageDesc(file_schedule_health, 5);
 
 /**
  * @generated from service antrader.ScheduleHealthService

@@ -159,19 +159,19 @@ func (s *StreamService) startOrderStreamWithCtx(ctx context.Context, accountStre
 					closeAt = order.CloseTime.AsTime().Unix()
 				}
 				posEv := &v1.PositionUpdateEvent{
-					AccountId:       accountStream.AccountID,
-					PositionTicket:  int64(order.Ticket),
-					Symbol:          order.Symbol,
-					Action:          action.String(),
-					Volume:          order.Lots,
-					OpenPrice:       order.OpenPrice,
-					ClosePrice:      order.ClosePrice,
-					Profit:          order.Profit,
-					StopLoss:        order.StopLoss,
-					TakeProfit:      order.TakeProfit,
-					OpenTime:        openAt,
-					CloseTime:       closeAt,
-					Comment:         order.Comment,
+					AccountId:      accountStream.AccountID,
+					PositionTicket: int64(order.Ticket),
+					Symbol:         order.Symbol,
+					Action:         action.String(),
+					Volume:         order.Lots,
+					OpenPrice:      order.OpenPrice,
+					ClosePrice:     order.ClosePrice,
+					Profit:         order.Profit,
+					StopLoss:       order.StopLoss,
+					TakeProfit:     order.TakeProfit,
+					OpenTime:       openAt,
+					CloseTime:      closeAt,
+					Comment:        order.Comment,
 				}
 				s.publishPositionEvent(accountStream.AccountID, posEv)
 				accountStream.UpsertPosition(posEv)
@@ -274,20 +274,20 @@ func (s *StreamService) startOrderStreamWithCtx(ctx context.Context, accountStre
 				// v2 official-like: deal + position updates (MT5 deals include PositionTicket).
 				if deal := upd.GetDeal(); deal != nil {
 					dealEv := &v1.DealUpdateEvent{
-						AccountId:       accountStream.AccountID,
-						DealTicket:      deal.TicketNumber,
-						PositionTicket:  deal.PositionTicket,
-						Symbol:          deal.Symbol,
-						DealType:        deal.Type.String(),
-						Direction:       deal.Direction.String(),
-						Volume:          deal.Lots,
-						Price:           deal.Price,
-						Profit:          deal.Profit,
-						Swap:            deal.Swap,
-						Commission:      deal.Commission,
-						Time:            deal.OpenTime,
-						Comment:         deal.Comment,
-						ExpertId:        deal.ExpertId,
+						AccountId:      accountStream.AccountID,
+						DealTicket:     deal.TicketNumber,
+						PositionTicket: deal.PositionTicket,
+						Symbol:         deal.Symbol,
+						DealType:       deal.Type.String(),
+						Direction:      deal.Direction.String(),
+						Volume:         deal.Lots,
+						Price:          deal.Price,
+						Profit:         deal.Profit,
+						Swap:           deal.Swap,
+						Commission:     deal.Commission,
+						Time:           deal.OpenTime,
+						Comment:        deal.Comment,
+						ExpertId:       deal.ExpertId,
 					}
 					s.publishDealEvent(accountStream.AccountID, dealEv)
 					accountStream.UpsertDeal(dealEv)
@@ -298,19 +298,19 @@ func (s *StreamService) startOrderStreamWithCtx(ctx context.Context, accountStre
 					}
 
 					posEv := &v1.PositionUpdateEvent{
-						AccountId:       accountStream.AccountID,
-						PositionTicket:  deal.PositionTicket,
-						Symbol:          deal.Symbol,
-						Action:          action.String(),
-						Volume:          deal.Lots,
-						OpenPrice:       deal.OpenPrice,
-						ClosePrice:      deal.Price,
-						Profit:          deal.Profit,
-						StopLoss:        deal.StopLoss,
-						TakeProfit:      deal.TakeProfit,
-						OpenTime:        deal.OpenTime,
-						CloseTime:       0,
-						Comment:         deal.Comment,
+						AccountId:      accountStream.AccountID,
+						PositionTicket: deal.PositionTicket,
+						Symbol:         deal.Symbol,
+						Action:         action.String(),
+						Volume:         deal.Lots,
+						OpenPrice:      deal.OpenPrice,
+						ClosePrice:     deal.Price,
+						Profit:         deal.Profit,
+						StopLoss:       deal.StopLoss,
+						TakeProfit:     deal.TakeProfit,
+						OpenTime:       deal.OpenTime,
+						CloseTime:      0,
+						Comment:        deal.Comment,
 					}
 					s.publishPositionEvent(accountStream.AccountID, posEv)
 					accountStream.UpsertPosition(posEv)

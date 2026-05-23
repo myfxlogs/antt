@@ -1,9 +1,10 @@
-import React from 'react';
-import { Button, Card, Popconfirm, Space, Table, Tag, Tooltip, Typography } from 'antd';
+import React, { useMemo } from 'react';
+import { Button, Card, Empty, Popconfirm, Space, Table, Tag, Tooltip, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { DeleteOutlined, SyncOutlined } from '@ant-design/icons';
 import { formatDateTime } from '@/utils/date';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 const { Text } = Typography;
 
@@ -38,6 +39,29 @@ function statusText(s: any, t: (key: string) => string) {
 
 const BacktestRunsCard: React.FC<Props> = ({ runs, loading, onRefresh, onView, onViewScore, onDelete }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  const emptyText = useMemo(() => {
+    if (loading || (runs?.length ?? 0) > 0) {
+      return t('strategy.templates.backtestRuns.empty');
+    }
+    return (
+      <Empty
+        image={Empty.PRESENTED_IMAGE_SIMPLE}
+        description={
+          <Space orientation="vertical" size={4}>
+            <Text>{t('strategy.templates.backtestRuns.emptyTitle')}</Text>
+            <Text type="secondary">{t('strategy.templates.backtestRuns.emptyHint')}</Text>
+          </Space>
+        }
+      >
+        <Button type="primary" onClick={() => navigate('/strategy/templates')}>
+          {t('strategy.templates.backtestRuns.emptyCta')}
+        </Button>
+      </Empty>
+    );
+  }, [loading, runs, t, navigate]);
+
   const columns: ColumnsType<any> = [
     {
       title: t('strategy.templates.backtestRuns.table.title'),
@@ -135,7 +159,7 @@ const BacktestRunsCard: React.FC<Props> = ({ runs, loading, onRefresh, onView, o
           showQuickJumper: true,
           showTotal: (total) => t('common.totalItems', { total }),
         }}
-        locale={{ emptyText: t('strategy.templates.backtestRuns.empty') }}
+        locale={{ emptyText }}
       />
     </Card>
   );

@@ -1,0 +1,286 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+import "research_factor_test.proto";
+
+// ── Factor kind ──
+enum FactorKind {
+  FACTOR_KIND_UNSPECIFIED = 0;
+  FACTOR_KIND_TIME_SERIES = 1;
+  FACTOR_KIND_CROSS_SECTION = 2;
+}
+
+// ── Factor status ──
+enum FactorStatus {
+  FACTOR_STATUS_UNSPECIFIED = 0;
+  FACTOR_STATUS_DRAFT = 1;
+  FACTOR_STATUS_TESTED = 2;
+  FACTOR_STATUS_REVIEWED = 3;
+  FACTOR_STATUS_APPROVED = 4;
+  FACTOR_STATUS_PAPER_PENDING = 5;
+  FACTOR_STATUS_PRODUCTION_APPROVED = 6;
+  FACTOR_STATUS_DEPRECATED = 7;
+}
+
+// ── Factor source ──
+enum FactorSource {
+  FACTOR_SOURCE_UNSPECIFIED = 0;
+  FACTOR_SOURCE_MANUAL = 1;
+  FACTOR_SOURCE_TEMPLATE = 2;
+  FACTOR_SOURCE_AI_GENERATED = 3;
+  FACTOR_SOURCE_AI_MODIFIED = 4;
+}
+
+// ── Factor spec (immutable metadata) ──
+message FactorSpec {
+  string factor_id = 1;
+  FactorKind kind = 2;
+  string category = 3;           // momentum | volatility | value | …
+  string formula = 4;
+  string horizon = 5;            // "20D" | "5H"
+  string params_json = 6;        // JSON
+  repeated string neutralization = 7;
+  repeated double winsorize = 8; // [lo, hi]
+  string standardize = 9;        // zscore | rank | none
+  string rationale = 10;         // economic motivation
+  string requires_kind = 11;     // SINGLE | PANEL | UNIVERSE
+}
+
+// ── Factor registry entry ──
+message ResearchFactor {
+  string factor_id = 1;
+  string category = 2;
+  string spec_json = 3;          // serialised FactorSpec
+  FactorStatus status = 4;
+  string owner_id = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+
+  // ── Extended fields (phase 1+) ──
+  string display_name = 8;       // user-readable name, e.g. "20周期动量因子"
+  FactorSource source = 9;       // how the factor was created
+  string formula = 10;           // denormalised formula for list display
+  string horizon = 11;           // denormalised horizon for list display
+  string rationale = 12;         // economic rationale
+  bool ai_assisted = 13;         // whether AI was involved in creation
+  string assistant_trace_id = 14; // AI trace reference
+}
+
+// ── Single-factor test request ──
+message RunSingleFactorTestRequest {
+  string dataset_id = 1;
+  string factor_id = 2;
+  string hypothesis_id = 3;      // required; server rejects empty
+  repeated int32 label_horizons = 4;
+  int32 n_groups = 5;
+  optional double fee_bps = 6;
+  optional double slippage_bps = 7;
+  int32 bootstrap_n = 8;
+}
+
+message RunSingleFactorTestResponse {
+  string task_id = 1;
+}
+
+// ── List / Get ──
+message ListFactorsRequest {
+  optional FactorKind kind = 1;
+  optional FactorStatus status = 2;
+  optional FactorSource source = 3;   // filter by creation source
+  optional string category = 4;       // filter by category
+  int32 limit = 5;
+  int32 offset = 6;
+}
+message ListFactorsResponse {
+  repeated ResearchFactor factors = 1;
+}
+
+message GetFactorRequest {
+  string factor_id = 1;
+}
+message GetFactorResponse {
+  ResearchFactor factor = 1;
+}
+
+// ── Create ──
+message CreateFactorRequest {
+  string factor_id = 1;
+  FactorKind kind = 2;
+  string category = 3;           // momentum | volatility | value | …
+  string formula = 4;
+  optional string horizon = 5;
+  optional string rationale = 6;
+
+  // ── Extended fields ──
+  string display_name = 7;
+  string params_json = 8;
+  repeated string neutralization = 9;
+  repeated double winsorize = 10;
+  string standardize = 11;
+  string requires_kind = 12;
+  string assistant_trace_id = 13;
+  repeated string accepted_fields = 14;
+  FactorSource source = 15;
+}
+message CreateFactorResponse {
+  ResearchFactor factor = 1;
+}
+
+// ── Approve / Deprecate ──
+message ApproveFactorRequest {
+  string factor_id = 1;
+}
+message ApproveFactorResponse {
+  ResearchFactor factor = 1;
+}
+
+message DeprecateFactorRequest {
+  string factor_id = 1;
+}
+message DeprecateFactorResponse {
+  ResearchFactor factor = 1;
+}
+
+// ── Stream events (server-streaming) ──
+message StreamFactorTestEventsRequest {
+  string task_id = 1;
+}
+
+// ── Factor Draft (AI-generated) ──
+message FactorDraft {
+  string display_name = 1;
+  string factor_id_suggestion = 2;
+  FactorKind kind = 3;
+  string category = 4;
+  string formula = 5;
+  string horizon = 6;
+  string params_json = 7;
+  repeated string neutralization = 8;
+  repeated double winsorize = 9;
+  string standardize = 10;
+  string rationale = 11;
+  string requires_kind = 12;
+  repeated string warnings = 13;
+  string source_notes = 14;
+}
+
+// ── Validate Formula ──
+message ValidateFactorFormulaRequest {
+  string formula = 1;
+  FactorKind kind = 2;
+  string category = 3;
+  string params_json = 4;
+}
+
+message ValidateFactorFormulaResponse {
+  bool valid = 1;
+  string normalized_formula = 2;
+  repeated string required_fields = 3;
+  int32 min_lookback = 4;
+  repeated string warnings = 5;
+  repeated string errors = 6;
+  string explanation = 7;
+  repeated string suggestions = 8;
+}
+
+// ── AI AssistFactor ──
+message AssistFactorRequest {
+  string user_idea = 1;          // natural language research idea
+  string hypothesis_id = 2;      // optional context: related hypothesis
+  string dataset_id = 3;         // optional context: related dataset
+  string conversation_id = 4;    // empty for new conversation
+  string language = 5;           // i18n language code
+}
+
+message AssistFactorResponse {
+  string conversation_id = 1;
+  string turn_id = 2;
+  string draft_id = 3;
+  FactorDraft draft = 4;
+  repeated string questions = 5;
+  repeated string warnings = 6;
+  string source_notes = 7;
+  string disclaimer = 8;
+  string assistant_trace_id = 9;
+}
+
+// ── Continue AI Conversation ──
+message ContinueFactorConversationRequest {
+  string conversation_id = 1;    // required
+  string user_message = 2;       // user's clarification / feedback
+}
+
+message ContinueFactorConversationResponse {
+  string conversation_id = 1;
+  string turn_id = 2;
+  FactorDraft draft = 3;
+  repeated string questions = 4;
+  repeated string warnings = 5;
+  string source_notes = 6;
+  string assistant_trace_id = 7;
+}
+
+// ── Finalize AI Draft ──
+message FinalizeFactorDraftRequest {
+  string conversation_id = 1;    // required
+}
+
+message FinalizeFactorDraftResponse {
+  string conversation_id = 1;
+  string turn_id = 2;
+  FactorDraft draft = 3;
+  string assistant_trace_id = 4;
+}
+
+// ── Explain Formula ──
+message ExplainFactorFormulaRequest {
+  string formula = 1;
+  string language = 2;
+}
+
+message ExplainFactorFormulaResponse {
+  string explanation = 1;
+  repeated string warnings = 2;
+  repeated string suggestions = 3;
+}
+
+// ── Formula Template ──
+message FormulaTemplate {
+  string id = 1;
+  string name = 2;               // i18n key prefix
+  string formula = 3;
+  string explanation = 4;        // i18n key prefix
+  FactorKind default_kind = 5;
+  string default_category = 6;
+  string default_horizon = 7;
+  string default_params_json = 8;
+}
+
+message ListFormulaTemplatesRequest {}
+
+message ListFormulaTemplatesResponse {
+  repeated FormulaTemplate templates = 1;
+}
+
+// ── Service ──
+service ResearchFactorService {
+  rpc CreateFactor(CreateFactorRequest) returns (CreateFactorResponse);
+  rpc ListFactors(ListFactorsRequest) returns (ListFactorsResponse);
+  rpc GetFactor(GetFactorRequest) returns (GetFactorResponse);
+  rpc RunSingleFactorTest(RunSingleFactorTestRequest) returns (RunSingleFactorTestResponse);
+  rpc StreamFactorTestEvents(StreamFactorTestEventsRequest) returns (stream FactorTestEvent);
+  rpc ApproveFactor(ApproveFactorRequest) returns (ApproveFactorResponse);
+  rpc DeprecateFactor(DeprecateFactorRequest) returns (DeprecateFactorResponse);
+
+  // ── New RPCs ──
+  rpc ValidateFactorFormula(ValidateFactorFormulaRequest) returns (ValidateFactorFormulaResponse);
+  rpc AssistFactor(AssistFactorRequest) returns (AssistFactorResponse);
+  rpc ContinueFactorConversation(ContinueFactorConversationRequest) returns (ContinueFactorConversationResponse);
+  rpc FinalizeFactorDraft(FinalizeFactorDraftRequest) returns (FinalizeFactorDraftResponse);
+  rpc ExplainFactorFormula(ExplainFactorFormulaRequest) returns (ExplainFactorFormulaResponse);
+  rpc ListFormulaTemplates(ListFormulaTemplatesRequest) returns (ListFormulaTemplatesResponse);
+}

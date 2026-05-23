@@ -7,10 +7,28 @@ option go_package = "anttrader/gen/proto;antrader";
 message DiscoverSystemAIModelsRequest {
   string provider_id = 1;
 }
+
+// ModelMeta carries per-model limits discovered from the provider's /models endpoint.
+message ModelMeta {
+  string id = 1;
+  // max_output_tokens is the model's maximum output token limit, if reported by the provider.
+  // 0 means not reported.
+  int32 max_output_tokens = 2;
+}
+
 message DiscoverSystemAIModelsResponse {
   string provider_id = 1;
   repeated string models = 2;
   string default_model = 3;
+  // model_metas carries per-model metadata (e.g. token limits) where available.
+  // If the provider doesn't report metadata, this will be empty.
+  repeated ModelMeta model_metas = 4;
+  // suggested_max_tokens is a sensible default derived from the most capable model's limit.
+  // 0 means no suggestion available.
+  int32 suggested_max_tokens = 5;
+  // suggested_timeout_seconds is a sensible default timeout based on provider characteristics.
+  // 0 means use the generic default.
+  int32 suggested_timeout_seconds = 6;
 }
 
 message ValidateSystemAIConnectionRequest {

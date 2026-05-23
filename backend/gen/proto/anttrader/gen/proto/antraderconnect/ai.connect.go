@@ -80,7 +80,7 @@ type AIServiceClient interface {
 	GetAIReports(context.Context, *connect.Request[proto.GetAIReportsRequest]) (*connect.Response[proto.GetAIReportsResponse], error)
 	GenerateReport(context.Context, *connect.Request[proto.GenerateReportRequest]) (*connect.Response[proto.GenerateReportResponse], error)
 	Chat(context.Context, *connect.Request[proto.ChatRequest]) (*connect.Response[proto.ChatResponse], error)
-	// Server-streaming assistant reply; see docs/AI对话体验与可靠性优化.md
+	// Server-streaming assistant reply; see docs/进行中/AI对话体验与可靠性优化.md
 	ChatStream(context.Context, *connect.Request[proto.ChatRequest]) (*connect.ServerStreamForClient[proto.ChatStreamChunk], error)
 	ListConversations(context.Context, *connect.Request[proto.ListConversationsRequest]) (*connect.Response[proto.ListConversationsResponse], error)
 	GetConversation(context.Context, *connect.Request[proto.GetConversationRequest]) (*connect.Response[proto.GetConversationResponse], error)
@@ -298,7 +298,7 @@ type AIServiceHandler interface {
 	GetAIReports(context.Context, *connect.Request[proto.GetAIReportsRequest]) (*connect.Response[proto.GetAIReportsResponse], error)
 	GenerateReport(context.Context, *connect.Request[proto.GenerateReportRequest]) (*connect.Response[proto.GenerateReportResponse], error)
 	Chat(context.Context, *connect.Request[proto.ChatRequest]) (*connect.Response[proto.ChatResponse], error)
-	// Server-streaming assistant reply; see docs/AI对话体验与可靠性优化.md
+	// Server-streaming assistant reply; see docs/进行中/AI对话体验与可靠性优化.md
 	ChatStream(context.Context, *connect.Request[proto.ChatRequest], *connect.ServerStream[proto.ChatStreamChunk]) error
 	ListConversations(context.Context, *connect.Request[proto.ListConversationsRequest]) (*connect.Response[proto.ListConversationsResponse], error)
 	GetConversation(context.Context, *connect.Request[proto.GetConversationRequest]) (*connect.Response[proto.GetConversationResponse], error)

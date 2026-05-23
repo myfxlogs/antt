@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
 	Alert,
 	Button,
+	Col,
 	Divider,
 	Form,
 	Input,
 	InputNumber,
 	Modal,
+	Row,
 	Select,
 	Space,
 	Switch,
@@ -20,7 +22,9 @@ import { accountApi } from '@/client/account';
 import type { RequiredParamSpec } from '@/client/codeAssist';
 import { RequiredParamsForm } from '@/components/strategy/CodeAssist';
 import { isTradingAccountEnabled } from '@/utils/accountStatus';
+import { getRiskCodeLabel } from '@/utils/tradingRiskError';
 import { buildParametersFromForm } from './StrategyScheduleParams';
+import { deferEffect } from '@/pages/strategy/lib/deferEffect';
 
 // 这个表单是「上线到调度」Modal 的核心。它产出一份可以直接喂给
 // strategyApi.createSchedule 的参数对象，并暴露风控参数（存在 parameters map
@@ -62,11 +66,38 @@ type AccountOption = {
 
 type SymbolOption = { value: string; label: string };
 
+type GateListItem = { code: string; message: string };
+
+/** 从回测 run 的 riskAssessmentJson 解析 RiskDecision 列表，用于「创建后立即启用」门禁提示。 */
+function parseGateItems(gateRun: unknown): GateListItem[] {
+	if (!gateRun || typeof gateRun !== 'object') return [];
+	const raw = (gateRun as Record<string, unknown>).riskAssessmentJson;
+	if (typeof raw !== 'string' || !raw.trim()) return [];
+	try {
+		const root = JSON.parse(raw) as Record<string, unknown>;
+		const decisions = Array.isArray(root.decisions) ? root.decisions : [];
+		const out: GateListItem[] = [];
+		for (const d of decisions) {
+			if (!d || typeof d !== 'object') continue;
+			const rec = d as Record<string, unknown>;
+			const code = String(rec.code ?? '-').trim() || '-';
+			const message = String(rec.message ?? '').trim();
+			if (!message) continue;
+			out.push({ code, message });
+		}
+		return out;
+	} catch {
+		return [];
+	}
+}
+
 type Props = {
 	open: boolean;
 	accounts: any[]; // 来自 StrategyTemplatePage 的 accounts state
 	symbols: SymbolOption[];
 	symbolsLoading: boolean;
+	/** 用于门禁提示：通常传 scoreSnapshot.run（含 riskAssessmentJson）。 */
+	gateRun?: unknown;
 	defaults?: Partial<ScheduleLaunchFormValues>;
 	requiredParams?: RequiredParamSpec[];
 	paramValues?: Record<string, unknown>;
@@ -104,6 +135,7 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 	accounts,
 	symbols,
 	symbolsLoading,
+	gateRun,
 	defaults,
 	requiredParams = [],
 	paramValues = {},
@@ -115,11 +147,13 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 }) => {
 	const { t } = useTranslation();
 	const [form] = Form.useForm<ScheduleLaunchFormValues>();
+	const enableAfterCreate = Form.useWatch('enableAfterCreate', form) ?? false;
+	const gateItems = useMemo(() => parseGateItems(gateRun), [gateRun]);
 
 	// Trade-permission live status for the currently selected account.
 	const accountOptions = useMemo(() => normalizeAccounts(accounts), [accounts]);
 	const [selectedAccountId, setSelectedAccountId] = useState<string>(
-		String(defaults?.accountId || accountOptions[0]?.id || ''),
+		String(defaults?.accountId || ''),
 	);
 	const [tradePermission, setTradePermission] = useState<{
 		loading: boolean;
@@ -140,7 +174,7 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 		if (!open) return;
 		const initial: Partial<ScheduleLaunchFormValues> = {
 			scheduleName: defaults?.scheduleName || '',
-			accountId: String(defaults?.accountId || accountOptions[0]?.id || ''),
+			accountId: String(defaults?.accountId || ''),
 			symbol: defaults?.symbol || '',
 			timeframe: defaults?.timeframe || 'H1',
 			scheduleType: defaults?.scheduleType || 'kline_close',
@@ -151,35 +185,42 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 			stopLossPriceOffset: defaults?.stopLossPriceOffset,
 			takeProfitPriceOffset: defaults?.takeProfitPriceOffset,
 			maxDrawdownPct: defaults?.maxDrawdownPct,
-			enableAfterCreate: defaults?.enableAfterCreate ?? true,
+			enableAfterCreate: defaults?.enableAfterCreate ?? false,
 		};
 		form.setFieldsValue(initial as any);
 		const initialAccountId = String(initial.accountId || '');
-		setSelectedAccountId(initialAccountId);
-		if (initialAccountId) {
-			// 初次打开也触发一次父组件的 symbols 加载，保证品种下拉在第一次点开就有数据。
-			void onAccountChange?.(initialAccountId);
-		}
+		deferEffect(() => {
+			setSelectedAccountId(initialAccountId);
+			if (initialAccountId) {
+				void onAccountChange?.(initialAccountId);
+			}
+		});
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open, accountOptions.length]);
 
 	// 选到某个账户后，自动发一次 VerifyTradePermission。
 	useEffect(() => {
 		if (!open || !selectedAccountId) {
-			setTradePermission({ loading: false, hasTradePermission: false, isInvestor: false, verified: false, message: '' });
+			deferEffect(() =>
+				setTradePermission({ loading: false, hasTradePermission: false, isInvestor: false, verified: false, message: '' }),
+			);
 			return;
 		}
-		// 先用本地 is_investor 字段给出乐观提示，再发远端探测。
 		const local = selectedAccount;
-		setTradePermission((p) => ({
-			...p,
-			isInvestor: Boolean(local?.isInvestor),
-			hasTradePermission: !(local?.isInvestor),
-			verified: false,
-			message: '',
-		}));
 		let cancelled = false;
+		void Promise.resolve().then(() => {
+			if (cancelled) return;
+			setTradePermission((p) => ({
+				...p,
+				isInvestor: Boolean(local?.isInvestor),
+				hasTradePermission: !(local?.isInvestor),
+				verified: false,
+				message: '',
+			}));
+		});
 		void (async () => {
+			await Promise.resolve();
+			if (cancelled) return;
 			setTradePermission((p) => ({ ...p, loading: true }));
 			try {
 				const r = await accountApi.verifyTradePermission(selectedAccountId);
@@ -225,7 +266,7 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 			const v = (await form.validateFields()) as ScheduleLaunchFormValues;
 			// 若账户确认是投资者模式 → 阻止提交并提示填密码。
 			if (tradePermission.verified && tradePermission.isInvestor) {
-				message.error(t('strategy.templates.scheduleLaunch.errorInvestorAccount', '所选账户是投资者只读模式，请先填写交易密码'));
+				message.error(t('strategy.templates.scheduleLaunch.errorInvestorAccount'));
 				return;
 			}
 			const missingParams = (requiredParams || [])
@@ -255,23 +296,17 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 			showIcon
 			icon={<ExclamationCircleOutlined />}
 			className="mb-3"
-			message={t(
-				'strategy.templates.scheduleLaunch.investorWarningTitle',
-				'此账户无交易权限（投资者只读模式）',
-			)}
+			message={t('strategy.templates.scheduleLaunch.investorWarningTitle')}
 			description={
 				<div>
-					{t(
-						'strategy.templates.scheduleLaunch.investorWarningBody',
-						'请填写该账户的交易密码以启用自动下单。',
-					)}
+					{t('strategy.templates.scheduleLaunch.investorWarningBody')}
 					<div className="mt-2">
 						<Button
 							size="small"
 							icon={<LockOutlined />}
 							onClick={() => setPasswordModalOpen(true)}
 						>
-							{t('strategy.templates.scheduleLaunch.actions.updateTradingPassword', '填写交易密码')}
+							{t('strategy.templates.scheduleLaunch.actions.updateTradingPassword')}
 						</Button>
 					</div>
 				</div>
@@ -283,14 +318,14 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 			showIcon
 			icon={<SafetyCertificateOutlined />}
 			className="mb-3"
-			message={t('strategy.templates.scheduleLaunch.tradePermissionOk', '账户已验证有交易权限')}
+			message={t('strategy.templates.scheduleLaunch.tradePermissionOk')}
 		/>
 	) : tradePermission.loading ? (
 		<Alert
 			type="info"
 			showIcon
 			className="mb-3"
-			message={t('strategy.templates.scheduleLaunch.verifyingPermission', '正在验证交易权限…')}
+			message={t('strategy.templates.scheduleLaunch.verifyingPermission')}
 		/>
 	) : null;
 
@@ -300,16 +335,10 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 			showIcon
 			icon={<ExclamationCircleOutlined />}
 			className="mb-3"
-			message={t(
-				'strategy.templates.scheduleLaunch.noAccountTitle',
-				'还没有可用的交易账号',
-			)}
+			message={t('strategy.templates.scheduleLaunch.noAccountTitle')}
 			description={
 				<div>
-					{t(
-						'strategy.templates.scheduleLaunch.noAccountBody',
-						'请先在"账户管理"中添加并绑定 MT4/MT5 账号，账号联机成功后才能上线调度。',
-					)}
+					{t('strategy.templates.scheduleLaunch.noAccountBody')}
 					<div className="mt-2">
 						<Button
 							size="small"
@@ -318,7 +347,7 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 								window.open('/accounts/bind', '_blank');
 							}}
 						>
-							{t('strategy.templates.scheduleLaunch.actions.addAccount', '去添加交易账号')}
+							{t('strategy.templates.scheduleLaunch.actions.addAccount')}
 						</Button>
 					</div>
 				</div>
@@ -335,111 +364,122 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 				layout="vertical"
 				disabled={disabled || accountOptions.length === 0}
 				onFinish={() => void handleFinish()}
+				style={{ marginTop: -8 }}
 			>
 				<Form.Item
-					label={t('strategy.templates.scheduleLaunch.form.scheduleName', '调度名称')}
+					label={t('strategy.templates.scheduleLaunch.form.scheduleName')}
 					name="scheduleName"
 					rules={[
 						{ required: false },
-						{ max: 100, message: t('strategy.templates.scheduleLaunch.form.scheduleNameMax', '名称长度需在 100 字以内') },
+						{ max: 100, message: t('strategy.templates.scheduleLaunch.form.scheduleNameMax') },
 					]}
 				>
-					<Input placeholder={t('strategy.templates.scheduleLaunch.form.scheduleNamePlaceholder', '可选，用于在调度列表中区分')} />
-				</Form.Item>
-				<Form.Item
-					label={t('strategy.templates.scheduleLaunch.form.account', '交易账户')}
-					name="accountId"
-					rules={[{ required: true, message: t('common.required', '必填') }]}
-				>
-					<Select
-						showSearch
-						placeholder={t('strategy.templates.scheduleLaunch.form.accountPlaceholder', '选择账户')}
-						onChange={(v) => {
-							const id = String(v || '');
-							setSelectedAccountId(id);
-							// 切换账户后重置 symbol 并通知父组件按该账户重拉品种列表。
-							form.setFieldsValue({ symbol: '' });
-							void onAccountChange?.(id);
-						}}
-						// 由于 label 现在是 ReactNode，用 optionLabelProp + filterOption 做搜索。
-						optionLabelProp="labelText"
-						filterOption={(input, option) => {
-							const labelText = String((option as any)?.labelText || '').toLowerCase();
-							return labelText.includes(input.toLowerCase());
-						}}
-						options={accountOptions.map((a) => ({
-							value: a.id,
-							labelText: a.label + (a.isInvestor ? ' [投资者只读]' : ''),
-							label: (
-								<Space>
-									<span>{a.label}</span>
-									{a.isInvestor && (
-										<Tag color="red">
-											{t('strategy.templates.scheduleLaunch.form.investorTag', '投资者只读')}
-										</Tag>
-									)}
-								</Space>
-							),
-						}))}
-					/>
+					<Input placeholder={t('strategy.templates.scheduleLaunch.form.scheduleNamePlaceholder')} />
 				</Form.Item>
 
-				<Form.Item
-					label={t('strategy.templates.scheduleLaunch.form.symbol', '交易品种')}
-					name="symbol"
-					rules={[{ required: true, message: t('common.required', '必填') }]}
-				>
-					<Select
-						showSearch
-						allowClear
-						loading={symbolsLoading}
-						placeholder={
-							symbols.length === 0 && !symbolsLoading
-								? t('strategy.templates.scheduleLaunch.form.symbolPlaceholderEmpty', '请先选择账户')
-								: t('strategy.templates.scheduleLaunch.form.symbolPlaceholder', '搜索品种，如 EURUSD')
-						}
-						options={symbols}
-						optionFilterProp="label"
-						notFoundContent={symbolsLoading ? t('common.loading', '加载中...') : null}
-					/>
-				</Form.Item>
+				<Row gutter={12}>
+					<Col span={12}>
+						<Form.Item
+							label={t('strategy.templates.scheduleLaunch.form.account')}
+							name="accountId"
+							rules={[{ required: true, message: t('common.required') }]}
+						>
+							<Select
+								showSearch
+								placeholder={t('strategy.templates.scheduleLaunch.form.accountPlaceholder')}
+								onChange={(v) => {
+									const id = String(v || '');
+									setSelectedAccountId(id);
+									form.setFieldsValue({ symbol: '' });
+									void onAccountChange?.(id);
+								}}
+								optionLabelProp="labelText"
+								filterOption={(input, option) => {
+									const labelText = String((option as any)?.labelText || '').toLowerCase();
+									return labelText.includes(input.toLowerCase());
+								}}
+								options={accountOptions.map((a) => ({
+									value: a.id,
+									labelText: a.label + (a.isInvestor ? t('strategy.templates.scheduleLaunch.form.accountInvestorSuffix') : ''),
+									label: (
+										<Space>
+											<span>{a.label}</span>
+											{a.isInvestor && (
+												<Tag color="red">
+													{t('strategy.templates.scheduleLaunch.form.investorTag')}
+												</Tag>
+											)}
+										</Space>
+									),
+								}))}
+							/>
+						</Form.Item>
+					</Col>
+					<Col span={12}>
+						<Form.Item
+							label={t('strategy.templates.scheduleLaunch.form.symbol')}
+							name="symbol"
+							rules={[{ required: true, message: t('common.required') }]}
+						>
+							<Select
+								showSearch
+								allowClear
+								loading={symbolsLoading}
+								placeholder={
+									symbols.length === 0 && !symbolsLoading
+										? t('strategy.templates.scheduleLaunch.form.symbolPlaceholderEmpty')
+										: t('strategy.templates.scheduleLaunch.form.symbolPlaceholder')
+								}
+								options={symbols}
+								optionFilterProp="label"
+								notFoundContent={symbolsLoading ? t('common.loading') : null}
+							/>
+						</Form.Item>
+					</Col>
+				</Row>
 
-				<Form.Item
-					label={t('strategy.templates.scheduleLaunch.form.timeframe', '周期')}
-					name="timeframe"
-					rules={[{ required: true, message: t('common.required', '必填') }]}
-				>
-					<Select
-						options={['M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'D1'].map((tf) => ({
-							value: tf,
-							label: tf,
-						}))}
-					/>
-				</Form.Item>
-
-				<Form.Item
-					label={t('strategy.templates.scheduleLaunch.form.scheduleType', '调度类型')}
-					name="scheduleType"
-					rules={[{ required: true }]}
-				>
-					<Select
-						options={[
-							{ value: 'interval', label: t('strategy.templates.scheduleLaunch.form.scheduleTypes.interval', '固定间隔') },
-							{ value: 'kline_close', label: t('strategy.templates.scheduleLaunch.form.scheduleTypes.klineClose', 'K线收盘触发') },
-							{ value: 'hf_quote', label: t('strategy.templates.scheduleLaunch.form.scheduleTypes.hfQuote', '逐笔报价（高频）') },
-						]}
-					/>
-				</Form.Item>
+				<Row gutter={12}>
+					<Col span={12}>
+						<Form.Item
+							label={t('strategy.templates.scheduleLaunch.form.timeframe')}
+							name="timeframe"
+							rules={[{ required: true, message: t('common.required') }]}
+						>
+							<Select
+								options={['M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'D1'].map((tf) => ({
+									value: tf,
+									label: tf,
+								}))}
+							/>
+						</Form.Item>
+					</Col>
+					<Col span={12}>
+						<Form.Item
+							label={t('strategy.templates.scheduleLaunch.form.scheduleType')}
+							name="scheduleType"
+							rules={[{ required: true }]}
+						>
+							<Select
+								options={[
+									{ value: 'interval', label: t('strategy.templates.scheduleLaunch.form.scheduleTypes.interval') },
+									{ value: 'kline_close', label: t('strategy.templates.scheduleLaunch.form.scheduleTypes.klineClose') },
+									{ value: 'hf_quote', label: t('strategy.templates.scheduleLaunch.form.scheduleTypes.hfQuote') },
+								]}
+							/>
+						</Form.Item>
+					</Col>
+				</Row>
 
 				{watchedScheduleType === 'interval' ? (
 					<Form.Item
 						label={
-							<Tooltip title={t('strategy.templates.scheduleLaunch.form.intervalMsTip', '策略重新评估的周期，单位 ms。默认 5 分钟 = 300000')}>
-								<span>{t('strategy.templates.scheduleLaunch.form.intervalMs', '间隔（ms）')}</span>
+							<Tooltip title={t('strategy.templates.scheduleLaunch.form.intervalMsTip')}>
+								<span>{t('strategy.templates.scheduleLaunch.form.intervalMs')}</span>
 							</Tooltip>
 						}
 						name="intervalMs"
-						rules={[{ required: true, type: 'number', min: 1000, message: '>= 1000' }]}
+						rules={[{ required: true, type: 'number', min: 1000, message: t('strategy.templates.scheduleLaunch.form.intervalMsMin') }]}
+						style={{ marginTop: -8 }}
 					>
 						<InputNumber style={{ width: '100%' }} min={1000} step={1000} />
 					</Form.Item>
@@ -448,84 +488,120 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 				{watchedScheduleType === 'hf_quote' ? (
 					<Form.Item
 						label={
-							<Tooltip title={t('strategy.templates.scheduleLaunch.form.hfCooldownMsTip', '逐笔报价模式下连续两次 evaluate 的最短间隔，避免算力浪费。')}>
-								<span>{t('strategy.templates.scheduleLaunch.form.hfCooldownMs', '冷却时间（ms）')}</span>
+							<Tooltip title={t('strategy.templates.scheduleLaunch.form.hfCooldownMsTip')}>
+								<span>{t('strategy.templates.scheduleLaunch.form.hfCooldownMs')}</span>
 							</Tooltip>
 						}
 						name="hfCooldownMs"
-						rules={[{ required: true, type: 'number', min: 100, message: '>= 100' }]}
+						rules={[{ required: true, type: 'number', min: 100, message: t('strategy.templates.scheduleLaunch.form.hfCooldownMsMin') }]}
+						style={{ marginTop: -8 }}
 					>
 						<InputNumber style={{ width: '100%' }} min={100} step={100} />
 					</Form.Item>
 				) : null}
 
-				<Divider orientation="left" plain>
-					{t('strategy.templates.scheduleLaunch.form.riskSection', '风控参数（可选）')}
+				<Divider orientation="left" plain style={{ margin: '8px 0 12px' }}>
+					{t('strategy.templates.scheduleLaunch.form.riskSection')}
 				</Divider>
 
-				<Form.Item
-					label={
-						<Tooltip title={t('strategy.templates.scheduleLaunch.form.defaultVolumeTip', '策略信号里 volume=0 时默认下单量。手数单位。')}>
-							<span>{t('strategy.templates.scheduleLaunch.form.defaultVolume', '默认手数')}</span>
-						</Tooltip>
-					}
-					name="defaultVolume"
-				>
-					<InputNumber style={{ width: '100%' }} min={0} step={0.01} placeholder="0.01" />
-				</Form.Item>
+				<Row gutter={12}>
+					<Col span={12}>
+						<Form.Item
+							label={
+								<Tooltip title={t('strategy.templates.scheduleLaunch.form.defaultVolumeTip')}>
+									<span>{t('strategy.templates.scheduleLaunch.form.defaultVolume')}</span>
+								</Tooltip>
+							}
+							name="defaultVolume"
+						>
+							<InputNumber
+								style={{ width: '100%' }}
+								min={0}
+								step={0.01}
+								placeholder={t('strategy.templates.scheduleLaunch.form.defaultVolumeExample')}
+							/>
+						</Form.Item>
+					</Col>
+					<Col span={12}>
+						<Form.Item
+							label={
+								<Tooltip title={t('strategy.templates.scheduleLaunch.form.maxPositionsTip')}>
+									<span>{t('strategy.templates.scheduleLaunch.form.maxPositions')}</span>
+								</Tooltip>
+							}
+							name="maxPositions"
+						>
+							<InputNumber
+								style={{ width: '100%' }}
+								min={1}
+								step={1}
+								placeholder={t('strategy.templates.scheduleLaunch.form.maxPositionsUnlimited')}
+							/>
+						</Form.Item>
+					</Col>
+				</Row>
 
 				<Form.Item
 					label={
-						<Tooltip title={t('strategy.templates.scheduleLaunch.form.maxPositionsTip', '同一品种上允许同时持有的最多持仓数；达到后本次信号跳过。')}>
-							<span>{t('strategy.templates.scheduleLaunch.form.maxPositions', '最大持仓数')}</span>
-						</Tooltip>
-					}
-					name="maxPositions"
-				>
-					<InputNumber style={{ width: '100%' }} min={1} step={1} placeholder="不限" />
-				</Form.Item>
-
-				<Space style={{ width: '100%' }} size="large">
-					<Form.Item
-						label={
-							<Tooltip title={t('strategy.templates.scheduleLaunch.form.stopLossOffsetTip', '策略信号没给 SL 时使用；单位是价格（不是点）。')}>
-								<span>{t('strategy.templates.scheduleLaunch.form.stopLossOffset', '止损距离（价格）')}</span>
-							</Tooltip>
-						}
-						name="stopLossPriceOffset"
-						style={{ flex: 1 }}
-					>
-						<InputNumber style={{ width: '100%' }} min={0} step={0.0001} placeholder="0.0020" />
-					</Form.Item>
-					<Form.Item
-						label={
-							<Tooltip title={t('strategy.templates.scheduleLaunch.form.takeProfitOffsetTip', '同上，止盈。')}>
-								<span>{t('strategy.templates.scheduleLaunch.form.takeProfitOffset', '止盈距离（价格）')}</span>
-							</Tooltip>
-						}
-						name="takeProfitPriceOffset"
-						style={{ flex: 1 }}
-					>
-						<InputNumber style={{ width: '100%' }} min={0} step={0.0001} placeholder="0.0040" />
-					</Form.Item>
-				</Space>
-
-				<Form.Item
-					label={
-						<Tooltip title={t('strategy.templates.scheduleLaunch.form.maxDrawdownPctTip', '自峰值权益的最大回撤比例，0.2 = 20%；触发后调度自动停用。')}>
-							<span>{t('strategy.templates.scheduleLaunch.form.maxDrawdownPct', '最大回撤比例（0~1）')}</span>
+						<Tooltip title={t('strategy.templates.scheduleLaunch.form.maxDrawdownPctTip')}>
+							<span>{t('strategy.templates.scheduleLaunch.form.maxDrawdownPct')}</span>
 						</Tooltip>
 					}
 					name="maxDrawdownPct"
 					rules={[{ type: 'number', min: 0, max: 1 }]}
 				>
-					<InputNumber style={{ width: '100%' }} min={0} max={1} step={0.01} placeholder="0.2" />
+					<InputNumber
+						style={{ width: '100%' }}
+						min={0}
+						max={1}
+						step={0.01}
+						placeholder={t('strategy.templates.scheduleLaunch.form.maxDrawdownExample')}
+					/>
 				</Form.Item>
+
+				<Row gutter={12}>
+					<Col span={12}>
+						<Form.Item
+							label={
+								<Tooltip title={t('strategy.templates.scheduleLaunch.form.stopLossOffsetTip')}>
+									<span>{t('strategy.templates.scheduleLaunch.form.stopLossOffset')}</span>
+								</Tooltip>
+							}
+							name="stopLossPriceOffset"
+							style={{ marginBottom: 0 }}
+						>
+							<InputNumber
+								style={{ width: '100%' }}
+								min={0}
+								step={0.0001}
+								placeholder={t('strategy.templates.scheduleLaunch.form.stopLossExample')}
+							/>
+						</Form.Item>
+					</Col>
+					<Col span={12}>
+						<Form.Item
+							label={
+								<Tooltip title={t('strategy.templates.scheduleLaunch.form.takeProfitOffsetTip')}>
+									<span>{t('strategy.templates.scheduleLaunch.form.takeProfitOffset')}</span>
+								</Tooltip>
+							}
+							name="takeProfitPriceOffset"
+							style={{ marginBottom: 0 }}
+						>
+							<InputNumber
+								style={{ width: '100%' }}
+								min={0}
+								step={0.0001}
+								placeholder={t('strategy.templates.scheduleLaunch.form.takeProfitExample')}
+							/>
+						</Form.Item>
+					</Col>
+				</Row>
 
 				{requiredParams.length > 0 && onParamValuesChange ? (
 					<>
-						<Divider orientation="left" plain>
-							{t('strategy.templates.scheduleLaunch.form.strategyParamsSection', '策略参数')}
+						<Divider orientation="left" plain style={{ margin: '12px 0 8px' }}>
+							{t('strategy.templates.scheduleLaunch.form.strategyParamsSection')}
 						</Divider>
 						<RequiredParamsForm
 							parameters={requiredParams}
@@ -535,27 +611,63 @@ export const StrategyTemplateScheduleLaunchForm: React.FC<Props> = ({
 					</>
 				) : null}
 
-				<Divider />
+				<Divider style={{ margin: '10px 0' }} />
 
-				<Form.Item
-					label={t('strategy.templates.scheduleLaunch.form.enableAfterCreate', '创建后立即启用')}
-					name="enableAfterCreate"
-					valuePropName="checked"
-				>
-					<Switch />
-				</Form.Item>
+				<Row gutter={12} align="middle">
+					<Col flex="none">
+						<Form.Item
+							label={t('strategy.templates.scheduleLaunch.form.enableAfterCreate')}
+							name="enableAfterCreate"
+							valuePropName="checked"
+							style={{ marginBottom: 0 }}
+						>
+							<Switch />
+						</Form.Item>
+					</Col>
+					<Col flex="auto">
+						<Form.Item style={{ marginBottom: 0 }}>
+							<Button
+								type="primary"
+								htmlType="submit"
+								loading={submitting}
+								block
+								disabled={disabled || (tradePermission.verified && tradePermission.isInvestor)}
+							>
+								{t('strategy.templates.scheduleLaunch.actions.create')}
+							</Button>
+						</Form.Item>
+					</Col>
+				</Row>
 
-				<Form.Item>
-					<Button
-						type="primary"
-						htmlType="submit"
-						loading={submitting}
-						block
-						disabled={disabled || (tradePermission.verified && tradePermission.isInvestor)}
-					>
-						{t('strategy.templates.scheduleLaunch.actions.create', '创建调度')}
-					</Button>
-				</Form.Item>
+				{enableAfterCreate ? (
+					<Alert
+						type="info"
+						showIcon
+						style={{ marginTop: 12, marginBottom: 0 }}
+						title={t('strategy.templates.scheduleLaunch.riskGate.title')}
+						description={
+							<div>
+								<div style={{ marginBottom: 4 }}>
+									{t('strategy.templates.scheduleLaunch.riskGate.intro')}
+								</div>
+								{gateItems.length === 0 ? (
+									<div className="text-muted">{t('strategy.templates.scheduleLaunch.riskGate.noSnapshot')}</div>
+								) : (
+									<ul style={{ margin: 0, paddingLeft: 18 }}>
+										{gateItems.map((it) => (
+											<li key={`${it.code}:${it.message.slice(0, 80)}`}>
+												{t('strategy.templates.scheduleLaunch.riskGate.item', {
+													code: getRiskCodeLabel(it.code),
+													message: it.message,
+												})}
+											</li>
+										))}
+									</ul>
+								)}
+							</div>
+						}
+					/>
+				) : null}
 			</Form>
 
 			<TradePasswordModal
@@ -595,8 +707,10 @@ const TradePasswordModal: React.FC<TradePasswordModalProps> = ({ open, accountId
 
 	useEffect(() => {
 		if (!open) {
-			setPassword('');
-			setSubmitting(false);
+			deferEffect(() => {
+				setPassword('');
+				setSubmitting(false);
+			});
 		}
 	}, [open]);
 
@@ -607,22 +721,14 @@ const TradePasswordModal: React.FC<TradePasswordModalProps> = ({ open, accountId
 			const res = await accountApi.updateTradingPassword(accountId, password);
 			if (!res.success) {
 				message.error(
-					res.message ||
-						t('strategy.templates.scheduleLaunch.updatePasswordFailed', '密码验证失败，请检查是否正确'),
+					res.message || t('strategy.templates.scheduleLaunch.updatePasswordFailed'),
 				);
 				return;
 			}
 			if (res.isInvestor) {
-				message.warning(
-					t(
-						'strategy.templates.scheduleLaunch.updatePasswordStillInvestor',
-						'登录成功，但该账户仍是投资者只读模式，无法下单。',
-					),
-				);
+				message.warning(t('strategy.templates.scheduleLaunch.updatePasswordStillInvestor'));
 			} else {
-				message.success(
-					t('strategy.templates.scheduleLaunch.updatePasswordOk', '交易密码已更新，账户具备交易权限'),
-				);
+				message.success(t('strategy.templates.scheduleLaunch.updatePasswordOk'));
 			}
 			onSuccess(res);
 		} catch (e: any) {
@@ -634,24 +740,21 @@ const TradePasswordModal: React.FC<TradePasswordModalProps> = ({ open, accountId
 
 	return (
 		<Modal
-			title={t('strategy.templates.scheduleLaunch.updatePasswordTitle', '填写交易密码')}
+			title={t('strategy.templates.scheduleLaunch.updatePasswordTitle')}
 			open={open}
 			onCancel={onCancel}
 			onOk={() => void handleSubmit()}
 			confirmLoading={submitting}
-			okText={t('common.confirm', '确认')}
-			cancelText={t('common.cancel', '取消')}
+			okText={t('common.confirm')}
+			cancelText={t('common.cancel')}
 			destroyOnClose
 		>
 			<div className="text-sm text-gray-600 mb-3">
-				{t(
-					'strategy.templates.scheduleLaunch.updatePasswordHint',
-					'后端会用新密码做一次 Connect 测试，成功后覆盖当前存储的密码。MT5 账户会同时识别出是否为投资者模式。',
-				)}
+				{t('strategy.templates.scheduleLaunch.updatePasswordHint')}
 			</div>
 			<Input.Password
 				autoFocus
-				placeholder={t('strategy.templates.scheduleLaunch.newPasswordPlaceholder', '新的交易密码')}
+				placeholder={t('strategy.templates.scheduleLaunch.newPasswordPlaceholder')}
 				value={password}
 				onChange={(e) => setPassword(e.target.value)}
 				onPressEnter={() => void handleSubmit()}

@@ -265,13 +265,13 @@ func (r *AnalyticsRepository) GetDailyPnL(ctx context.Context, accountID uuid.UU
 	}
 
 	type dailyStat struct {
-		Date       time.Time `db:"date"`
-		PnL        float64   `db:"pnl"`
-		Trades     int       `db:"trades"`
-		Lots       float64   `db:"lots"`
-		GrossProfit float64  `db:"gross_profit"`
-		GrossLoss  float64   `db:"gross_loss"`
-		Cashflow   float64   `db:"cashflow"`
+		Date        time.Time `db:"date"`
+		PnL         float64   `db:"pnl"`
+		Trades      int       `db:"trades"`
+		Lots        float64   `db:"lots"`
+		GrossProfit float64   `db:"gross_profit"`
+		GrossLoss   float64   `db:"gross_loss"`
+		Cashflow    float64   `db:"cashflow"`
 	}
 	query := `
 		SELECT
@@ -453,13 +453,13 @@ func (r *AnalyticsRepository) GetHourlyStats(ctx context.Context, accountID uuid
 		ORDER BY hour_start
 	`
 	var stats []*struct {
-		HourStart int     `db:"hour_start"`
-		Trades    int     `db:"trades"`
-		Lots      float64 `db:"lots"`
-		Profit    float64 `db:"profit"`
+		HourStart   int     `db:"hour_start"`
+		Trades      int     `db:"trades"`
+		Lots        float64 `db:"lots"`
+		Profit      float64 `db:"profit"`
 		GrossProfit float64 `db:"gross_profit"`
-		GrossLoss float64 `db:"gross_loss"`
-		WinRate   float64 `db:"win_rate"`
+		GrossLoss   float64 `db:"gross_loss"`
+		WinRate     float64 `db:"win_rate"`
 	}
 	if err := r.db.SelectContext(ctx, &stats, query, accountID, start, end); err != nil {
 		return nil, err
@@ -468,19 +468,19 @@ func (r *AnalyticsRepository) GetHourlyStats(ctx context.Context, accountID uuid
 	result := make([]*model.HourlyStats, 24)
 	for h := 0; h < 24; h++ {
 		result[h] = &model.HourlyStats{
-			Hour:      fmt.Sprintf("%02d:00", h),
-			HourStart: h,
-			Trades:    0,
-			Profit:    0,
-			WinRate:   0,
-			AvgPnL:    0,
-			Lots:      0,
-			Balance:   0,
-			ProfitFactor: 0,
-			MaxFloatingLossAmount: 0,
-			MaxFloatingLossRatio: 0,
+			Hour:                    fmt.Sprintf("%02d:00", h),
+			HourStart:               h,
+			Trades:                  0,
+			Profit:                  0,
+			WinRate:                 0,
+			AvgPnL:                  0,
+			Lots:                    0,
+			Balance:                 0,
+			ProfitFactor:            0,
+			MaxFloatingLossAmount:   0,
+			MaxFloatingLossRatio:    0,
 			MaxFloatingProfitAmount: 0,
-			MaxFloatingProfitRatio: 0,
+			MaxFloatingProfitRatio:  0,
 		}
 	}
 	for _, s := range stats {

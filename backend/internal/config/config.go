@@ -10,19 +10,19 @@ import (
 )
 
 type Config struct {
-	Server     ServerConfig     `yaml:"server"`
-	Database   DatabaseConfig   `yaml:"database"`
-	Redis      RedisConfig      `yaml:"redis"`
-	JWT        JWTConfig        `yaml:"jwt"`
-	MT4        MT4Config        `yaml:"mt4"`
-	MT5        MT5Config        `yaml:"mt5"`
+	Server          ServerConfig          `yaml:"server"`
+	Database        DatabaseConfig        `yaml:"database"`
+	Redis           RedisConfig           `yaml:"redis"`
+	JWT             JWTConfig             `yaml:"jwt"`
+	MT4             MT4Config             `yaml:"mt4"`
+	MT5             MT5Config             `yaml:"mt5"`
 	StrategyService StrategyServiceConfig `yaml:"strategy_service"`
-	Log        LogConfig        `yaml:"log"`
-	RateLimit  RateLimitConfig  `yaml:"rate_limit"`
-	Business   BusinessConfig   `yaml:"business"`
-	Monitoring MonitoringConfig `yaml:"monitoring"`
-	Cache      CacheConfig      `yaml:"cache"`
-	FMP        FMPConfig        `yaml:"fmp"`
+	Log             LogConfig             `yaml:"log"`
+	RateLimit       RateLimitConfig       `yaml:"rate_limit"`
+	Business        BusinessConfig        `yaml:"business"`
+	Monitoring      MonitoringConfig      `yaml:"monitoring"`
+	Cache           CacheConfig           `yaml:"cache"`
+	FMP             FMPConfig             `yaml:"fmp"`
 }
 
 type ServerConfig struct {

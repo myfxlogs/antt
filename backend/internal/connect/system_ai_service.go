@@ -159,27 +159,35 @@ func (s *SystemAIService) DiscoverSystemAIModels(ctx context.Context, req *conne
 		return nil, err
 	}
 	pid := strings.TrimSpace(req.Msg.ProviderId)
-	models, err := s.svc.DiscoverModels(ctx, userID, pid)
+	result, err := s.svc.DiscoverModels(ctx, userID, pid)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New(systemai.FriendlyError(err)))
 	}
-	if len(models) == 0 {
+	if len(result.Models) == 0 {
 		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("no models discovered"))
 	}
-	// `row.Models` 是用户在 /ai/settings 显式策划的「已启用模型」清单（会出现
-	// 在 /ai/agents 下拉里），不应被 /v1/models 全量结果覆盖；否则用户每次清理
-	// 都会被下一次自动发现重新灌满。这里只在 default_model 缺省时回填一个，
-	// 发现到的完整列表通过 RPC 响应 Models 字段返回给前端，由前端用作建议项。
-	if strings.TrimSpace(models[0]) != "" {
+	// Build ModelMeta list from discovered metadata
+	modelMetas := make([]*v1.ModelMeta, 0, len(result.Models))
+	for _, m := range result.Models {
+		modelMetas = append(modelMetas, &v1.ModelMeta{
+			Id:              m,
+			MaxOutputTokens: 0, // per-model limits not yet tracked individually
+		})
+	}
+	// Auto-fill default_model if empty
+	if strings.TrimSpace(result.DefaultModel) != "" {
 		if row, gerr := s.svc.Get(ctx, userID, pid); gerr == nil && strings.TrimSpace(row.DefaultModel) == "" {
-			row.DefaultModel = models[0]
+			row.DefaultModel = result.DefaultModel
 			_ = s.svc.UpdateConfig(ctx, row, currentUserTag(ctx))
 		}
 	}
 	return connect.NewResponse(&v1.DiscoverSystemAIModelsResponse{
-		ProviderId:   pid,
-		Models:       models,
-		DefaultModel: models[0],
+		ProviderId:              pid,
+		Models:                  result.Models,
+		DefaultModel:            result.DefaultModel,
+		ModelMetas:              modelMetas,
+		SuggestedMaxTokens:      result.SuggestedMaxTokens,
+		SuggestedTimeoutSeconds: result.SuggestedTimeoutSecs,
 	}), nil
 }
 
@@ -189,13 +197,13 @@ func (s *SystemAIService) ValidateSystemAIConnection(ctx context.Context, req *c
 		return nil, err
 	}
 	pid := strings.TrimSpace(req.Msg.ProviderId)
-	models, err := s.svc.DiscoverModels(ctx, userID, pid)
+	result, err := s.svc.DiscoverModels(ctx, userID, pid)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New(systemai.FriendlyError(err)))
 	}
 	return connect.NewResponse(&v1.ValidateSystemAIConnectionResponse{
 		ProviderId: pid,
 		Ok:         true,
-		ModelCount: int32(len(models)),
+		ModelCount: int32(len(result.Models)),
 	}), nil
 }

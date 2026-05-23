@@ -109,10 +109,11 @@ type DebateV2Service struct {
 	// systemAISvc is optional; when present, agents may be bound to a
 	// "system:<provider>" locator and the debate flow will build the
 	// provider on the fly from the system-level config.
-	systemAISvc SystemAIProviderSource
-	events      *debateV2EventHub
-	advanceJobs *debateV2JobHub
-	chatJobs    *debateV2JobHub
+	systemAISvc  SystemAIProviderSource
+	events       *debateV2EventHub
+	advanceJobs  *debateV2JobHub
+	chatJobs     *debateV2JobHub
+	streamTokens *debateV2StreamJobTokenStore
 }
 
 // SystemAIProviderSource is the slice of systemai.Service that the debate
@@ -127,6 +128,7 @@ func NewDebateV2Service(repo *repository.DebateRepository, aiCfgSvc *AIConfigSer
 	return &DebateV2Service{
 		repo: repo, aiCfgSvc: aiCfgSvc, aiAgentSvc: aiAgentSvc,
 		events: newDebateV2EventHub(), advanceJobs: newDebateV2JobHub(), chatJobs: newDebateV2JobHub(),
+		streamTokens: newDebateV2StreamJobTokenStore(),
 	}
 }
 
@@ -581,6 +583,7 @@ func (s *DebateV2Service) runCodeGenerationWithFeedback(ctx context.Context, use
 	}
 	text := strings.TrimSpace(resp.Content)
 	python := ExtractPythonBlockV2(text)
+	python = cleanPythonOutput(python)
 	meta := providerUsageMeta(provider, resp)
 	meta.StepKey = v2StepCode
 	meta.Python = python

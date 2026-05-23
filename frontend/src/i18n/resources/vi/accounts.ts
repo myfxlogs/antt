@@ -75,14 +75,14 @@ const accounts = {
     },
     analytics: {
       monthlyAnalysis: {
-        title: 'Phan tich theo thang',
+        title: 'Phân tích theo tháng',
         metrics: {
-          change: 'Thay doi',
-          profit: 'Loi nhuan',
-          lots: 'Lots',
-          pips: 'Pips',
+          change: 'Thay đổi',
+          profit: 'Lợi nhuận',
+          lots: 'Lot',
+          pips: 'Pip',
         },
-        chartMainTitle: 'Loi nhuan theo thang ({{metric}})',
+        chartMainTitle: 'Lợi nhuận theo tháng ({{metric}})',
         focusedValue: '{{period}} · {{metric}}: {{value}}',
         bonus: {
           chartRiskTitle: 'Bonus: Ty so loi nhuan (profit factor) theo symbol — {{month}}.',
@@ -188,6 +188,21 @@ const accounts = {
       symbolDistributionTitle: 'Phân bổ mã',
       dailyPnLTitle: '📅 Lãi/lỗ theo ngày',
       hourlyTitle: '⏰ Phân tích theo giờ',
+      advancedTabs: {
+        hourly: 'Theo giờ',
+        daily: 'Theo ngày',
+      },
+      timeDetail: {
+        lots: 'Lot',
+        trades: 'Số lệnh',
+        profitAmount: 'Lãi/lỗ (số tiền)',
+        balance: 'Số dư',
+        profitFactor: 'Hệ số lợi nhuận',
+        maxFloatingLossAmount: 'Lỗ nổi tối đa (số tiền)',
+        maxFloatingLossRatio: 'Tỷ lệ lỗ nổi tối đa',
+        maxFloatingProfitAmount: 'Lãi nổi tối đa (số tiền)',
+        maxFloatingProfitRatio: 'Tỷ lệ lãi nổi tối đa',
+      },
       stats: {
         winRate: 'Tỷ lệ thắng',
         profitFactor: 'Hệ số lợi nhuận',
@@ -267,6 +282,11 @@ const accounts = {
         enterPassword: 'Vui lòng nhập mật khẩu',
         bindSuccess: 'Liên kết tài khoản thành công',
         bindFailed: 'Liên kết tài khoản thất bại',
+      },
+      playbook: {
+        title: 'Trước khi liên kết',
+        body:
+          'Làm theo từng bước: chọn nền tảng, tìm nhà môi giới và máy chủ, rồi nhập tài khoản và mật khẩu (HTTPS; lưu trữ an toàn trên máy chủ). Sau khi liên kết, quản lý kết nối và lịch tại mục Tài khoản. Đóng để ẩn theo trình duyệt.',
       },
     },
     card: {

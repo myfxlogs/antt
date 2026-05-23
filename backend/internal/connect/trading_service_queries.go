@@ -122,10 +122,10 @@ func (s *TradingService) logPositionsDiagnostic(ctx context.Context, userID, acc
 	log.ResourceID = accountID
 	log.DurationMs = elapsed.Milliseconds()
 	nv := map[string]interface{}{
-		"account_id":       accountID.String(),
-		"stage":            stage,
-		"positions_count":  count,
-		"elapsed_ms":       elapsed.Milliseconds(),
+		"account_id":      accountID.String(),
+		"stage":           stage,
+		"positions_count": count,
+		"elapsed_ms":      elapsed.Milliseconds(),
 	}
 	for _, ex := range extras {
 		for k, v := range ex {
@@ -137,11 +137,11 @@ func (s *TradingService) logPositionsDiagnostic(ctx context.Context, userID, acc
 		log.Status = model.OperationStatusFailed
 		log.ErrorMessage = cause.Error()
 		nv := map[string]interface{}{
-			"account_id":       accountID.String(),
-			"stage":            stage,
-			"positions_count":  count,
-			"elapsed_ms":       elapsed.Milliseconds(),
-			"error":            cause.Error(),
+			"account_id":      accountID.String(),
+			"stage":           stage,
+			"positions_count": count,
+			"elapsed_ms":      elapsed.Milliseconds(),
+			"error":           cause.Error(),
 		}
 		for _, ex := range extras {
 			for k, v := range ex {
@@ -197,19 +197,19 @@ func (s *TradingService) positionsFromStreamSnapshot(accountID string) []*v1.Ord
 		}
 		profitItem := profitByTicket[ev.GetTicket()]
 		o := &v1.Order{
-			Ticket:      ev.GetTicket(),
-			Symbol:      ev.GetSymbol(),
-			Type:        ev.GetType(),
-			Volume:      ev.GetVolume(),
-			OpenPrice:   ev.GetOpenPrice(),
-			ClosePrice:  ev.GetClosePrice(),
-			StopLoss:    ev.GetStopLoss(),
-			TakeProfit:  ev.GetTakeProfit(),
-			Profit:      ev.GetProfit(),
-			Swap:        ev.GetSwap(),
-			Commission:  ev.GetCommission(),
-			Comment:     ev.GetComment(),
-			AccountId:   accountID,
+			Ticket:     ev.GetTicket(),
+			Symbol:     ev.GetSymbol(),
+			Type:       ev.GetType(),
+			Volume:     ev.GetVolume(),
+			OpenPrice:  ev.GetOpenPrice(),
+			ClosePrice: ev.GetClosePrice(),
+			StopLoss:   ev.GetStopLoss(),
+			TakeProfit: ev.GetTakeProfit(),
+			Profit:     ev.GetProfit(),
+			Swap:       ev.GetSwap(),
+			Commission: ev.GetCommission(),
+			Comment:    ev.GetComment(),
+			AccountId:  accountID,
 		}
 		if profitItem != nil {
 			if p := profitItem.GetProfit(); p != 0 {

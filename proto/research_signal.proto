@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+import "research_factor.proto";
+
+// ── Signal status ──
+enum SignalStatus {
+  SIGNAL_STATUS_UNSPECIFIED = 0;
+  SIGNAL_STATUS_DRAFT = 1;
+  SIGNAL_STATUS_REVIEWED = 2;
+  SIGNAL_STATUS_APPROVED = 3;
+  SIGNAL_STATUS_DEPRECATED = 4;
+}
+
+// ── Signal spec ──
+message SignalSpec {
+  string signal_id = 1;
+  string base_factor_id = 2;
+  string rule = 3;              // threshold_zscore | breakout | crossover | …
+  string params_json = 4;       // default params
+  string regime = 5;            // trend | range | any
+  string horizon = 6;
+}
+
+// ── Signal registry entry ──
+message ResearchSignal {
+  string signal_id = 1;
+  string base_factor_id = 2;
+  SignalSpec spec = 3;
+  SignalStatus status = 4;
+  string owner_id = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+// ── Signal test ──
+message RunSignalTestRequest {
+  string dataset_id = 1;
+  string signal_id = 2;
+  string hypothesis_id = 3;
+  optional double fee_bps = 4;
+  optional double slippage_bps = 5;
+}
+message RunSignalTestResponse {
+  string task_id = 1;
+}
+
+// ── Signal test result ──
+message SignalTestResult {
+  string signal_id = 1;
+  string dataset_id = 2;
+  double cagr = 3;
+  double sharpe = 4;
+  double sortino = 5;
+  double calmar = 6;
+  double max_dd = 7;
+  double win_rate = 8;
+  double profit_factor = 9;
+  double expectancy = 10;
+  double turnover = 11;
+  string verdict = 12;
+  repeated string verdict_reasons = 13;
+}
+
+// ── Signal test event (streamed) ──
+message SignalTestEvent {
+  string task_id = 1;
+  string status = 2;
+  double progress = 3;
+  optional SignalTestResult result = 4;
+  bool is_terminal = 5;
+  bool is_succeeded = 6;
+  optional string error = 7;
+}
+
+// ── Create ──
+message CreateSignalRequest {
+  string signal_id = 1;
+  string base_factor_id = 2;
+  string rule = 3;              // threshold_zscore | breakout | crossover | …
+  optional string regime = 4;   // trend | range | any
+  optional string horizon = 5;
+  optional string params_json = 6;
+}
+message CreateSignalResponse {
+  ResearchSignal signal = 1;
+}
+
+// ── List / Get ──
+message ListResearchSignalsRequest {
+  optional SignalStatus status = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListResearchSignalsResponse {
+  repeated ResearchSignal signals = 1;
+}
+
+message GetSignalRequest {
+  string signal_id = 1;
+}
+message GetSignalResponse {
+  ResearchSignal signal = 1;
+}
+
+// ── Approve ──
+message ApproveSignalRequest {
+  string signal_id = 1;
+}
+message ApproveSignalResponse {
+  ResearchSignal signal = 1;
+}
+
+// ── Service ──
+service ResearchSignalService {
+  rpc CreateSignal(CreateSignalRequest) returns (CreateSignalResponse);
+  rpc ListSignals(ListResearchSignalsRequest) returns (ListResearchSignalsResponse);
+  rpc GetSignal(GetSignalRequest) returns (GetSignalResponse);
+  rpc RunSignalTest(RunSignalTestRequest) returns (RunSignalTestResponse);
+  rpc StreamSignalTestEvents(StreamFactorTestEventsRequest) returns (stream SignalTestEvent);
+  rpc ApproveSignal(ApproveSignalRequest) returns (ApproveSignalResponse);
+}

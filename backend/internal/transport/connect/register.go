@@ -38,18 +38,39 @@ type Services struct {
 	ObjectiveScore     v1connect.ObjectiveScoreServiceHandler
 	IndicatorCatalog   v1connect.IndicatorCatalogServiceHandler
 	EconomicData       v1connect.EconomicDataServiceHandler
-	Agent              v1connect.AgentServiceHandler
+	AgentToken         v1connect.AgentTokenServiceHandler
 	Job                v1connect.JobServiceHandler
 	StrategyExperiment v1connect.StrategyExperimentServiceHandler
 	StrategyAsset      v1connect.StrategyAssetServiceHandler
 	MarketRegime       v1connect.MarketRegimeServiceHandler
+	KlineCache         v1connect.KlineCacheServiceHandler
+	Onboarding         v1connect.OnboardingServiceHandler
+	StrategyIde        v1connect.StrategyIdeServiceHandler
+	IndicatorComposer  v1connect.IndicatorComposerServiceHandler
+	// Research platform handlers (M1-M14)
+	ResearchDataset      v1connect.ResearchDatasetServiceHandler
+	ResearchUniverse     v1connect.ResearchUniverseServiceHandler
+	ResearchHypothesis   v1connect.ResearchHypothesisServiceHandler
+	ResearchFactor       v1connect.ResearchFactorServiceHandler
+	ResearchSignal       v1connect.ResearchSignalServiceHandler
+	ResearchModel        v1connect.ResearchModelServiceHandler
+	ResearchRobustness   v1connect.ResearchRobustnessServiceHandler
+	ResearchReport       v1connect.ResearchReportServiceHandler
+	ResearchTask         v1connect.ResearchTaskServiceHandler
+	ResearchLineage      v1connect.ResearchLineageServiceHandler
+	ResearchPaperTrading v1connect.ResearchPaperTradingServiceHandler
+	ResearchFeatureSet   v1connect.ResearchFeatureSetServiceHandler
+	StrategyAIContext    v1connect.StrategyAIContextServiceHandler
 }
 
-func Register(mux *http.ServeMux, services Services, interceptor connectrpc.Interceptor) {
+func Register(mux *http.ServeMux, services Services, interceptors ...connectrpc.Interceptor) {
 	if mux == nil {
 		return
 	}
-	opts := []connectrpc.HandlerOption{connectrpc.WithInterceptors(interceptor)}
+	var opts []connectrpc.HandlerOption
+	if len(interceptors) > 0 {
+		opts = append(opts, connectrpc.WithInterceptors(interceptors...))
+	}
 	mux.Handle(v1connect.NewAuthServiceHandler(services.Auth, opts...))
 	mux.Handle(v1connect.NewAccountServiceHandler(services.Account, opts...))
 	mux.Handle(v1connect.NewTradingServiceHandler(services.Trading, opts...))
@@ -78,11 +99,55 @@ func Register(mux *http.ServeMux, services Services, interceptor connectrpc.Inte
 	mux.Handle(v1connect.NewObjectiveScoreServiceHandler(services.ObjectiveScore, opts...))
 	mux.Handle(v1connect.NewIndicatorCatalogServiceHandler(services.IndicatorCatalog, opts...))
 	mux.Handle(v1connect.NewEconomicDataServiceHandler(services.EconomicData, opts...))
-	mux.Handle(v1connect.NewAgentServiceHandler(services.Agent, opts...))
+	mux.Handle(v1connect.NewAgentTokenServiceHandler(services.AgentToken, opts...))
 	mux.Handle(v1connect.NewJobServiceHandler(services.Job, opts...))
 	mux.Handle(v1connect.NewStrategyExperimentServiceHandler(services.StrategyExperiment, opts...))
 	mux.Handle(v1connect.NewStrategyAssetServiceHandler(services.StrategyAsset, opts...))
 	mux.Handle(v1connect.NewMarketRegimeServiceHandler(services.MarketRegime, opts...))
+	mux.Handle(v1connect.NewKlineCacheServiceHandler(services.KlineCache, opts...))
+	mux.Handle(v1connect.NewOnboardingServiceHandler(services.Onboarding, opts...))
+	mux.Handle(v1connect.NewStrategyIdeServiceHandler(services.StrategyIde, opts...))
+	mux.Handle(v1connect.NewIndicatorComposerServiceHandler(services.IndicatorComposer, opts...))
+	// Research platform handlers — nil-safe: only register if wired
+	if services.ResearchDataset != nil {
+		mux.Handle(v1connect.NewResearchDatasetServiceHandler(services.ResearchDataset, opts...))
+	}
+	if services.ResearchUniverse != nil {
+		mux.Handle(v1connect.NewResearchUniverseServiceHandler(services.ResearchUniverse, opts...))
+	}
+	if services.ResearchHypothesis != nil {
+		mux.Handle(v1connect.NewResearchHypothesisServiceHandler(services.ResearchHypothesis, opts...))
+	}
+	if services.ResearchFactor != nil {
+		mux.Handle(v1connect.NewResearchFactorServiceHandler(services.ResearchFactor, opts...))
+	}
+	if services.ResearchSignal != nil {
+		mux.Handle(v1connect.NewResearchSignalServiceHandler(services.ResearchSignal, opts...))
+	}
+	if services.ResearchModel != nil {
+		mux.Handle(v1connect.NewResearchModelServiceHandler(services.ResearchModel, opts...))
+	}
+	if services.ResearchRobustness != nil {
+		mux.Handle(v1connect.NewResearchRobustnessServiceHandler(services.ResearchRobustness, opts...))
+	}
+	if services.ResearchReport != nil {
+		mux.Handle(v1connect.NewResearchReportServiceHandler(services.ResearchReport, opts...))
+	}
+	if services.ResearchTask != nil {
+		mux.Handle(v1connect.NewResearchTaskServiceHandler(services.ResearchTask, opts...))
+	}
+	if services.ResearchLineage != nil {
+		mux.Handle(v1connect.NewResearchLineageServiceHandler(services.ResearchLineage, opts...))
+	}
+	if services.ResearchPaperTrading != nil {
+		mux.Handle(v1connect.NewResearchPaperTradingServiceHandler(services.ResearchPaperTrading, opts...))
+	}
+	if services.ResearchFeatureSet != nil {
+		mux.Handle(v1connect.NewResearchFeatureSetServiceHandler(services.ResearchFeatureSet, opts...))
+	}
+	if services.StrategyAIContext != nil {
+		mux.Handle(v1connect.NewStrategyAIContextServiceHandler(services.StrategyAIContext, opts...))
+	}
 	mux.Handle(grpcreflect.NewHandlerV1(grpcreflect.NewStaticReflector(serviceNames()...)))
 }
 
@@ -115,10 +180,28 @@ func serviceNames() []string {
 		v1connect.ObjectiveScoreServiceName,
 		v1connect.IndicatorCatalogServiceName,
 		v1connect.EconomicDataServiceName,
-		v1connect.AgentServiceName,
+		v1connect.AgentTokenServiceName,
 		v1connect.JobServiceName,
 		v1connect.StrategyExperimentServiceName,
 		v1connect.StrategyAssetServiceName,
 		v1connect.MarketRegimeServiceName,
+		v1connect.KlineCacheServiceName,
+		v1connect.OnboardingServiceName,
+		v1connect.StrategyIdeServiceName,
+		v1connect.IndicatorComposerServiceName,
+		// Research platform
+		v1connect.ResearchDatasetServiceName,
+		v1connect.ResearchUniverseServiceName,
+		v1connect.ResearchHypothesisServiceName,
+		v1connect.ResearchFactorServiceName,
+		v1connect.ResearchSignalServiceName,
+		v1connect.ResearchModelServiceName,
+		v1connect.ResearchRobustnessServiceName,
+		v1connect.ResearchReportServiceName,
+		v1connect.ResearchTaskServiceName,
+		v1connect.ResearchLineageServiceName,
+		v1connect.ResearchPaperTradingServiceName,
+		v1connect.ResearchFeatureSetServiceName,
+		v1connect.StrategyAIContextServiceName,
 	}
 }

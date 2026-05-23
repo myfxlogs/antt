@@ -47,15 +47,15 @@ export default function MonthlyAnalysisCard({ accountId, years, data, currency =
 
   useLayoutEffect(() => {
     if (!accountId) {
-      setBonusLoading(false);
+      void Promise.resolve().then(() => setBonusLoading(false));
       return;
     }
-    setBonusLoading(true);
+    void Promise.resolve().then(() => setBonusLoading(true));
   }, [accountId, selectedYear, selectedMonth]);
 
   useEffect(() => {
     if (!accountId) {
-      setBonus(null);
+      void Promise.resolve().then(() => setBonus(null));
       return;
     }
     let cancelled = false;
@@ -125,7 +125,9 @@ export default function MonthlyAnalysisCard({ accountId, years, data, currency =
   );
 
   const seriesRef = useRef<MonthlyBarRow[]>(series);
-  seriesRef.current = series;
+  useLayoutEffect(() => {
+    seriesRef.current = series;
+  }, [series]);
 
   const syncHoverFromTooltipIndex = useCallback((activeTooltipIndex: number | string | undefined) => {
     if (activeTooltipIndex == null || typeof activeTooltipIndex !== 'number') return;

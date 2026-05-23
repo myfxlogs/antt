@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+import "research_dataset_bars.proto";
+import "research_dataset_diagnostics.proto";
+
+// ── DatasetKind enumerates the three dataset topologies ──
+enum DatasetKind {
+  DATASET_KIND_UNSPECIFIED = 0;
+  DATASET_KIND_SINGLE = 1;
+  DATASET_KIND_PANEL = 2;
+  DATASET_KIND_UNIVERSE = 3;
+}
+
+// ── Cost profile carried on every dataset ──
+message CostProfile {
+  double fee_bps = 1;
+  double slippage_bps = 2;
+  double swap_long = 3;
+  double swap_short = 4;
+  string source = 5; // symbol_meta | manual | historical_avg
+}
+
+// ── Dataset snapshot (immutable once built) ──
+message ResearchDataset {
+  string id = 1;
+  string user_id = 2;
+  DatasetKind kind = 3;
+  string account_id = 4;
+  optional string universe_id = 5;
+  repeated string symbols = 6;
+  string timeframe = 7;
+  repeated string secondary_tfs = 8;
+  google.protobuf.Timestamp range_from = 9;
+  google.protobuf.Timestamp range_to = 10;
+  int32 row_count = 11;
+  map<string, int32> per_symbol_rows = 12;
+  string sha256 = 13;
+  repeated string warnings = 14;
+  string data_quality_json = 15;   // JSONB on the wire
+  CostProfile cost_profile = 16;
+  string canonical_clock = 17;     // utc | broker | exchange
+  optional string hypothesis_id = 18;
+  google.protobuf.Timestamp built_at = 19;
+  optional google.protobuf.Timestamp invalidated_at = 20;
+  optional string invalidated_reason = 21;
+}
+
+// ── Dataset build request ──
+message BuildDatasetRequest {
+  string account_id = 1;
+  DatasetKind kind = 2;
+  optional string symbol = 3;          // SINGLE
+  repeated string symbols = 4;         // PANEL
+  optional string universe_id = 5;     // UNIVERSE
+  string primary_tf = 6;
+  repeated string secondary_tfs = 7;
+  google.protobuf.Timestamp from = 8;
+  google.protobuf.Timestamp to = 9;
+  int32 min_bars = 10;
+  optional string hypothesis_id = 11;
+  optional CostProfile cost_profile = 12;
+  string canonical_clock = 13;
+}
+
+// ── Build progress (server-streaming) ──
+message BuildProgress {
+  int32 step = 1;       // 1-based step index
+  int32 total_steps = 2; // total number of steps
+  string label = 3;      // human-readable step label
+  int32 current = 4;     // sub-step progress (e.g. symbol index)
+  int32 sub_total = 5;   // sub-step total (e.g. symbol count)
+  string detail = 6;     // detail message
+  bool done = 7;         // true on terminal message
+  ResearchDataset dataset = 8; // populated when done and success
+  string error = 9;      // populated on error
+}
+
+// ── Get by id ──
+message GetDatasetRequest {
+  string dataset_id = 1;
+}
+message GetDatasetResponse {
+  ResearchDataset dataset = 1;
+}
+
+// ── List accounts visible to the current user ──
+message ListResearchAccountsRequest {}
+message ListResearchAccountsResponse {
+  repeated AccountSummary accounts = 1;
+}
+message AccountSummary {
+  string account_id = 1;
+  string broker = 2;
+  string account_number = 3;
+  bool is_disabled = 4;
+  bool is_connected = 5;
+}
+
+// ── List symbols for an account ──
+message ListSymbolsRequest {
+  string account_id = 1;
+}
+message ListSymbolsResponse {
+  repeated string symbols = 1;
+}
+
+// ── Invalidate ──
+message InvalidateDatasetRequest {
+  string dataset_id = 1;
+  string reason = 2;
+}
+message InvalidateDatasetResponse {
+  ResearchDataset dataset = 1;
+}
+
+// ── List datasets ──
+message ListDatasetsRequest {
+  optional DatasetKind kind = 1;
+  optional string hypothesis_id = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+message ListDatasetsResponse {
+  repeated ResearchDataset datasets = 1;
+}
+
+// ── Service ──
+service ResearchDatasetService {
+  rpc ListAccounts(ListResearchAccountsRequest) returns (ListResearchAccountsResponse);
+  rpc ListSymbols(ListSymbolsRequest) returns (ListSymbolsResponse);
+  rpc BuildDataset(BuildDatasetRequest) returns (stream BuildProgress);
+  rpc GetDataset(GetDatasetRequest) returns (GetDatasetResponse);
+  rpc ListDatasets(ListDatasetsRequest) returns (ListDatasetsResponse);
+  rpc ExportBars(ExportBarsRequest) returns (stream BarBatch);
+  rpc InvalidateDataset(InvalidateDatasetRequest) returns (InvalidateDatasetResponse);
+  rpc GetBuildDiagnostics(GetBuildDiagnosticsRequest) returns (GetBuildDiagnosticsResponse);
+}

@@ -11,6 +11,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"anttrader/internal/interceptor"
 	"anttrader/internal/model"
 )
 
@@ -254,6 +255,10 @@ func (g *ExecutionGateway) OrderSend(ctx context.Context, userID uuid.UUID, req 
 		return nil, err
 	}
 
+	// Sprint C: Enforce agent token paper_only constraint.
+	if interceptor.IsAgentPaperOnly(ctx) {
+		return nil, fmt.Errorf("%w: agent token restricted to paper trading only", ErrExecutionLimited)
+	}
 	rel, ok := g.tryAcquire(g.limiterKey(req.AccountID, req.Symbol))
 	if !ok {
 		if op != nil {
@@ -381,6 +386,10 @@ func (g *ExecutionGateway) OrderModify(ctx context.Context, userID uuid.UUID, re
 		return nil, err
 	}
 
+	// Sprint C: Enforce agent token paper_only constraint.
+	if interceptor.IsAgentPaperOnly(ctx) {
+		return nil, fmt.Errorf("%w: agent token restricted to paper trading only", ErrExecutionLimited)
+	}
 	rel, ok := g.tryAcquire(g.limiterKey(req.AccountID, ""))
 	if !ok {
 		if op != nil {
@@ -461,6 +470,10 @@ func (g *ExecutionGateway) OrderClose(ctx context.Context, userID uuid.UUID, req
 		return nil, err
 	}
 
+	// Sprint C: Enforce agent token paper_only constraint.
+	if interceptor.IsAgentPaperOnly(ctx) {
+		return nil, fmt.Errorf("%w: agent token restricted to paper trading only", ErrExecutionLimited)
+	}
 	rel, ok := g.tryAcquire(g.limiterKey(req.AccountID, ""))
 	if !ok {
 		if op != nil {

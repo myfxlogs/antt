@@ -1,6 +1,6 @@
 """Portfolio: cash book, open positions, closed trades.
 
-契约：docs/domains/backtest-system.md §7.4.3 · portfolio.py
+契约：docs/进行中/domains/backtest-system.md §7.4.3 · portfolio.py
 
 重要语义差异（对齐旧 ``backtest.py``）：
 

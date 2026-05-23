@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	
+
 	"anttrader/internal/model"
 	"anttrader/internal/mt4client"
 	mt4pb "anttrader/mt4"

@@ -31,6 +31,12 @@ const logs = {
     success: 'Thành công',
     failed: 'Thất bại',
     exampleSymbolPlaceholder: 'Ví dụ: XAUUSD',
+    empty: {
+      noData: 'Không có bản ghi nhật ký với bộ lọc hiện tại',
+      noMatch: 'Không có dòng khớp bộ lọc bổ sung; hãy thử xóa bộ lọc',
+      ctaBind: 'Liên kết tài khoản',
+      ctaReset: 'Đặt lại bộ lọc và tải lại',
+    },
   },
 } as const;
 

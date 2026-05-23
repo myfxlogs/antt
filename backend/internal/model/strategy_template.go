@@ -11,20 +11,21 @@ import (
 )
 
 type StrategyTemplate struct {
-	ID          uuid.UUID   `json:"id" db:"id"`
-	UserID      uuid.UUID   `json:"user_id" db:"user_id"`
-	Name        string      `json:"name" db:"name"`
-	Description string      `json:"description" db:"description"`
-	Code        string      `json:"code" db:"code"`
-	Status      string      `json:"status" db:"status"`
-	Parameters  JSONB       `json:"parameters" db:"parameters"`
-	I18n        JSONB       `json:"i18n" db:"i18n"`
-	IsPublic    bool        `json:"is_public" db:"is_public"`
-	IsSystem    bool        `json:"is_system" db:"is_system"`
-	Tags        StringArray `json:"tags" db:"tags"`
-	UseCount    int         `json:"use_count" db:"use_count"`
-	CreatedAt   time.Time   `json:"created_at" db:"created_at"`
-	UpdatedAt   time.Time   `json:"updated_at" db:"updated_at"`
+	ID           uuid.UUID   `json:"id" db:"id"`
+	UserID       uuid.UUID   `json:"user_id" db:"user_id"`
+	Name         string      `json:"name" db:"name"`
+	Description  string      `json:"description" db:"description"`
+	Code         string      `json:"code" db:"code"`
+	Status       string      `json:"status" db:"status"`
+	Parameters   JSONB       `json:"parameters" db:"parameters"`
+	I18n         JSONB       `json:"i18n" db:"i18n"`
+	IsPublic     bool        `json:"is_public" db:"is_public"`
+	IsSystem     bool        `json:"is_system" db:"is_system"`
+	Tags         StringArray `json:"tags" db:"tags"`
+	StrategyType string      `json:"strategy_type" db:"strategy_type"`
+	UseCount     int         `json:"use_count" db:"use_count"`
+	CreatedAt    time.Time   `json:"created_at" db:"created_at"`
+	UpdatedAt    time.Time   `json:"updated_at" db:"updated_at"`
 }
 
 // TemplateI18n 用于对 StrategyTemplate.I18n 提供类型安全的访问视图。

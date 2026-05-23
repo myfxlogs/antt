@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button, Space, Tag, Tooltip, Typography, Popconfirm } from 'antd';
 import {
+	ApartmentOutlined,
 	CodeOutlined,
 	CopyOutlined,
 	DeleteOutlined,
@@ -24,10 +25,12 @@ export type BuildColumnsParams = {
 	onEdit: (tpl: StrategyTemplate) => void;
 	onDelete: (id: string) => void;
 	onLaunchSchedule: (tpl: StrategyTemplate) => void;
+	onOpenTemplateHub: (tpl: StrategyTemplate) => void;
 };
 
 export const buildStrategyTemplateColumns = (params: BuildColumnsParams): ColumnsType<StrategyTemplate> => {
-	const { t, onBacktest, onViewCode, onCopyToCreate, onEdit, onDelete, onLaunchSchedule } = params;
+	const { t, onBacktest, onViewCode, onCopyToCreate, onEdit, onDelete, onLaunchSchedule, onOpenTemplateHub } =
+		params;
 	return [
 		{
 			title: t('strategy.templates.table.name'),
@@ -44,7 +47,7 @@ export const buildStrategyTemplateColumns = (params: BuildColumnsParams): Column
 						<Text strong>{name}</Text>
 						{isSystem && (
 							<Tag color="gold" style={{ marginInlineEnd: 0 }}>
-								{t('strategy.templates.badges.preset', '预设')}
+								{t('strategy.templates.badges.preset')}
 							</Tag>
 						)}
 					</Space>
@@ -64,7 +67,7 @@ export const buildStrategyTemplateColumns = (params: BuildColumnsParams): Column
 			),
 		},
 		{
-			title: t('strategy.templates.table.tags', '标签'),
+			title: t('strategy.templates.table.tags'),
 			dataIndex: 'tags',
 			key: 'tags',
 			width: 220,
@@ -112,17 +115,18 @@ export const buildStrategyTemplateColumns = (params: BuildColumnsParams): Column
 		{
 			title: t('strategy.templates.table.actions'),
 			key: 'action',
-			width: 380,
+			width: 430,
 			fixed: 'right',
 			render: (_, record) => {
 				// 系统模板（含本地的 default-* 占位）不能编辑/删除，仅可回测/查看/复制。
+				const recordId = String((record as any)?.id ?? '');
 				const tags = Array.isArray(record?.tags) ? record.tags : [];
 				const isSystem =
 					Boolean((record as any)?.isSystem) ||
 					tags.includes('preset') ||
-					record.id.startsWith('default-');
+					recordId.startsWith('default-');
 				// 本地 default-* 占位模板没有真实后端 id，不能直接用于 createSchedule。
-				const isLocalPlaceholder = record.id.startsWith('default-');
+				const isLocalPlaceholder = recordId.startsWith('default-');
 				const launchBtn = !isLocalPlaceholder ? (
 					<Button
 						type="link"
@@ -130,12 +134,20 @@ export const buildStrategyTemplateColumns = (params: BuildColumnsParams): Column
 						icon={<ThunderboltOutlined />}
 						onClick={() => onLaunchSchedule(record)}
 					>
-						{t('strategy.templates.actions.launchSchedule', '上线到调度')}
+						{t('strategy.templates.actions.launchSchedule')}
 					</Button>
 				) : null;
 				if (isSystem) {
 					return (
 						<Space size="small">
+							<Button
+								type="link"
+								size="small"
+								icon={<ApartmentOutlined />}
+								onClick={() => onOpenTemplateHub(record)}
+							>
+								{t('strategy.templates.actions.templateHub')}
+							</Button>
 							<Button type="link" size="small" icon={<HistoryOutlined />} onClick={() => onBacktest(record)}>
 								{t('strategy.templates.actions.backtest')}
 							</Button>
@@ -151,6 +163,14 @@ export const buildStrategyTemplateColumns = (params: BuildColumnsParams): Column
 				}
 				return (
 					<Space size="small">
+						<Button
+							type="link"
+							size="small"
+							icon={<ApartmentOutlined />}
+							onClick={() => onOpenTemplateHub(record)}
+						>
+							{t('strategy.templates.actions.templateHub')}
+						</Button>
 						<Button type="link" size="small" icon={<HistoryOutlined />} onClick={() => onBacktest(record)}>
 							{t('strategy.templates.actions.backtest')}
 						</Button>
@@ -161,7 +181,7 @@ export const buildStrategyTemplateColumns = (params: BuildColumnsParams): Column
 						<Button type="link" size="small" icon={<EditOutlined />} onClick={() => onEdit(record)}>
 							{t('common.edit')}
 						</Button>
-						<Popconfirm title={t('strategy.templates.deleteConfirm')} onConfirm={() => onDelete(record.id)}>
+						<Popconfirm title={t('strategy.templates.deleteConfirm')} onConfirm={() => onDelete(recordId)}>
 							<Button type="link" size="small" danger icon={<DeleteOutlined />}>
 								{t('common.delete')}
 							</Button>

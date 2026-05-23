@@ -1,6 +1,6 @@
 """Market simulators: Tick time-driver + Bar view.
 
-契约：docs/domains/backtest-system.md §7.4.3 · market.py
+契约：docs/进行中/domains/backtest-system.md §7.4.3 · market.py
 """
 
 from __future__ import annotations
@@ -112,7 +112,7 @@ class MarketSimulator:
 class MultiSymbolMarket:
     """Read-only multi-symbol bar view.
 
-    Phase B2 / docs/domains/backtest-system.md §7.4.3. 每个 symbol 独立一个
+    Phase B2 / docs/进行中/domains/backtest-system.md §7.4.3. 每个 symbol 独立一个
     :class:`MarketSimulator`；主 symbol 决定时间轴（tick / bar 驱动）。
 
     其它 symbol 允许 K 线时间轴与主 symbol 不完全对齐：在给定主 symbol 的

@@ -1,8 +1,10 @@
-import { Badge, Card, Segmented, Space, Table, Typography } from "antd";
+import { Badge, Button, Card, Empty, Segmented, Space, Table, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import type { StrategyTemplate } from "@/client/strategy";
+import { isFeatureEnabled } from "@/config/features";
 
 const { Text } = Typography;
 
@@ -16,6 +18,7 @@ type Props = {
   columns: ColumnsType<StrategyTemplate>;
   highlightTemplateId: string;
   onTemplateGroupChange: (value: TemplateGroup) => void;
+  onCreateClick: () => void;
 };
 
 export default function StrategyTemplateListCard({
@@ -26,25 +29,85 @@ export default function StrategyTemplateListCard({
   columns,
   highlightTemplateId,
   onTemplateGroupChange,
+  onCreateClick,
 }: Props) {
   const { t } = useTranslation();
-  // Split into system (preset) vs user-created templates. 权威字段是 isSystem，
-  // 兼容后端没返回时回落到 tags.preset 或 id 前缀 default-*。
+  const navigate = useNavigate();
   const { systemTemplates, userTemplates } = useMemo(() => {
     const system: StrategyTemplate[] = [];
     const user: StrategyTemplate[] = [];
     for (const tpl of dataSource || []) {
-      const tags = Array.isArray((tpl as any)?.tags) ? (tpl as any).tags : [];
+      const tags = Array.isArray(tpl.tags) ? tpl.tags : [];
       const isSystem =
-        Boolean((tpl as any)?.isSystem) ||
+        Boolean(tpl.isSystem) ||
         tags.includes("preset") ||
-        String((tpl as any)?.id || "").startsWith("default-");
+        String(tpl.id || "").startsWith("default-");
       (isSystem ? system : user).push(tpl);
     }
     return { systemTemplates: system, userTemplates: user };
   }, [dataSource]);
   const activeTemplates =
     templateGroup === "system" ? systemTemplates : userTemplates;
+
+  const emptyText = useMemo(() => {
+    if (loading) {
+      return t("strategy.templates.table.loadingDefault");
+    }
+    if (templateGroup === "user" && userTemplates.length === 0) {
+      const aiPath = isFeatureEnabled("debate_v2") ? "/ai/debate" : "/ai/agents";
+      return (
+        <Empty
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description={
+            <Space orientation="vertical" size={4}>
+              <Text>{t("strategy.templates.table.emptyUserTitle")}</Text>
+              <Text type="secondary">{t("strategy.templates.table.emptyUserHint")}</Text>
+            </Space>
+          }
+        >
+          <Space wrap className="justify-center">
+            <Button type="primary" onClick={() => onTemplateGroupChange("system")}>
+              {t("strategy.templates.table.emptyUserCtaExamples")}
+            </Button>
+            {isFeatureEnabled("ai") ? (
+              <Button onClick={() => navigate(aiPath)}>{t("strategy.templates.table.emptyUserCtaAi")}</Button>
+            ) : null}
+            <Button onClick={() => onCreateClick()}>{t("strategy.templates.table.emptyUserCtaCreate")}</Button>
+          </Space>
+        </Empty>
+      );
+    }
+    if (templateGroup === "system" && systemTemplates.length === 0) {
+      return (
+        <Empty
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description={
+            <Space orientation="vertical" size={4}>
+              <Text>{t("strategy.templates.table.emptySystemTitle")}</Text>
+              <Text type="secondary">{t("strategy.templates.table.emptySystemHint")}</Text>
+            </Space>
+          }
+        >
+          {userTemplates.length > 0 ? (
+            <Button type="primary" onClick={() => onTemplateGroupChange("user")}>
+              {t("strategy.templates.tabs.user")}
+            </Button>
+          ) : null}
+        </Empty>
+      );
+    }
+    return t("common.noData");
+  }, [
+    loading,
+    templateGroup,
+    userTemplates.length,
+    systemTemplates.length,
+    t,
+    navigate,
+    onTemplateGroupChange,
+    onCreateClick,
+  ]);
+
   return (
     <Card
       title={
@@ -69,15 +132,7 @@ export default function StrategyTemplateListCard({
             : ""
         }
         locale={{
-          emptyText:
-            templatesCount === 0
-              ? t("strategy.templates.table.loadingDefault")
-              : templateGroup === "user"
-                ? t(
-                    "strategy.templates.table.emptyUser",
-                    "暂无自建模板，点击右上角「新建模板」开始",
-                  )
-                : t("common.noData"),
+          emptyText,
         }}
         pagination={{
           defaultPageSize: 10,
@@ -121,7 +176,7 @@ function TemplateTabs({
         {
           label: (
             <TabLabel
-              text={t("strategy.templates.tabs.system", "系统模板")}
+              text={t("strategy.templates.tabs.system")}
               count={systemCount}
               active={group === "system"}
             />
@@ -131,7 +186,7 @@ function TemplateTabs({
         {
           label: (
             <TabLabel
-              text={t("strategy.templates.tabs.user", "自建模板")}
+              text={t("strategy.templates.tabs.user")}
               count={userCount}
               active={group === "user"}
             />

@@ -3,9 +3,9 @@ package adapter
 import (
 	"context"
 
-	mt5pb "anttrader/mt5"
 	"anttrader/internal/model/mt5"
 	"anttrader/internal/mt5client"
+	mt5pb "anttrader/mt5"
 )
 
 type MT5Adapter struct {
@@ -54,7 +54,7 @@ func (a *MT5Adapter) GetQuotes(ctx context.Context, symbols []string) ([]*mt5.Qu
 		if err != nil {
 			return nil, err
 		}
-		
+
 		quotes := make([]*mt5.Quote, 0, len(symbolList))
 		for _, symbol := range symbolList {
 			quote, err := a.conn.Quote(ctx, symbol)
@@ -102,33 +102,33 @@ func (a *MT5Adapter) convertToMT5Positions(pbOrders []*mt5pb.Order) []*mt5.Posit
 		closeTime := pb.CloseTime.AsTime()
 		expirationTime := pb.ExpirationTime.AsTime()
 		positions = append(positions, &mt5.Position{
-			Ticket:            pb.Ticket,
-			Symbol:            pb.Symbol,
-			OrderType:         mt5.OrderType(pb.OrderType),
-			DealType:          mt5.DealType(pb.DealType),
-			Volume:            pb.Lots,
-			OpenPrice:         pb.OpenPrice,
-			ClosePrice:        pb.ClosePrice,
-			StopLoss:          pb.StopLoss,
-			TakeProfit:        pb.TakeProfit,
-			OpenTime:          pb.OpenTime.AsTime(),
-			CloseTime:         &closeTime,
-			ExpirationTime:    &expirationTime,
-			MagicNumber:       pb.ExpertId,
-			Swap:              pb.Swap,
-			Commission:        pb.Commission,
-			Fee:               pb.Fee,
-			OrderComment:      pb.Comment,
-			Profit:            pb.Profit,
-			ProfitRate:        pb.ProfitRate,
-			PlacedType:        mt5.PlacedType(pb.PlacedType),
-			State:             mt5.OrderState(pb.State),
-			ContractSize:      pb.ContractSize,
-			CloseVolume:       float64(pb.CloseVolume),
-			CloseLots:         pb.CloseLots,
-			CloseComment:      pb.CloseComment,
-			StopLimitPrice:    pb.StopLimitPrice,
-			ExpertId:          pb.ExpertId,
+			Ticket:         pb.Ticket,
+			Symbol:         pb.Symbol,
+			OrderType:      mt5.OrderType(pb.OrderType),
+			DealType:       mt5.DealType(pb.DealType),
+			Volume:         pb.Lots,
+			OpenPrice:      pb.OpenPrice,
+			ClosePrice:     pb.ClosePrice,
+			StopLoss:       pb.StopLoss,
+			TakeProfit:     pb.TakeProfit,
+			OpenTime:       pb.OpenTime.AsTime(),
+			CloseTime:      &closeTime,
+			ExpirationTime: &expirationTime,
+			MagicNumber:    pb.ExpertId,
+			Swap:           pb.Swap,
+			Commission:     pb.Commission,
+			Fee:            pb.Fee,
+			OrderComment:   pb.Comment,
+			Profit:         pb.Profit,
+			ProfitRate:     pb.ProfitRate,
+			PlacedType:     mt5.PlacedType(pb.PlacedType),
+			State:          mt5.OrderState(pb.State),
+			ContractSize:   pb.ContractSize,
+			CloseVolume:    float64(pb.CloseVolume),
+			CloseLots:      pb.CloseLots,
+			CloseComment:   pb.CloseComment,
+			StopLimitPrice: pb.StopLimitPrice,
+			ExpertId:       pb.ExpertId,
 		})
 	}
 	return positions

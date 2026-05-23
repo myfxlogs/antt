@@ -11,21 +11,21 @@ import (
 )
 
 var (
-	ErrAPIKeyNotFound  = errors.New("api key not found")
-	ErrAPIKeyRevoked   = errors.New("api key revoked")
-	ErrAPIKeyExpired   = errors.New("api key expired")
+	ErrAPIKeyNotFound = errors.New("api key not found")
+	ErrAPIKeyRevoked  = errors.New("api key revoked")
+	ErrAPIKeyExpired  = errors.New("api key expired")
 )
 
 type APIKey struct {
-	ID         uuid.UUID   `db:"id"`
-	UserID     uuid.UUID   `db:"user_id"`
-	Name       string      `db:"name"`
-	KeyHash    string      `db:"key_hash"`
-	Scopes     []string    `db:"scopes"`
-	ExpiresAt  *time.Time  `db:"expires_at"`
-	RevokedAt  *time.Time  `db:"revoked_at"`
-	LastUsedAt *time.Time  `db:"last_used_at"`
-	CreatedAt  time.Time   `db:"created_at"`
+	ID         uuid.UUID  `db:"id"`
+	UserID     uuid.UUID  `db:"user_id"`
+	Name       string     `db:"name"`
+	KeyHash    string     `db:"key_hash"`
+	Scopes     []string   `db:"scopes"`
+	ExpiresAt  *time.Time `db:"expires_at"`
+	RevokedAt  *time.Time `db:"revoked_at"`
+	LastUsedAt *time.Time `db:"last_used_at"`
+	CreatedAt  time.Time  `db:"created_at"`
 }
 
 type APIKeyRepository struct {

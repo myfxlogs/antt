@@ -79,6 +79,9 @@ const (
 	// DebateV2ServiceDeleteDebateV2SessionProcedure is the fully-qualified name of the
 	// DebateV2Service's DeleteDebateV2Session RPC.
 	DebateV2ServiceDeleteDebateV2SessionProcedure = "/antrader.DebateV2Service/DeleteDebateV2Session"
+	// DebateV2ServiceIssueDebateV2JobStreamTokenProcedure is the fully-qualified name of the
+	// DebateV2Service's IssueDebateV2JobStreamToken RPC.
+	DebateV2ServiceIssueDebateV2JobStreamTokenProcedure = "/antrader.DebateV2Service/IssueDebateV2JobStreamToken"
 )
 
 // DebateV2ServiceClient is a client for the antrader.DebateV2Service service.
@@ -103,6 +106,8 @@ type DebateV2ServiceClient interface {
 	ListDebateV2Sessions(context.Context, *connect.Request[proto.ListDebateV2SessionsRequest]) (*connect.Response[proto.ListDebateV2SessionsResponse], error)
 	GetDebateV2Session(context.Context, *connect.Request[proto.GetDebateV2SessionRequest]) (*connect.Response[proto.DebateV2Session], error)
 	DeleteDebateV2Session(context.Context, *connect.Request[proto.DeleteDebateV2SessionRequest]) (*connect.Response[emptypb.Empty], error)
+	// Short-lived token for EventSource (GET SSE cannot send Authorization). Mint via Connect, pass as ?stream_token= on the job stream URL — do not put long-lived access_token in the query.
+	IssueDebateV2JobStreamToken(context.Context, *connect.Request[proto.IssueDebateV2JobStreamTokenRequest]) (*connect.Response[proto.IssueDebateV2JobStreamTokenResponse], error)
 }
 
 // NewDebateV2ServiceClient constructs a client for the antrader.DebateV2Service service. By
@@ -206,26 +211,33 @@ func NewDebateV2ServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(debateV2ServiceMethods.ByName("DeleteDebateV2Session")),
 			connect.WithClientOptions(opts...),
 		),
+		issueDebateV2JobStreamToken: connect.NewClient[proto.IssueDebateV2JobStreamTokenRequest, proto.IssueDebateV2JobStreamTokenResponse](
+			httpClient,
+			baseURL+DebateV2ServiceIssueDebateV2JobStreamTokenProcedure,
+			connect.WithSchema(debateV2ServiceMethods.ByName("IssueDebateV2JobStreamToken")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // debateV2ServiceClient implements DebateV2ServiceClient.
 type debateV2ServiceClient struct {
-	startDebateV2              *connect.Client[proto.StartDebateV2Request, proto.DebateV2Session]
-	chatDebateV2               *connect.Client[proto.ChatDebateV2Request, proto.DebateV2Session]
-	advanceDebateV2            *connect.Client[proto.DebateV2SessionRequest, proto.DebateV2Session]
-	startDebateV2AdvanceJob    *connect.Client[proto.DebateV2SessionRequest, proto.StartDebateV2AdvanceJobResponse]
-	getDebateV2AdvanceJob      *connect.Client[proto.GetDebateV2AdvanceJobRequest, proto.GetDebateV2AdvanceJobResponse]
-	prepareDebateV2ChatJob     *connect.Client[proto.ChatDebateV2Request, proto.StartDebateV2ChatJobResponse]
-	runDebateV2ChatJob         *connect.Client[proto.RunDebateV2ChatJobRequest, emptypb.Empty]
-	getDebateV2ChatJob         *connect.Client[proto.GetDebateV2ChatJobRequest, proto.GetDebateV2ChatJobResponse]
-	backDebateV2               *connect.Client[proto.DebateV2SessionRequest, proto.DebateV2Session]
-	setDebateV2Params          *connect.Client[proto.SetDebateV2ParamsRequest, proto.DebateV2Session]
-	rejectDebateV2Code         *connect.Client[proto.RejectDebateV2CodeRequest, proto.DebateV2Session]
-	startDebateV2RejectCodeJob *connect.Client[proto.RejectDebateV2CodeRequest, proto.StartDebateV2AdvanceJobResponse]
-	listDebateV2Sessions       *connect.Client[proto.ListDebateV2SessionsRequest, proto.ListDebateV2SessionsResponse]
-	getDebateV2Session         *connect.Client[proto.GetDebateV2SessionRequest, proto.DebateV2Session]
-	deleteDebateV2Session      *connect.Client[proto.DeleteDebateV2SessionRequest, emptypb.Empty]
+	startDebateV2               *connect.Client[proto.StartDebateV2Request, proto.DebateV2Session]
+	chatDebateV2                *connect.Client[proto.ChatDebateV2Request, proto.DebateV2Session]
+	advanceDebateV2             *connect.Client[proto.DebateV2SessionRequest, proto.DebateV2Session]
+	startDebateV2AdvanceJob     *connect.Client[proto.DebateV2SessionRequest, proto.StartDebateV2AdvanceJobResponse]
+	getDebateV2AdvanceJob       *connect.Client[proto.GetDebateV2AdvanceJobRequest, proto.GetDebateV2AdvanceJobResponse]
+	prepareDebateV2ChatJob      *connect.Client[proto.ChatDebateV2Request, proto.StartDebateV2ChatJobResponse]
+	runDebateV2ChatJob          *connect.Client[proto.RunDebateV2ChatJobRequest, emptypb.Empty]
+	getDebateV2ChatJob          *connect.Client[proto.GetDebateV2ChatJobRequest, proto.GetDebateV2ChatJobResponse]
+	backDebateV2                *connect.Client[proto.DebateV2SessionRequest, proto.DebateV2Session]
+	setDebateV2Params           *connect.Client[proto.SetDebateV2ParamsRequest, proto.DebateV2Session]
+	rejectDebateV2Code          *connect.Client[proto.RejectDebateV2CodeRequest, proto.DebateV2Session]
+	startDebateV2RejectCodeJob  *connect.Client[proto.RejectDebateV2CodeRequest, proto.StartDebateV2AdvanceJobResponse]
+	listDebateV2Sessions        *connect.Client[proto.ListDebateV2SessionsRequest, proto.ListDebateV2SessionsResponse]
+	getDebateV2Session          *connect.Client[proto.GetDebateV2SessionRequest, proto.DebateV2Session]
+	deleteDebateV2Session       *connect.Client[proto.DeleteDebateV2SessionRequest, emptypb.Empty]
+	issueDebateV2JobStreamToken *connect.Client[proto.IssueDebateV2JobStreamTokenRequest, proto.IssueDebateV2JobStreamTokenResponse]
 }
 
 // StartDebateV2 calls antrader.DebateV2Service.StartDebateV2.
@@ -303,6 +315,11 @@ func (c *debateV2ServiceClient) DeleteDebateV2Session(ctx context.Context, req *
 	return c.deleteDebateV2Session.CallUnary(ctx, req)
 }
 
+// IssueDebateV2JobStreamToken calls antrader.DebateV2Service.IssueDebateV2JobStreamToken.
+func (c *debateV2ServiceClient) IssueDebateV2JobStreamToken(ctx context.Context, req *connect.Request[proto.IssueDebateV2JobStreamTokenRequest]) (*connect.Response[proto.IssueDebateV2JobStreamTokenResponse], error) {
+	return c.issueDebateV2JobStreamToken.CallUnary(ctx, req)
+}
+
 // DebateV2ServiceHandler is an implementation of the antrader.DebateV2Service service.
 type DebateV2ServiceHandler interface {
 	StartDebateV2(context.Context, *connect.Request[proto.StartDebateV2Request]) (*connect.Response[proto.DebateV2Session], error)
@@ -325,6 +342,8 @@ type DebateV2ServiceHandler interface {
 	ListDebateV2Sessions(context.Context, *connect.Request[proto.ListDebateV2SessionsRequest]) (*connect.Response[proto.ListDebateV2SessionsResponse], error)
 	GetDebateV2Session(context.Context, *connect.Request[proto.GetDebateV2SessionRequest]) (*connect.Response[proto.DebateV2Session], error)
 	DeleteDebateV2Session(context.Context, *connect.Request[proto.DeleteDebateV2SessionRequest]) (*connect.Response[emptypb.Empty], error)
+	// Short-lived token for EventSource (GET SSE cannot send Authorization). Mint via Connect, pass as ?stream_token= on the job stream URL — do not put long-lived access_token in the query.
+	IssueDebateV2JobStreamToken(context.Context, *connect.Request[proto.IssueDebateV2JobStreamTokenRequest]) (*connect.Response[proto.IssueDebateV2JobStreamTokenResponse], error)
 }
 
 // NewDebateV2ServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -424,6 +443,12 @@ func NewDebateV2ServiceHandler(svc DebateV2ServiceHandler, opts ...connect.Handl
 		connect.WithSchema(debateV2ServiceMethods.ByName("DeleteDebateV2Session")),
 		connect.WithHandlerOptions(opts...),
 	)
+	debateV2ServiceIssueDebateV2JobStreamTokenHandler := connect.NewUnaryHandler(
+		DebateV2ServiceIssueDebateV2JobStreamTokenProcedure,
+		svc.IssueDebateV2JobStreamToken,
+		connect.WithSchema(debateV2ServiceMethods.ByName("IssueDebateV2JobStreamToken")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/antrader.DebateV2Service/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case DebateV2ServiceStartDebateV2Procedure:
@@ -456,6 +481,8 @@ func NewDebateV2ServiceHandler(svc DebateV2ServiceHandler, opts ...connect.Handl
 			debateV2ServiceGetDebateV2SessionHandler.ServeHTTP(w, r)
 		case DebateV2ServiceDeleteDebateV2SessionProcedure:
 			debateV2ServiceDeleteDebateV2SessionHandler.ServeHTTP(w, r)
+		case DebateV2ServiceIssueDebateV2JobStreamTokenProcedure:
+			debateV2ServiceIssueDebateV2JobStreamTokenHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -523,4 +550,8 @@ func (UnimplementedDebateV2ServiceHandler) GetDebateV2Session(context.Context, *
 
 func (UnimplementedDebateV2ServiceHandler) DeleteDebateV2Session(context.Context, *connect.Request[proto.DeleteDebateV2SessionRequest]) (*connect.Response[emptypb.Empty], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.DebateV2Service.DeleteDebateV2Session is not implemented"))
+}
+
+func (UnimplementedDebateV2ServiceHandler) IssueDebateV2JobStreamToken(context.Context, *connect.Request[proto.IssueDebateV2JobStreamTokenRequest]) (*connect.Response[proto.IssueDebateV2JobStreamTokenResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.DebateV2Service.IssueDebateV2JobStreamToken is not implemented"))
 }

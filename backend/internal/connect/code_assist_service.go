@@ -4,12 +4,15 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"connectrpc.com/connect"
 
 	v1 "anttrader/gen/proto"
 	"anttrader/internal/service"
 )
+
+const maxReviseInstructionRunes = 6000
 
 type CodeAssistService struct {
 	assist *service.AICodeAssistService
@@ -24,6 +27,9 @@ func (s *CodeAssistService) ReviseCode(ctx context.Context, req *connect.Request
 	userID, err := getUserIDFromContext(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if utf8.RuneCountInString(req.Msg.Instruction) > maxReviseInstructionRunes {
+		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("instruction exceeds maximum length (%d characters)", maxReviseInstructionRunes))
 	}
 	history := make([]service.CodeChatMessage, 0, len(req.Msg.History))
 	for _, h := range req.Msg.History {

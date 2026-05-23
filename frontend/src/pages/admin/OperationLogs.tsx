@@ -1,34 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Card, Table, Button, Select, DatePicker, message } from 'antd';
+import { useCallback, useState } from 'react';
+import { Alert, Button, Card, DatePicker, message, Table, Select } from 'antd';
 import { IconDownload } from '@tabler/icons-react';
 import { adminApi, type AdminLog, type LogListParams } from '@/client/admin';
+import { usePageQuery } from '@/hooks/usePageQuery';
 import { formatDateTime } from '@/utils/date';
 import { getErrorMessage } from '@/utils/error';
 
 const { RangePicker } = DatePicker;
 
 export default function OperationLogs() {
-  const [logs, setLogs] = useState<AdminLog[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [total, setTotal] = useState(0);
   const [params, setParams] = useState<LogListParams>({ page: 1, pageSize: 20 });
 
-  const fetchLogs = useCallback(async () => {
-    setLoading(true);
-    try {
-      const result = await adminApi.listLogs(params);
-      setLogs(result.logs);
-      setTotal(result.total);
-    } catch (error) {
-      message.error(getErrorMessage(error, '加载日志失败'));
-    } finally {
-      setLoading(false);
-    }
-  }, [params]);
-
-  useEffect(() => {
-    fetchLogs();
-  }, [fetchLogs]);
+  const loadLogs = useCallback(() => adminApi.listLogs(params), [params]);
+  const { data, loading, error, refetch } = usePageQuery(loadLogs);
+  const logs = data?.logs ?? [];
+  const total = data?.total ?? 0;
 
   const handleExport = async () => {
     try {
@@ -45,8 +31,8 @@ export default function OperationLogs() {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
       message.success('导出成功');
-    } catch (error) {
-      message.error(getErrorMessage(error, '导出失败'));
+    } catch (err) {
+      message.error(getErrorMessage(err, '导出失败'));
     }
   };
 
@@ -99,14 +85,26 @@ export default function OperationLogs() {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold" style={{ color: '#141D22' }}>操作日志</h1>
-        <Button
-          icon={<IconDownload size={16} />}
-          onClick={handleExport}
-        >
+        <h1 className="text-2xl font-bold" style={{ color: '#141D22' }}>
+          操作日志
+        </h1>
+        <Button icon={<IconDownload size={16} />} onClick={handleExport}>
           导出
         </Button>
       </div>
+
+      {error ? (
+        <Alert
+          type="error"
+          showIcon
+          message={getErrorMessage(error, '加载日志失败')}
+          action={
+            <Button size="small" onClick={() => refetch()}>
+              重试
+            </Button>
+          }
+        />
+      ) : null}
 
       <Card>
         <div className="mb-4 flex gap-4 flex-wrap">
@@ -141,7 +139,7 @@ export default function OperationLogs() {
         </div>
 
         <Table
-          scroll={{ x: "max-content" }}
+          scroll={{ x: 'max-content' }}
           columns={columns}
           dataSource={logs}
           rowKey="id"
@@ -151,7 +149,7 @@ export default function OperationLogs() {
             pageSize: params.pageSize,
             total,
             showSizeChanger: true,
-            showTotal: (total) => `共 ${total} 条`,
+            showTotal: (n) => `共 ${n} 条`,
             onChange: (page, pageSize) => setParams({ ...params, page, pageSize }),
           }}
         />

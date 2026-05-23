@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+
+// ── Research task kind ──
+enum ResearchTaskKind {
+  RESEARCH_TASK_KIND_UNSPECIFIED = 0;
+  RESEARCH_TASK_KIND_DATASET_BUILD = 1;
+  RESEARCH_TASK_KIND_FACTOR_TEST = 2;
+  RESEARCH_TASK_KIND_SIGNAL_TEST = 3;
+  RESEARCH_TASK_KIND_MODEL_TRAIN = 4;
+  RESEARCH_TASK_KIND_ROBUSTNESS = 5;
+  RESEARCH_TASK_KIND_PAPER_TRADING = 6;
+}
+
+// ── Task status ──
+enum ResearchTaskStatus {
+  RESEARCH_TASK_STATUS_UNSPECIFIED = 0;
+  RESEARCH_TASK_STATUS_QUEUED = 1;
+  RESEARCH_TASK_STATUS_RUNNING = 2;
+  RESEARCH_TASK_STATUS_SUCCEEDED = 3;
+  RESEARCH_TASK_STATUS_FAILED = 4;
+  RESEARCH_TASK_STATUS_CANCELLED = 5;
+}
+
+// ── Research task ──
+message ResearchTask {
+  string task_id = 1;
+  ResearchTaskKind kind = 2;
+  ResearchTaskStatus status = 3;
+  optional string subject_kind = 4; // factor | signal | model
+  optional string subject_id = 5;
+  string hypothesis_id = 6;
+  string owner_id = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp finished_at = 9;
+  optional string error = 10;
+  bool is_terminal = 11;
+  bool is_succeeded = 12;
+}
+
+// ── List ──
+message ListResearchTasksRequest {
+  optional ResearchTaskKind kind = 1;
+  optional ResearchTaskStatus status = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+message ListResearchTasksResponse {
+  repeated ResearchTask tasks = 1;
+}
+
+// ── Get ──
+message GetResearchTaskRequest {
+  string task_id = 1;
+}
+message GetResearchTaskResponse {
+  ResearchTask task = 1;
+}
+
+// ── Cancel ──
+message CancelResearchTaskRequest {
+  string task_id = 1;
+}
+message CancelResearchTaskResponse {
+  ResearchTask task = 1;
+}
+
+// ── Stream events (generic) ──
+message StreamResearchTaskEventsRequest {
+  string task_id = 1;
+}
+message ResearchTaskEvent {
+  string task_id = 1;
+  ResearchTaskKind kind = 2;
+  string status = 3;
+  double progress = 4;
+  bool is_terminal = 5;
+  bool is_succeeded = 6;
+  optional string error = 7;
+}
+
+// ── Service ──
+service ResearchTaskService {
+  rpc ListResearchTasks(ListResearchTasksRequest) returns (ListResearchTasksResponse);
+  rpc GetResearchTask(GetResearchTaskRequest) returns (GetResearchTaskResponse);
+  rpc CancelResearchTask(CancelResearchTaskRequest) returns (CancelResearchTaskResponse);
+  rpc StreamResearchTaskEvents(StreamResearchTaskEventsRequest) returns (stream ResearchTaskEvent);
+}

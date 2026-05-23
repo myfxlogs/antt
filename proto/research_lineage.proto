@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+
+// ── Lineage node ──
+message LineageNode {
+  string id = 1;
+  string kind = 2;       // raw | cleaned | feature | factor | signal | model | strategy | live
+  string name = 3;
+  string upstream_hash = 4;
+  string data_hash = 5;
+  string git_commit = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+// ── Lineage edge ──
+message LineageEdge {
+  string from_id = 1;
+  string to_id = 2;
+}
+
+// ── Trace request ──
+message TraceLineageRequest {
+  string subject_kind = 1;  // factor | signal | model | strategy
+  string subject_id = 2;
+}
+message TraceLineageResponse {
+  repeated LineageNode nodes = 1;
+  repeated LineageEdge edges = 2;
+}
+
+// ── Detect drift ──
+message DetectDriftRequest {
+  string subject_kind = 1;
+  string subject_id = 2;
+}
+message DetectDriftResponse {
+  bool drift_detected = 1;
+  repeated string drift_details = 2;
+}
+
+// ── Service ──
+service ResearchLineageService {
+  rpc TraceLineage(TraceLineageRequest) returns (TraceLineageResponse);
+  rpc DetectDrift(DetectDriftRequest) returns (DetectDriftResponse);
+}

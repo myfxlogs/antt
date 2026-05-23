@@ -1,1 +1,10 @@
 # Existing non-generated files over 800 lines. New oversized non-MD source files are forbidden.
+# Split / shrink tracked in docs/技术债清单与治理状态.md §2.0.2（Connect handler 分层）。
+# 2026-05-05：原 `market_regime_service.go`、`python_strategy_service_backtest_runs.go` 已拆分为同包多文件，当前无手写 baseline 项。
+# 2026-05-06：五语言 `strategy` 命名空间 i18n 聚合单文件；后续可按子域拆为 `strategy_*.ts` + mergeResources，再移出 baseline。
+frontend/src/i18n/resources/en/strategy.ts
+frontend/src/i18n/resources/zh-cn/strategy.ts
+frontend/src/i18n/resources/zh-tw/strategy.ts
+frontend/src/i18n/resources/ja/strategy.ts
+frontend/src/i18n/resources/vi/strategy.ts
+frontend/src/gen/research_factor_pb.ts

@@ -22,6 +22,7 @@ message ObjectiveScoreRequest {
   string symbol = 1;
   string timeframe = 2;
   repeated ObjectiveKline klines = 3;
+  MarketRegimeContext market_regime = 4;
 }
 
 message ObjectiveScoreResponse {
@@ -29,6 +30,13 @@ message ObjectiveScoreResponse {
   double overall_score = 2;
   double technical_score = 3;
   ObjectiveSignals signals = 4;
+  double regime_fit_score = 5;
+}
+
+message MarketRegimeContext {
+  string regime = 1;
+  double confidence = 2;
+  repeated string strategy_families = 3;
 }
 
 message ObjectiveSignals {

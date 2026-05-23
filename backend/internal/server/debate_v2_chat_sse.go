@@ -14,14 +14,18 @@ func registerDebateV2ChatSSE(mux *http.ServeMux, auth *interceptor.AuthIntercept
 			http.Error(w, "service unavailable", http.StatusServiceUnavailable)
 			return
 		}
-		userID, err := auth.UserIDFromHTTP(r)
-		if err != nil {
-			http.Error(w, "unauthorized", http.StatusUnauthorized)
+		if interceptor.DebateV2SSEDisabled() {
+			http.Error(w, "feature disabled", http.StatusNotFound)
 			return
 		}
 		jobID := r.PathValue("jobId")
 		if jobID == "" {
 			http.Error(w, "missing job", http.StatusBadRequest)
+			return
+		}
+		userID, err := debateV2SSEUserID(r, auth, debate, jobID, "chat-jobs")
+		if err != nil {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
 		ch, unsub, err := debate.SubscribeChatJobEvents(jobID, userID)

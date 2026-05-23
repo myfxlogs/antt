@@ -48,7 +48,7 @@ export default function StrategyTemplateBacktestRunsPanel({
           ...p,
           templateId: ref.templateId,
           templateDraftId: ref.templateDraftId,
-          enableAfterCreate: true,
+          enableAfterCreate: false,
         }));
         actions.setRuns((prev: any[]) =>
           (prev || []).map((it: any) =>

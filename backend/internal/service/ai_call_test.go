@@ -10,10 +10,10 @@ import (
 
 type chatStubProvider struct {
 	name, model string
-	calls        int
-	failUntil    int
-	failErr      error
-	ok           *ai.Response
+	calls       int
+	failUntil   int
+	failErr     error
+	ok          *ai.Response
 }
 
 func (s *chatStubProvider) Chat(ctx context.Context, messages []ai.Message) (*ai.Response, error) {

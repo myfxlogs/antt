@@ -5,7 +5,9 @@ export const DEFAULT_TEMPLATES: any[] = [
     descriptionKey: 'strategy.defaultTemplates.maCross.description',
     name: 'MA Crossover',
     description: 'Buy on fast MA cross above slow MA; sell on cross below',
-    code: `# MA crossover strategy
+    code: `# @strategyType SignalStrategy
+# @name MA Crossover
+# MA crossover strategy
 # Available variables: close, open, high, low, volume, symbol
 # Return: signal dict
 

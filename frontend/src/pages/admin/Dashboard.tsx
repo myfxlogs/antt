@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Card, Row, Col, Statistic, Table, Tag, Spin, Segmented, Empty } from 'antd';
+import { useCallback, useState } from 'react';
+import { Alert, Button, Card, Col, Empty, Row, Segmented, Spin, Statistic, Table, Tag } from 'antd';
 import {
   IconUsers,
   IconUserCheck,
@@ -11,34 +11,35 @@ import {
 import { adminApi, type DashboardStats, type AdminLog } from '@/client/admin';
 import { formatDateTime } from '@/utils/date';
 import { getErrorMessage } from '@/utils/error';
-import { showError } from '@/utils/message';
+import { usePageQuery } from '@/hooks/usePageQuery';
+
+type DashboardBundle = {
+  stats: DashboardStats | null;
+  logs: AdminLog[];
+  metrics: any;
+};
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [logs, setLogs] = useState<AdminLog[]>([]);
-  const [metrics, setMetrics] = useState<any>(null);
   const [selectedWindow, setSelectedWindow] = useState<string>('24h');
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [statsData, logsData, metricsData] = await Promise.all([
-          adminApi.getDashboard(),
-          adminApi.listLogs({ page: 1, pageSize: 10 }),
-          adminApi.getMetrics(),
-        ]);
-        setStats(statsData as DashboardStats);
-        setLogs(logsData.logs as AdminLog[]);
-        setMetrics(metricsData || null);
-      } catch (error) {
-        showError(getErrorMessage(error, '加载仪表盘数据失败'));
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+  const loadDashboard = useCallback(
+    () =>
+      Promise.all([
+        adminApi.getDashboard(),
+        adminApi.listLogs({ page: 1, pageSize: 10 }),
+        adminApi.getMetrics(),
+      ]).then(([statsData, logsData, metricsData]): DashboardBundle => ({
+        stats: statsData as DashboardStats,
+        logs: (logsData.logs as AdminLog[]) || [],
+        metrics: metricsData || null,
+      })),
+    [],
+  );
+
+  const { data, loading, error, refetch } = usePageQuery(loadDashboard);
+  const stats = data?.stats ?? null;
+  const logs = data?.logs ?? [];
+  const metrics = data?.metrics ?? null;
 
   const toNumber = (value: unknown): number => {
     if (typeof value === 'bigint') {
@@ -110,18 +111,24 @@ export default function AdminDashboard() {
     },
   ];
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Spin size="large" />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold" style={{ color: '#141D22' }}>管理仪表盘</h1>
 
+      {error ? (
+        <Alert
+          type="error"
+          showIcon
+          message={getErrorMessage(error, '加载仪表盘数据失败')}
+          action={
+            <Button size="small" onClick={() => refetch()}>
+              重试
+            </Button>
+          }
+        />
+      ) : null}
+
+      <Spin spinning={loading && !error}>
       <Row gutter={[16, 16]}>
         <Col xs={12} sm={8} lg={4}>
           <Card>
@@ -276,6 +283,7 @@ export default function AdminDashboard() {
           <Empty description="暂无窗口指标数据" image={Empty.PRESENTED_IMAGE_SIMPLE} />
         )}
       </Card>
+      </Spin>
     </div>
   );
 }

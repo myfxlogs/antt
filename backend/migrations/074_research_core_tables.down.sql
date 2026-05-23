@@ -1,0 +1,19 @@
+-- Rollback 074
+DROP TABLE IF EXISTS research_paper_trading CASCADE;
+DROP TABLE IF EXISTS research_experiment_run CASCADE;
+DROP TABLE IF EXISTS research_lineage CASCADE;
+DROP TABLE IF EXISTS research_feature_set CASCADE;
+DROP TABLE IF EXISTS research_task CASCADE;
+DROP TABLE IF EXISTS research_audit_log CASCADE;
+DROP TABLE IF EXISTS research_trial_counter CASCADE;
+DROP TABLE IF EXISTS research_report CASCADE;
+DROP TABLE IF EXISTS research_robustness_report CASCADE;
+DROP TABLE IF EXISTS research_model_train CASCADE;
+DROP TABLE IF EXISTS research_model CASCADE;
+DROP TABLE IF EXISTS research_signal_test CASCADE;
+DROP TABLE IF EXISTS research_signal CASCADE;
+DROP TABLE IF EXISTS research_factor_test CASCADE;
+DROP TABLE IF EXISTS research_factor CASCADE;
+DROP TABLE IF EXISTS research_hypothesis CASCADE;
+DROP TABLE IF EXISTS research_universe CASCADE;
+DROP TABLE IF EXISTS research_dataset CASCADE;

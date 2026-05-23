@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Card, Select, Row, Col, Statistic, Spin, Space } from 'antd';
+import { Alert, Button, Card, Col, Row, Select, Space, Spin, Statistic } from 'antd';
 import { useTranslation } from 'react-i18next';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -24,6 +24,8 @@ import {
   getYearOptions,
 } from './Summary.helpers';
 import { formatHoldingTime } from '@/utils/date';
+import { usePageQuery } from '@/hooks/usePageQuery';
+import { getErrorMessage } from '@/utils/error';
 
 export default function Summary() {
   const { t, i18n } = useTranslation();
@@ -31,12 +33,52 @@ export default function Summary() {
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
   const [selectedPeriod, setSelectedPeriod] = useState('month');
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-  const [analytics, setAnalytics] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
-  const [calendarLoading, setCalendarLoading] = useState(false);
-  const [keyIndicators, setKeyIndicators] = useState<any[]>([]);
-  const [keyIndicatorsLoading, setKeyIndicatorsLoading] = useState(false);
+  const loadAnalytics = useCallback(() => {
+    if (!selectedAccount) {
+      return Promise.resolve(null);
+    }
+    return Promise.all([
+      analyticsApi.getAccountAnalytics(selectedAccount),
+      analyticsApi.getMonthlyPnL(selectedAccount, selectedYear),
+    ]).then(([accountAnalytics, monthlyPnL]) => ({
+      ...(accountAnalytics as any),
+      monthlyPnl:
+        (monthlyPnL as any)?.monthlyPnl ||
+        (accountAnalytics as any)?.monthlyPnl ||
+        [],
+    }));
+  }, [selectedAccount, selectedYear]);
+
+  const {
+    data: analytics,
+    loading,
+    error: analyticsError,
+    refetch: refetchAnalytics,
+  } = usePageQuery(loadAnalytics);
+
+  const loadMacro = useCallback(() => {
+    void i18n.language;
+    return Promise.all([
+      analyticsApi
+        .getEconomicCalendar()
+        .then((events) => (Array.isArray(events) ? events.slice(0, 50) : []))
+        .catch(() => [] as any[]),
+      analyticsApi
+        .getEconomicIndicators()
+        .then((indicators) => (Array.isArray(indicators) ? indicators : []))
+        .catch(() => [] as any[]),
+    ]).then(([calendarEvents, keyIndicators]) => ({ calendarEvents, keyIndicators }));
+  }, [i18n.language]);
+
+  const {
+    data: macroData,
+    loading: macroLoading,
+    error: macroError,
+    refetch: refetchMacro,
+  } = usePageQuery(loadMacro);
+
+  const calendarEvents = macroData?.calendarEvents ?? [];
+  const keyIndicators = macroData?.keyIndicators ?? [];
 
   useEffect(() => {
     fetchAccounts();
@@ -46,79 +88,11 @@ export default function Summary() {
     if ((accounts || []).length > 0 && !selectedAccount) {
       const firstAccount = accounts[0];
       if (firstAccount && firstAccount.id) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- 账户列表到达后默认选中首项
         setSelectedAccount(firstAccount.id);
       }
     }
   }, [accounts, selectedAccount]);
-
-  const fetchAnalytics = useCallback(async () => {
-    if (!selectedAccount) return;
-    setLoading(true);
-    try {
-      const [accountAnalytics, monthlyPnL] = await Promise.all([
-        analyticsApi.getAccountAnalytics(selectedAccount),
-        analyticsApi.getMonthlyPnL(selectedAccount, selectedYear),
-      ]);
-      setAnalytics({
-        ...(accountAnalytics as any),
-        monthlyPnl: (monthlyPnL as any)?.monthlyPnl || (accountAnalytics as any)?.monthlyPnl || [],
-      });
-    } catch (_error) {
-      // 错误处理 - 保持默认值
-      setAnalytics(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedAccount, selectedYear]);
-
-  useEffect(() => {
-    if (selectedAccount) {
-      fetchAnalytics();
-    }
-  }, [selectedAccount, selectedPeriod, fetchAnalytics]);
-
-  useEffect(() => {
-    let cancelled = false;
-    const loadCalendar = async () => {
-      setCalendarLoading(true);
-      try {
-        const events = await analyticsApi.getEconomicCalendar();
-        if (!cancelled) {
-          setCalendarEvents(Array.isArray(events) ? events.slice(0, 50) : []);
-        }
-      } catch (_error) {
-        if (!cancelled) {
-          setCalendarEvents([]);
-        }
-      } finally {
-        if (!cancelled) {
-          setCalendarLoading(false);
-        }
-      }
-    };
-    const loadIndicators = async () => {
-      setKeyIndicatorsLoading(true);
-      try {
-        const indicators = await analyticsApi.getEconomicIndicators();
-        if (!cancelled) {
-          setKeyIndicators(Array.isArray(indicators) ? indicators : []);
-        }
-      } catch (_error) {
-        if (!cancelled) {
-          setKeyIndicators([]);
-        }
-      } finally {
-        if (!cancelled) {
-          setKeyIndicatorsLoading(false);
-        }
-      }
-    };
-    void loadCalendar();
-    void loadIndicators();
-    return () => {
-      cancelled = true;
-    };
-  }, [i18n.language]);
 
   const tradeStats = (analytics as any)?.tradeStats || null;
   const riskMetrics = (analytics as any)?.riskMetrics || null;
@@ -159,6 +133,19 @@ export default function Summary() {
           />
         </Space>
       </div>
+
+      {analyticsError ? (
+        <Alert
+          type="error"
+          showIcon
+          message={getErrorMessage(analyticsError, t('analytics.summary.title'))}
+          action={
+            <Button size="small" onClick={() => refetchAnalytics()}>
+              {t('common.refresh')}
+            </Button>
+          }
+        />
+      ) : null}
 
       <Spin spinning={loading}>
         <div
@@ -551,12 +538,25 @@ export default function Summary() {
           title={<span style={{ color: '#141D22', fontWeight: 500 }}>{t('analytics.summary.cards.economicCalendar')}</span>}
           className="glass-card mt-6"
         >
+          {macroError ? (
+            <Alert
+              type="error"
+              showIcon
+              className="mb-4"
+              message={getErrorMessage(macroError, t('analytics.summary.economicCalendar.loading'))}
+              action={
+                <Button size="small" onClick={() => refetchMacro()}>
+                  {t('common.refresh')}
+                </Button>
+              }
+            />
+          ) : null}
           <Row gutter={16}>
             <Col xs={24} md={14}>
-              {calendarLoading && calendarEvents.length === 0 ? (
+              {macroLoading && calendarEvents.length === 0 ? (
                 <div style={{ color: '#8A9AA5' }}>{t('analytics.summary.economicCalendar.loading') || 'Loading economic calendar...'}</div>
               ) : null}
-              {!calendarLoading && calendarEvents.length === 0 ? (
+              {!macroLoading && calendarEvents.length === 0 ? (
                 <div style={{ color: '#8A9AA5' }}>{t('analytics.summary.economicCalendar.empty') || 'No economic events available.'}</div>
               ) : null}
               {calendarEvents.length > 0 ? (
@@ -591,10 +591,10 @@ export default function Summary() {
               <div className="mb-2 text-sm font-medium" style={{ color: '#141D22' }}>
                 {t('analytics.summary.economicCalendar.keyIndicatorsTitle') || 'Key macro indicators'}
               </div>
-              {keyIndicatorsLoading && keyIndicators.length === 0 ? (
+              {macroLoading && keyIndicators.length === 0 ? (
                 <div style={{ color: '#8A9AA5' }}>{t('analytics.summary.economicCalendar.loading') || 'Loading economic calendar...'}</div>
               ) : null}
-              {!keyIndicatorsLoading && keyIndicators.length === 0 ? (
+              {!macroLoading && keyIndicators.length === 0 ? (
                 <div style={{ color: '#8A9AA5' }}>{t('analytics.summary.economicCalendar.empty') || 'No economic events available.'}</div>
               ) : null}
               {keyIndicators.length > 0 ? (

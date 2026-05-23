@@ -96,6 +96,8 @@ const aiDebate = {
         saveFieldDesc: '説明（任意）',
         saveNameRequired: 'テンプレート名を入力してください',
         reset: 'リセット',
+        returnFromIde: 'Strategy IDE から開きました',
+        backToIde: 'IDE に戻る',
         validation: {
           passTitle: 'コード検証に合格しました。テンプレートとして保存できます。',
           passDesc: '',
@@ -123,6 +125,14 @@ const aiDebate = {
           intent: '意図を確認',
           code: 'コード生成',
         },
+        playbook: {
+          title: '初回ガイド（閉じて非表示）',
+          body:
+            '次のステップで貼れる意図の例：\n• EURUSD H1 でトレンドフォロー戦略を設計し、ハードSLと最大DD制約を列挙。\n• 既存 RSI テンプレに平均回帰レイヤーを足し、トレンド専用案とのトレードオフを説明。\n• マイクロ実口座で有効化する前に、各専門家からリスク観点のチェックリストを出して。\n流れ：専門家（任意）→ 意図確認 → 専門家ラウンド（任意）→ コード生成 →「戦略テンプレート」で検証・バックテスト。下の黄色い注意は能力境界と免責です。',
+        },
+        operationRiskTitle: 'AI の能力とリスク',
+        operationRiskBullet1: 'モデルと専門家の出力は議論用ドラフトであり、投資助言や収益保証ではありません。',
+        operationRiskBullet2: '生成コードは検証・バックテストと独自のリスク管理が必要です。実運用のリスクは利用者が負います。',
       },
       guidance: {
         backtestLongTip: 'バックテストを開始しました。時間がかかる場合があります。進捗確認や公開は戦略管理で行えます。',

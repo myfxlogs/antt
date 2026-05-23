@@ -110,7 +110,13 @@ func (s *PythonStrategyService) Execute(ctx context.Context, req *connect.Reques
 		}), nil
 	}
 
-	resp, err := s.pythonSvc.ExecuteStrategy(ctx, uuid.New(), req.Msg.Code, klines, req.Msg.Symbol, req.Msg.Timeframe, nil)
+	execCtx := map[string]interface{}{
+		"account_id": req.Msg.AccountId,
+		"account":    map[string]interface{}{"id": req.Msg.AccountId},
+		"symbol":     req.Msg.Symbol,
+		"timeframe":  req.Msg.Timeframe,
+	}
+	resp, err := s.pythonSvc.ExecuteStrategy(ctx, uuid.New(), req.Msg.Code, klines, req.Msg.Symbol, req.Msg.Timeframe, execCtx)
 	if err != nil {
 		return connect.NewResponse(&v1.ExecuteStrategyResponse{
 			Success: false,

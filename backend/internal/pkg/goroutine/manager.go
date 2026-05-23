@@ -7,27 +7,27 @@ import (
 	"sync"
 	"time"
 
-	"go.uber.org/zap"
 	"anttrader/pkg/logger"
+	"go.uber.org/zap"
 )
 
 // Manager goroutine 管理器
 type Manager struct {
-	mu          sync.RWMutex
-	goroutines  map[string]*GoroutineInfo
+	mu            sync.RWMutex
+	goroutines    map[string]*GoroutineInfo
 	maxGoroutines int
-	stats       *Stats
+	stats         *Stats
 }
 
 // GoroutineInfo goroutine 信息
 type GoroutineInfo struct {
-	ID          string
-	Name        string
-	StartTime   time.Time
-	Context     context.Context
-	Cancel      context.CancelFunc
-	Status      string
-	Error       error
+	ID        string
+	Name      string
+	StartTime time.Time
+	Context   context.Context
+	Cancel    context.CancelFunc
+	Status    string
+	Error     error
 }
 
 // Stats 统计信息
@@ -106,7 +106,7 @@ func (m *Manager) Spawn(name string, fn func(context.Context) error) (string, er
 					zap.String("id", id),
 					zap.String("name", name),
 					zap.Any("panic", r))
-				
+
 				m.stats.mu.Lock()
 				m.stats.ErrorCount++
 				m.stats.mu.Unlock()
@@ -126,7 +126,7 @@ func (m *Manager) Spawn(name string, fn func(context.Context) error) (string, er
 				zap.String("id", id),
 				zap.String("name", name),
 				zap.Error(err))
-			
+
 			m.stats.mu.Lock()
 			m.stats.ErrorCount++
 			m.stats.mu.Unlock()
@@ -178,7 +178,7 @@ func (m *Manager) ListActive() []*GoroutineInfo {
 func (m *Manager) GetStats() *Stats {
 	m.stats.mu.RLock()
 	defer m.stats.mu.RUnlock()
-	
+
 	// 返回副本以避免竞态
 	return &Stats{
 		TotalSpawned:  m.stats.TotalSpawned,
@@ -230,7 +230,7 @@ func (m *Manager) monitorLoop() {
 	for range ticker.C {
 		// 检查 goroutine 数量
 		activeCount := len(m.ListActive())
-		
+
 		// 如果活跃 goroutine 过多，强制清理
 		if activeCount > int(float64(m.maxGoroutines)*0.8) {
 			cleaned := m.ForceCleanup()
@@ -254,7 +254,7 @@ func (m *Manager) monitorLoop() {
 // SafeGo 安全地启动 goroutine（带超时和取消）
 func SafeGo(ctx context.Context, name string, fn func(context.Context) error) context.CancelFunc {
 	ctx, cancel := context.WithCancel(ctx)
-	
+
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
@@ -278,7 +278,7 @@ func SafeGo(ctx context.Context, name string, fn func(context.Context) error) co
 // WithTimeout 启动带超时的 goroutine
 func WithTimeout(ctx context.Context, name string, timeout time.Duration, fn func(context.Context) error) context.CancelFunc {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
-	
+
 	go func() {
 		defer func() {
 			cancel() // 确保超时后取消 context

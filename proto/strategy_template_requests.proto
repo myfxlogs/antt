@@ -6,7 +6,10 @@ option go_package = "anttrader/gen/proto;antrader";
 
 import "strategy_template_entity.proto";
 
-message ListTemplatesRequest {}
+message ListTemplatesRequest {
+  // When non-empty, only templates with this strategy_type (exact match) are returned.
+  string strategy_type = 1;
+}
 
 message ListTemplatesResponse {
   repeated StrategyTemplate templates = 1;

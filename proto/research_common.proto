@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+import "research_dataset.proto";
+
+// ── Research subject ──
+message ResearchSubject {
+  string kind = 1;    // factor | signal | model | composite
+  string id = 2;
+  string version = 3;
+}
+
+// ── Performance metrics (shared) ──
+message PerfMetrics {
+  double cagr = 1;
+  double sharpe = 2;
+  double sortino = 3;
+  double calmar = 4;
+  double max_dd = 5;
+  double win_rate = 6;
+  double profit_factor = 7;
+  double expectancy = 8;
+  double turnover = 9;
+}
+
+// ── Execution model ──
+enum ExecutionModel {
+  EXECUTION_MODEL_UNSPECIFIED = 0;
+  EXECUTION_MODEL_CONST = 1;
+  EXECUTION_MODEL_SQRT = 2;
+  EXECUTION_MODEL_ALMGREN_CHRISS = 3;
+}
+
+// ── Portfolio rule ──
+enum PortfolioRule {
+  PORTFOLIO_RULE_UNSPECIFIED = 0;
+  PORTFOLIO_RULE_NONE = 1;
+  PORTFOLIO_RULE_HRP = 2;
+  PORTFOLIO_RULE_RP = 3;
+  PORTFOLIO_RULE_MV_SHRINKAGE = 4;
+  PORTFOLIO_RULE_BLACK_LITTERMAN = 5;
+}
+
+// ── Research-mode backtest request ──
+message ResearchBacktestRequest {
+  string dataset_id = 1;
+  ResearchSubject subject = 2;
+  CostProfile cost_profile = 3;
+  ExecutionModel execution_model = 4;
+  PortfolioRule portfolio = 5;
+  string rebalance = 6;
+  string hypothesis_id = 7;
+  string experiment_id = 8;
+  string image_digest = 9;
+}
+
+// ── Research-mode backtest result ──
+message ResearchBacktestResult {
+  PerfMetrics metrics = 1;
+  bytes equity_curve_lttb = 2;
+  string reproducibility_bundle = 3;
+  bool is_terminal = 4;
+  bool is_succeeded = 5;
+}

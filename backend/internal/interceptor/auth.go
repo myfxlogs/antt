@@ -9,6 +9,8 @@ import (
 	"connectrpc.com/connect"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+
+	"anttrader/internal/repository"
 )
 
 type contextKey string
@@ -25,14 +27,15 @@ type JWTClaims struct {
 type AuthInterceptor struct {
 	jwtSecret string
 	apiKeySvc APIKeyValidator
+	agentRepo *repository.AgentRepository
 }
 
 type APIKeyValidator interface {
 	Validate(ctx context.Context, rawKey string) (uuid.UUID, []string, error)
 }
 
-func NewAuthInterceptor(jwtSecret string, apiKeySvc APIKeyValidator) *AuthInterceptor {
-	return &AuthInterceptor{jwtSecret: jwtSecret, apiKeySvc: apiKeySvc}
+func NewAuthInterceptor(jwtSecret string, apiKeySvc APIKeyValidator, agentRepo *repository.AgentRepository) *AuthInterceptor {
+	return &AuthInterceptor{jwtSecret: jwtSecret, apiKeySvc: apiKeySvc, agentRepo: agentRepo}
 }
 
 func (i *AuthInterceptor) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
@@ -43,9 +46,17 @@ func (i *AuthInterceptor) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
 			return next(ctx, req)
 		}
 
-		userID, scopes, apiKeyAuth, err := i.authenticate(req.Header())
+		userID, scopes, apiKeyAuth, agtID, agtName, agtPaperOnly, agtAccountAllowlist, agtSymbolAllowlist, agtRateLimit, err := i.authenticate(req.Header(), procedure)
 		if err != nil {
 			return nil, err
+		}
+		if agtID != "" && agentTokenProcedureForbidden(procedure) {
+			return nil, connect.NewError(connect.CodePermissionDenied, errors.New("agent token cannot call this procedure"))
+		}
+		if agtID != "" {
+			if scopeErr := RequireAgentScopeForProcedure(ctx, procedure); scopeErr != nil {
+				return nil, scopeErr
+			}
 		}
 
 		ctx = context.WithValue(ctx, UserIDKey, userID)
@@ -54,6 +65,11 @@ func (i *AuthInterceptor) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
 		}
 		if apiKeyAuth && len(scopes) > 0 {
 			ctx = context.WithValue(ctx, APIScopesKey, scopes)
+		}
+		if agtID != "" {
+			ctx = context.WithValue(ctx, agentTokenIDKey, agtID)
+			ctx = context.WithValue(ctx, agentTokenNameKey, agtName)
+			ctx = storeAgentEnforcementContext(ctx, agtPaperOnly, agtAccountAllowlist, agtSymbolAllowlist, scopes, agtRateLimit)
 		}
 		return next(ctx, req)
 	}
@@ -67,9 +83,18 @@ func (i *AuthInterceptor) WrapStreamingClient(next connect.StreamingClientFunc) 
 
 func (i *AuthInterceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
 	return func(ctx context.Context, conn connect.StreamingHandlerConn) error {
-		userID, scopes, apiKeyAuth, err := i.authenticate(conn.RequestHeader())
+		proc := conn.Spec().Procedure
+		userID, scopes, apiKeyAuth, agtID, agtName, agtPaperOnly, agtAccountAllowlist, agtSymbolAllowlist, agtRateLimit, err := i.authenticate(conn.RequestHeader(), proc)
 		if err != nil {
 			return err
+		}
+		if agtID != "" && agentTokenProcedureForbidden(proc) {
+			return connect.NewError(connect.CodePermissionDenied, errors.New("agent token cannot call this procedure"))
+		}
+		if agtID != "" {
+			if scopeErr := RequireAgentScopeForProcedure(ctx, proc); scopeErr != nil {
+				return scopeErr
+			}
 		}
 
 		ctx = context.WithValue(ctx, UserIDKey, userID)
@@ -78,6 +103,11 @@ func (i *AuthInterceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc
 		}
 		if apiKeyAuth && len(scopes) > 0 {
 			ctx = context.WithValue(ctx, APIScopesKey, scopes)
+		}
+		if agtID != "" {
+			ctx = context.WithValue(ctx, agentTokenIDKey, agtID)
+			ctx = context.WithValue(ctx, agentTokenNameKey, agtName)
+			ctx = storeAgentEnforcementContext(ctx, agtPaperOnly, agtAccountAllowlist, agtSymbolAllowlist, scopes, agtRateLimit)
 		}
 		return next(ctx, conn)
 	}
@@ -92,7 +122,7 @@ func (i *AuthInterceptor) UserIDFromHTTP(r *http.Request) (uuid.UUID, error) {
 			hdr.Set("Authorization", "Bearer "+t)
 		}
 	}
-	s, _, _, err := i.authenticate(hdr)
+	s, _, _, _, _, _, _, _, _, err := i.authenticate(hdr, "")
 	if err != nil {
 		return uuid.Nil, err
 	}
@@ -103,32 +133,40 @@ func (i *AuthInterceptor) UserIDFromHTTP(r *http.Request) (uuid.UUID, error) {
 	return uid, nil
 }
 
-func (i *AuthInterceptor) authenticate(header http.Header) (string, []string, bool, error) {
+func (i *AuthInterceptor) authenticate(header http.Header, procedure string) (userID string, scopes []string, apiKeyAuth bool, agentTokenID string, agentTokenName string, agentPaperOnly bool, agentAccountAllowlist []string, agentSymbolAllowlist []string, agentRateLimit int32, err error) {
 	apiKey := header.Get("X-API-Key")
 	if apiKey != "" && i.apiKeySvc != nil {
-		userID, scopes, err := i.apiKeySvc.Validate(context.Background(), apiKey)
-		if err != nil {
-			return "", nil, false, connect.NewError(connect.CodeUnauthenticated, errors.New("invalid api key"))
+		uid, sc, e := i.apiKeySvc.Validate(context.Background(), apiKey)
+		if e != nil {
+			return "", nil, false, "", "", false, nil, nil, 0, connect.NewError(connect.CodeUnauthenticated, errors.New("invalid api key"))
 		}
-		return userID.String(), scopes, true, nil
+		return uid.String(), sc, true, "", "", false, nil, nil, 0, nil
 	}
 
 	authHeader := header.Get("Authorization")
 	if authHeader == "" {
-		return "", nil, false, connect.NewError(connect.CodeUnauthenticated, errors.New("missing authorization header"))
+		return "", nil, false, "", "", false, nil, nil, 0, connect.NewError(connect.CodeUnauthenticated, errors.New("missing authorization header"))
 	}
 
 	tokenString := strings.TrimPrefix(authHeader, "Bearer ")
 	if tokenString == authHeader {
-		return "", nil, false, connect.NewError(connect.CodeUnauthenticated, errors.New("invalid authorization format"))
+		return "", nil, false, "", "", false, nil, nil, 0, connect.NewError(connect.CodeUnauthenticated, errors.New("invalid authorization format"))
 	}
 
-	claims, err := ValidateToken(tokenString, i.jwtSecret)
-	if err != nil {
-		return "", nil, false, connect.NewError(connect.CodeUnauthenticated, err)
+	if strings.HasPrefix(tokenString, "agt_") && i.agentRepo != nil {
+		tok, e := i.agentRepo.AuthenticatePlaintext(context.Background(), tokenString)
+		if e != nil {
+			return "", nil, false, "", "", false, nil, nil, 0, connect.NewError(connect.CodeUnauthenticated, errors.New("invalid agent token"))
+		}
+		return tok.UserID.String(), tok.Scopes, true, tok.ID.String(), tok.Name, tok.PaperOnly, tok.AccountAllowlist, tok.SymbolAllowlist, int32(tok.RateLimitPerMinute), nil
 	}
 
-	return claims.UserID, nil, false, nil
+	claims, e := ValidateToken(tokenString, i.jwtSecret)
+	if e != nil {
+		return "", nil, false, "", "", false, nil, nil, 0, connect.NewError(connect.CodeUnauthenticated, e)
+	}
+
+	return claims.UserID, nil, false, "", "", false, nil, nil, 0, nil
 }
 
 func GetAPIScopes(ctx context.Context) ([]string, bool) {

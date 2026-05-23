@@ -1,4 +1,5 @@
-FROM golang:1.26.2-alpine AS builder
+ARG GO_BUILD_IMAGE=docker.io/library/golang:1.26.2-alpine
+FROM ${GO_BUILD_IMAGE} AS builder
 
 WORKDIR /app
 
@@ -24,7 +25,9 @@ COPY . .
 RUN go build -ldflags="-w -s" -o /antrader ./cmd/server
 RUN go build -ldflags="-w -s" -o /create_admin ./cmd/create_admin
 
-FROM golang:1.26.2-alpine
+# 多阶段需再次声明 ARG，否则第二段 FROM 无法解析 ${GO_BUILD_IMAGE}。
+ARG GO_BUILD_IMAGE=docker.io/library/golang:1.26.2-alpine
+FROM ${GO_BUILD_IMAGE}
 
 WORKDIR /app
 

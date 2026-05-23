@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file strategy_template_entity.proto.
  */
 export const file_strategy_template_entity: GenFile = /*@__PURE__*/
-  fileDesc("Ch5zdHJhdGVneV90ZW1wbGF0ZV9lbnRpdHkucHJvdG8SCGFudHJhZGVyIsgCChBTdHJhdGVneVRlbXBsYXRlEgoKAmlkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRITCgtkZXNjcmlwdGlvbhgEIAEoCRIMCgRjb2RlGAUgASgJEi8KCnBhcmFtZXRlcnMYBiADKAsyGy5hbnRyYWRlci5UZW1wbGF0ZVBhcmFtZXRlchIRCglpc19wdWJsaWMYByABKAgSDAoEdGFncxgIIAMoCRIRCgl1c2VfY291bnQYCSABKAUSDgoGc3RhdHVzGAwgASgJEi4KCmNyZWF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWlzX3N5c3RlbRgNIAEoCCKdAQoRVGVtcGxhdGVQYXJhbWV0ZXISDAoEbmFtZRgBIAEoCRIMCgR0eXBlGAIgASgJEg8KB2RlZmF1bHQYAyABKAkSCwoDbWluGAQgASgJEgsKA21heBgFIAEoCRIMCgRzdGVwGAYgASgJEg0KBWxhYmVsGAcgASgJEhMKC2Rlc2NyaXB0aW9uGAggASgJEg8KB29wdGlvbnMYCSADKAlCHlocYW50dHJhZGVyL2dlbi9wcm90bzthbnRyYWRlcmIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch5zdHJhdGVneV90ZW1wbGF0ZV9lbnRpdHkucHJvdG8SCGFudHJhZGVyIp8DChBTdHJhdGVneVRlbXBsYXRlEgoKAmlkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRITCgtkZXNjcmlwdGlvbhgEIAEoCRIMCgRjb2RlGAUgASgJEi8KCnBhcmFtZXRlcnMYBiADKAsyGy5hbnRyYWRlci5UZW1wbGF0ZVBhcmFtZXRlchIRCglpc19wdWJsaWMYByABKAgSDAoEdGFncxgIIAMoCRIRCgl1c2VfY291bnQYCSABKAUSDgoGc3RhdHVzGAwgASgJEi4KCmNyZWF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWlzX3N5c3RlbRgNIAEoCBIVCg1zdHJhdGVneV90eXBlGA4gASgJEiMKFnN0cmF0ZWd5X21ldGFkYXRhX2pzb24YDyABKAlIAIgBAUIZChdfc3RyYXRlZ3lfbWV0YWRhdGFfanNvbiKdAQoRVGVtcGxhdGVQYXJhbWV0ZXISDAoEbmFtZRgBIAEoCRIMCgR0eXBlGAIgASgJEg8KB2RlZmF1bHQYAyABKAkSCwoDbWluGAQgASgJEgsKA21heBgFIAEoCRIMCgRzdGVwGAYgASgJEg0KBWxhYmVsGAcgASgJEhMKC2Rlc2NyaXB0aW9uGAggASgJEg8KB29wdGlvbnMYCSADKAlCHlocYW50dHJhZGVyL2dlbi9wcm90bzthbnRyYWRlcmIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message antrader.StrategyTemplate
@@ -82,6 +82,20 @@ export type StrategyTemplate = Message<"antrader.StrategyTemplate"> & {
    * @generated from field: bool is_system = 13;
    */
   isSystem: boolean;
+
+  /**
+   * Parsed from code header (母方案 §8.3), e.g. SignalStrategy; persisted on save.
+   *
+   * @generated from field: string strategy_type = 14;
+   */
+  strategyType: string;
+
+  /**
+   * Sprint A: unified strategy metadata (优先级一：基础对象统一).
+   *
+   * @generated from field: optional string strategy_metadata_json = 15;
+   */
+  strategyMetadataJson?: string | undefined;
 };
 
 /**

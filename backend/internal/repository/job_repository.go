@@ -120,3 +120,40 @@ func (r *JobRepository) ListEvents(ctx context.Context, jobID uuid.UUID, afterSe
 	err := r.db.SelectContext(ctx, &events, `SELECT * FROM job_events WHERE job_id = $1 AND seq > $2 ORDER BY seq ASC LIMIT $3`, jobID, afterSeq, limit)
 	return events, err
 }
+
+// UpdateJobProgress updates live fields for long-running jobs (no terminal state).
+func (r *JobRepository) UpdateJobProgress(ctx context.Context, jobID uuid.UUID, status, stage string, progress float64, resultSummary string) error {
+	if r == nil || r.db == nil {
+		return errors.New("job repository not initialized")
+	}
+	_, err := r.db.ExecContext(ctx, `
+		UPDATE jobs SET
+			status = $2,
+			stage = $3,
+			progress = $4,
+			result_summary = CASE WHEN $5 <> '' THEN $5 ELSE result_summary END,
+			started_at = COALESCE(started_at, now())
+		WHERE id = $1
+	`, jobID, status, stage, progress, resultSummary)
+	return err
+}
+
+// UpdateJobOutcome sets a terminal job state (succeeded / failed / cancelled).
+func (r *JobRepository) UpdateJobOutcome(ctx context.Context, jobID uuid.UUID, status, stage string, progress float64, resultSummary, errorCode, errorMessage string) error {
+	if r == nil || r.db == nil {
+		return errors.New("job repository not initialized")
+	}
+	_, err := r.db.ExecContext(ctx, `
+		UPDATE jobs SET
+			status = $2,
+			stage = $3,
+			progress = $4,
+			result_summary = CASE WHEN $5 <> '' THEN $5 ELSE result_summary END,
+			error_code = CASE WHEN $6 <> '' THEN $6 ELSE error_code END,
+			error_message = CASE WHEN $7 <> '' THEN $7 ELSE error_message END,
+			finished_at = COALESCE(finished_at, now()),
+			started_at = COALESCE(started_at, now())
+		WHERE id = $1
+	`, jobID, status, stage, progress, resultSummary, errorCode, errorMessage)
+	return err
+}

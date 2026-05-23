@@ -10,12 +10,11 @@ import {
   IconHome,
   IconMenu2,
   IconBrain,
-  IconBolt,
   IconHistory,
   IconList,
-  IconWaveSine,
 } from '@tabler/icons-react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
+import { isFeatureEnabled, type FeatureToken } from '@/config/features';
 import { useAuth } from '@/hooks/useAuth';
 import NotificationCenter from '@/components/notification/NotificationCenter';
 import ContentContainer from '@/components/layout/ContentContainer';
@@ -27,18 +26,28 @@ const { Header, Content } = Layout;
 
 const BRAND_GRADIENT = PRIMARY_GRADIENT;
 
+const STRATEGY_HUB_MENU = '__strategy_hub__' as const;
+
 const menuKeys = {
   dashboard: '/',
   ai: '/ai',
-  strategies: '/strategy/templates',
+  strategies: '/strategy/workspace',
   experiments: '/strategy/experiments',
-  marketRegime: '/strategy/market-regime',
   assets: '/strategy/assets',
-  schedules: '/strategy/schedules',
+  research: '/research',
   logs: '/logs',
 } as const;
 
 const VITE_MENU_MODE = import.meta.env.VITE_MENU_MODE || 'full';
+
+/** Sidebar path → feature token (must match backend ANTTRADER_DISABLED_FEATURES). */
+const menuPathFeature: Partial<Record<string, FeatureToken | typeof STRATEGY_HUB_MENU>> = {
+  [menuKeys.ai]: 'ai',
+  [menuKeys.strategies]: STRATEGY_HUB_MENU,
+  [menuKeys.experiments]: 'strategy_experiment',
+  [menuKeys.assets]: 'strategy_asset',
+  [menuKeys.logs]: 'log',
+};
 
 const languages: { key: SupportedLanguage; labelKey: string }[] = [
   { key: 'zh-cn', labelKey: 'language.simplifiedChinese' },
@@ -76,17 +85,30 @@ export default function MainLayout() {
       label: t('menu.aiAssistant'),
     },
     { key: menuKeys.strategies, icon: <IconList size={20} stroke={1.5} />, label: t('menu.strategies') },
-    // { key: menuKeys.experiments, icon: <IconFlask size={20} stroke={1.5} />, label: '策略实验' },
-    { key: menuKeys.marketRegime, icon: <IconWaveSine size={20} stroke={1.5} />, label: '市场状态' },
-    // { key: menuKeys.assets, icon: <IconArchive size={20} stroke={1.5} />, label: '资产库' },
-    { key: menuKeys.schedules, icon: <IconBolt size={20} stroke={1.5} />, label: t('menu.schedules') },
+    { key: menuKeys.research, icon: <IconBrain size={20} stroke={1.5} />, label: t('menu.research') },
     { key: menuKeys.logs, icon: <IconHistory size={20} stroke={1.5} />, label: t('menu.logs') },
   ];
 
+  const menuItemsByFeature = allMenuItems.filter(item => {
+    const f = menuPathFeature[item.key];
+    if (!f) {
+      return true;
+    }
+    if (f === STRATEGY_HUB_MENU) {
+      return (
+        isFeatureEnabled('strategy') ||
+        isFeatureEnabled('strategy_experiment') ||
+        isFeatureEnabled('market_regime') ||
+        isFeatureEnabled('strategy_asset')
+      );
+    }
+    return isFeatureEnabled(f);
+  });
+
   const menuItems =
     VITE_MENU_MODE === 'simple'
-      ? allMenuItems.filter(item => item.key === '/')
-      : allMenuItems;
+      ? menuItemsByFeature.filter(item => item.key === '/')
+      : menuItemsByFeature;
 
   useEffect(() => {
     const checkMobile = () => {
@@ -136,10 +158,29 @@ export default function MainLayout() {
     selectedKeys: [language],
   };
 
+  const sidebarSelectedKey = (() => {
+    const p = location.pathname;
+    if (
+      p.startsWith('/strategy/workspace') ||
+      p.startsWith('/strategy/templates') ||
+      p.startsWith('/strategy/experiments') ||
+      p.startsWith('/strategy/assets') ||
+      p.startsWith('/strategy/market-regime') ||
+      p.startsWith('/strategy/schedules') ||
+      p === '/strategy'
+    ) {
+      return menuKeys.strategies;
+    }
+    if (p.startsWith('/research')) {
+      return menuKeys.research;
+    }
+    return location.pathname;
+  })();
+
   const menuContent = (
     <Menu
       mode="inline"
-      selectedKeys={[location.pathname]}
+      selectedKeys={[sidebarSelectedKey]}
       items={menuItems}
       onClick={({ key }) => handleMenuClick(key)}
       style={{ background: 'transparent', border: 'none' }}
@@ -148,7 +189,7 @@ export default function MainLayout() {
 
   return (
     <Layout className="min-h-screen" style={{ background: '#F5F7F9' }}>
-      {/* 移动端抽屉菜单 */}
+      {/* Mobile drawer shell */}
       <Drawer
         placement="left"
         open={drawerVisible}
@@ -184,7 +225,7 @@ export default function MainLayout() {
         </div>
       </Drawer>
 
-      {/* 桌面端侧边栏 */}
+      {/* Desktop sidebar */}
       {!isMobile && (
         <Layout.Sider 
           trigger={null} 

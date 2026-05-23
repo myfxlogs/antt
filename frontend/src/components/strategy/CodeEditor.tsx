@@ -129,16 +129,18 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ code: controlledCode, onCodeCha
   );
 
   useEffect(() => {
-    loadTemplates();
-    loadAccounts();
+    void Promise.resolve().then(() => {
+      void loadTemplates();
+      void loadAccounts();
+    });
   }, [loadTemplates, loadAccounts]);
 
   useEffect(() => {
-    if (templates.length > 0) {
-      if (controlledCode === undefined && !initialCode) {
-        handleTemplateSelect(templates[0]);
-      }
-    }
+    if (templates.length === 0) return;
+    if (controlledCode !== undefined || initialCode) return;
+    void Promise.resolve().then(() => {
+      handleTemplateSelect(templates[0]);
+    });
   }, [templates, controlledCode, initialCode, handleTemplateSelect]);
 
   const handleValidate = async () => {

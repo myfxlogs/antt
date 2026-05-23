@@ -5,6 +5,8 @@ package antrader;
 option go_package = "anttrader/gen/proto;antrader";
 
 import "google/protobuf/timestamp.proto";
+import "google/protobuf/struct.proto";
+import "common.proto";
 
 enum BacktestRunMode {
   BACKTEST_RUN_MODE_UNSPECIFIED = 0;
@@ -20,6 +22,17 @@ enum BacktestRunStatus {
   BACKTEST_RUN_STATUS_FAILED = 4;
   BACKTEST_RUN_STATUS_CANCEL_REQUESTED = 5;
   BACKTEST_RUN_STATUS_CANCELED = 6;
+}
+
+// 回测失败粗分类（母方案 §9.5），与 error 文本正交，供产品与检索使用。
+enum BacktestFailureCategory {
+  BACKTEST_FAILURE_CATEGORY_UNSPECIFIED = 0;
+  BACKTEST_FAILURE_CATEGORY_NONE = 1;
+  BACKTEST_FAILURE_CATEGORY_CODE_ERROR = 2;
+  BACKTEST_FAILURE_CATEGORY_DATA_ERROR = 3;
+  BACKTEST_FAILURE_CATEGORY_ACCOUNT_SYMBOL_ERROR = 4;
+  BACKTEST_FAILURE_CATEGORY_ENGINE_ERROR = 5;
+  BACKTEST_FAILURE_CATEGORY_UNKNOWN = 6;
 }
 
 message BacktestRun {
@@ -44,4 +57,62 @@ message BacktestRun {
   repeated string extra_symbols = 17;
   bool is_terminal = 18;
   bool is_succeeded = 19;
+  // Data source and cache metadata for market regime and kline cache
+  optional string data_source = 20;
+  optional bool cache_hit = 21;
+  optional int32 cache_ttl_seconds = 22;
+  // Market regime analysis segmented by regime type
+  optional google.protobuf.Struct regime_analysis = 23;
+  // --- P2 可解释 / 可复现（母方案 §9.4，JSON 字符串为 UTF-8 JSON 原文）---
+  optional string engine_version = 24;
+  optional string strategy_metadata_json = 25;
+  optional string parameter_snapshot_json = 26;
+  optional string market_window_snapshot_json = 27;
+  // 含 Python 引擎 legacy 评估 + RiskDecision 列表，见 docs/P2与P2.5-回测与风控RiskDecision契约.md
+  optional string risk_assessment_json = 28;
+  optional string reproducibility_key = 29;
+  BacktestFailureCategory failure_category = 30;
+  optional string cost_model_snapshot_json = 31;
+  optional double initial_capital = 32;
+  optional double leverage = 33;
+  optional double contract_size = 34;
+  // Sprint A 统一回测上下文快照，供单次回测、实验候选、调度前复核复用。
+  optional BacktestContextSnapshot context_snapshot = 35;
+  // Sprint B: IS/OOS 分割回测指标（母方案 §8.3 样本内/外评估）。
+  optional BacktestSplitMetrics split_metrics = 36;
+}
+
+// BacktestContextSnapshot – 统一回测上下文快照（优先级一：基础对象统一）。
+// 可序列化为 JSON 并持久化；实验候选与调度前复核回测共用同一结构。
+message BacktestContextSnapshot {
+  string account_id = 1;
+  string symbol = 2;
+  string timeframe = 3;
+  google.protobuf.Timestamp from = 4;
+  google.protobuf.Timestamp to = 5;
+  double initial_capital = 6;
+  optional string cost_model_json = 7;
+  optional double leverage = 8;
+  optional double contract_size = 9;
+  optional string strategy_metadata_json = 10;
+  optional string parameter_snapshot_json = 11;
+  optional string regime_snapshot_json = 12;
+}
+
+// BacktestSplitMetrics — IS/OOS 分割回测指标（Sprint B: 样本内/外评估）。
+// 单次回测在完整窗口执行后，按 split_ratio 将权益曲线和交易划分为
+// 样本内（训练期）和样本外（验证期），分别计算指标。
+message BacktestSplitMetrics {
+  // IS 指标（样本内 / 训练期）
+  BacktestMetrics in_sample = 1;
+  // OOS 指标（样本外 / 验证期）
+  BacktestMetrics out_of_sample = 2;
+  // 分割比例：OOS 窗口占全窗口的比例 (0.0 ~ 1.0)
+  double oos_split_ratio = 3;
+  // IS 窗口的起止时间（RFC3339 字符串）
+  string is_from = 4;
+  string is_to = 5;
+  // OOS 窗口的起止时间（RFC3339 字符串）
+  string oos_from = 6;
+  string oos_to = 7;
 }

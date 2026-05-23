@@ -1,6 +1,6 @@
 """Metrics & risk assessment builders.
 
-契约：docs/domains/backtest-system.md §7.4.3 · metrics.py
+契约：docs/进行中/domains/backtest-system.md §7.4.3 · metrics.py
 
 公式严格复刻旧 ``app/backtest.py:341-421`` 以保证 I9 金标准 bit-equal：
 
@@ -117,18 +117,77 @@ def _build_risk(max_dd: float, sharpe: float, total_trades: int) -> RiskAssessme
     score = max(0, min(100, int(100 - max_dd * 200)))
     level = "low" if score >= 70 else ("medium" if score >= 40 else "high")
     warnings: List[str] = []
+    decisions: List[dict] = []
     if total_trades < 10:
         warnings.append("样本数据较少（< 10 笔），统计结果不稳定")
+        decisions.append(
+            {
+                "allowed": True,
+                "source": 2,
+                "code": "BT_SAMPLE_LOW_RELIABILITY",
+                "level": 2,
+                "message": "回测样本较少，统计结果不稳定。",
+                "details_json": f'{{"total_trades":{total_trades}}}',
+                "retryable": True,
+                "suggested_action": "延长回测窗口或提高成交样本后再评估。",
+            }
+        )
     if max_dd > 0.3:
         warnings.append(f"最大回撤 {max_dd * 100:.1f}% 偏高，风险较大")
+        decisions.append(
+            {
+                "allowed": True,
+                "source": 2,
+                "code": "BT_HIGH_DRAWDOWN",
+                "level": 2,
+                "message": f"最大回撤约 {max_dd * 100:.1f}%，偏高。",
+                "details_json": f'{{"max_drawdown":{max_dd}}}',
+                "retryable": False,
+                "suggested_action": "收紧仓位或止损后再评估实盘/调度风险。",
+            }
+        )
     if sharpe < 0:
         warnings.append("夏普比率为负，收益不抵波动风险")
+        decisions.append(
+            {
+                "allowed": True,
+                "source": 2,
+                "code": "BT_NEGATIVE_SHARPE",
+                "level": 2,
+                "message": "夏普比率为负，收益不抵波动风险。",
+                "details_json": f'{{"sharpe_ratio":{sharpe}}}',
+                "retryable": False,
+                "suggested_action": "优化信号或成本假设后再回测。",
+            }
+        )
+    if level == "high" or score <= 30:
+        decisions.append(
+            {
+                "allowed": True,
+                "source": 2,
+                "code": "BT_RISK_SCORE_LOW",
+                "level": 2,
+                "message": "综合风险分偏低。",
+                "details_json": f'{{"score":{score},"level":"{level}"}}',
+                "retryable": False,
+                "suggested_action": "结合 reasons 调整参数或策略逻辑。",
+            }
+        )
+    uniq: List[dict] = []
+    seen_codes: set[str] = set()
+    for d in decisions:
+        c = str(d.get("code") or "")
+        if c in seen_codes:
+            continue
+        seen_codes.add(c)
+        uniq.append(d)
     return RiskAssessment(
         score=score,
         level=level,  # type: ignore[arg-type]
         reasons=["基于权益曲线和成交记录分析"],
         warnings=warnings,
         is_reliable=total_trades >= 10,
+        decisions=uniq,
     )
 
 

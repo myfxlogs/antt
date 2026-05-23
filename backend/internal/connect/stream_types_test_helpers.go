@@ -29,7 +29,7 @@ func (s *StreamService) GetOrCreateAccountStreamForTest(accountID string) *Accou
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	as := &AccountStream{
-		AccountID:    accountID,
+		AccountID:   accountID,
 		Subscribers: make(map[string]*StreamSubscriber),
 		Ctx:         ctx,
 		Cancel:      cancel,

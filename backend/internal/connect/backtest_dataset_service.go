@@ -41,8 +41,8 @@ func timeframeToMinutesForDataset(tf string) int {
 }
 
 type BacktestDatasetService struct {
-	dsSvc   *service.BacktestDatasetService
-	klineSvc *service.KlineService
+	dsSvc      *service.BacktestDatasetService
+	klineSvc   *service.KlineService
 	dynamicCfg *service.DynamicConfigService
 }
 
@@ -98,12 +98,12 @@ func (s *BacktestDatasetService) ListBacktestDatasets(ctx context.Context, req *
 			continue
 		}
 		msg := &v1.BacktestDataset{
-			Id: it.ID.String(),
+			Id:        it.ID.String(),
 			AccountId: it.AccountID.String(),
-			Symbol: it.Symbol,
+			Symbol:    it.Symbol,
 			Timeframe: it.Timeframe,
-			Count: int32(it.Count),
-			Frozen: it.Frozen,
+			Count:     int32(it.Count),
+			Frozen:    it.Frozen,
 			CreatedAt: timestamppb.New(it.CreatedAt.UTC()),
 		}
 		if it.FromTime != nil {
@@ -165,11 +165,11 @@ func (s *BacktestDatasetService) CreateFrozenBacktestDataset(ctx context.Context
 
 	klines, err := s.klineSvc.GetKlines(ctx, userID, accountID, &service.KlineRequest{
 		AccountID: req.Msg.GetAccountId(),
-		Symbol: req.Msg.GetSymbol(),
+		Symbol:    req.Msg.GetSymbol(),
 		Timeframe: req.Msg.GetTimeframe(),
-		From: fromT.Format(time.RFC3339),
-		To: toT.Format(time.RFC3339),
-		Count: estBars,
+		From:      fromT.Format(time.RFC3339),
+		To:        toT.Format(time.RFC3339),
+		Count:     estBars,
 	})
 	if err != nil {
 		return nil, err

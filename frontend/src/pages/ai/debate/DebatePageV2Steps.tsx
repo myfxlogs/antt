@@ -546,7 +546,9 @@ export function CodeStep(props: {
 				onOk: () => {
 					const id = resp?.id || '';
 					if (id) {
-						navigate(`/strategy/templates?group=user&templateId=${encodeURIComponent(String(id))}`);
+						navigate(
+							`/strategy/templates?group=user&templateId=${encodeURIComponent(String(id))}`,
+						);
 					} else {
 						navigate('/strategy/templates?group=user');
 					}

@@ -17,6 +17,11 @@ done
 
 if [ $attempt -eq $max_attempts ]; then
     echo "Failed to connect to database after $max_attempts attempts"
+    echo "Hint: FATAL password authentication for user \"$DB_USER\" usually means DB_PASSWORD does not match"
+    echo "      the password stored inside the existing Postgres volume (e.g. anttrader_postgres_data)."
+    echo "      Fix: set DB_PASSWORD in .env to the original value, OR (dev only, data loss) remove the volume:"
+    echo "      docker compose down && docker volume rm anttrader_postgres_data && docker compose up -d"
+    echo "      See docs/进行中/ops/deployment.md §5.1"
     exit 1
 fi
 

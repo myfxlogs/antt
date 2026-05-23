@@ -75,7 +75,7 @@ export const StrategyTemplateBacktestModal: React.FC<StrategyTemplateBacktestMod
 						}}
 					>
 						<Typography.Text strong>
-							{t('strategy.templates.backtest.parameters.title', '策略参数')}
+							{t('strategy.templates.backtest.parameters.title')}
 						</Typography.Text>
 						<div style={{ marginTop: 6 }}>
 							<Space size={[6, 6]} wrap>
@@ -137,18 +137,15 @@ export const StrategyTemplateBacktestModal: React.FC<StrategyTemplateBacktestMod
 				</Row>
 				<Form.Item
 					name="extraSymbols"
-					label={t('strategy.templates.backtest.fields.extraSymbols', '辅助标的（可多选）')}
-					tooltip={t(
-						'strategy.templates.backtest.tooltips.extraSymbols',
-						'除主标的外，额外拉取的 K 线（同账户、同周期）。策略通过 context["closes_by_symbol"] 访问。',
-					)}
+					label={t('strategy.templates.backtest.fields.extraSymbols')}
+					tooltip={t('strategy.templates.backtest.tooltips.extraSymbols')}
 				>
 					<Select
 						size="small"
 						mode="multiple"
 						allowClear
 						loading={symbolsLoading}
-						placeholder={t('strategy.templates.backtest.placeholders.extraSymbols', '可选，配对/轮动策略常用')}
+						placeholder={t('strategy.templates.backtest.placeholders.extraSymbols')}
 						options={symbols}
 						optionFilterProp="label"
 						maxTagCount="responsive"

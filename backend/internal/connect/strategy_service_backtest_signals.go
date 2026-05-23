@@ -51,12 +51,12 @@ func (s *StrategyService) RunBacktest(ctx context.Context, req *connect.Request[
 
 	resp := &v1.RunBacktestResponse{
 		Success:      btResp.Success,
-		RiskScore:     int32(btResp.RiskScore),
-		RiskLevel:     btResp.RiskLevel,
-		RiskReasons:   btResp.RiskReasons,
-		RiskWarnings:  btResp.RiskWarnings,
-		IsReliable:    btResp.IsReliable,
-		Error:         btResp.Error,
+		RiskScore:    int32(btResp.RiskScore),
+		RiskLevel:    btResp.RiskLevel,
+		RiskReasons:  btResp.RiskReasons,
+		RiskWarnings: btResp.RiskWarnings,
+		IsReliable:   btResp.IsReliable,
+		Error:        btResp.Error,
 	}
 	if btResp.Metrics != nil {
 		resp.Metrics = &v1.BacktestMetrics{

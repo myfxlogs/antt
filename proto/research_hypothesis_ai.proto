@@ -1,0 +1,128 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+// ── AI Assistance (doc §11) ──
+// These messages are used by the AI RPCs defined in research_hypothesis.proto.
+
+message AssistHypothesisRequest {
+  string user_idea = 1;
+  string conversation_id = 2;       // 续接已有对话 (doc §6.2)
+  string selected_symbol = 3;
+  string selected_market = 4;
+  string selected_timeframe = 5;
+  string selected_horizon = 6;
+  string selected_direction = 7;
+  string language = 8;
+  string context_dataset_id = 9;
+  repeated string context_report_ids = 10;
+}
+message AssistHypothesisResponse {
+  string conversation_id = 1;       // 对话 ID (doc §6.3)
+  string turn_id = 2;               // 当前轮次 ID
+  string draft_id = 3;              // 草稿 ID (同 assistant_trace_id)
+  string title = 4;
+  string description = 5;
+  string economic_rationale = 6;
+  string horizon_preset = 7;
+  string target_horizon = 8;
+  string direction_preset = 9;
+  string expected_direction = 10;
+  string success_criteria_json = 11;
+  repeated string questions = 12;
+  repeated string warnings = 13;
+  string source_notes = 14;
+  string disclaimer = 15;
+  string assistant_trace_id = 16;
+}
+
+// ── Multi-round conversation (doc §11.2, §11.3) ──
+
+message ContinueHypothesisConversationRequest {
+  string conversation_id = 1;
+  string user_message = 2;
+  repeated string accepted_fields = 3;
+  string current_draft_json = 4;
+  string language = 5;
+}
+message ContinueHypothesisConversationResponse {
+  string conversation_id = 1;
+  string turn_id = 2;
+  string assistant_message = 3;
+  string working_draft_json = 4;    // 当前工作草稿 JSON
+  repeated string missing_fields = 5;
+  repeated string questions = 6;
+  repeated string warnings = 7;
+  string source_notes = 8;
+  string assistant_trace_id = 9;
+}
+
+message FinalizeHypothesisDraftRequest {
+  string conversation_id = 1;
+  string draft_id = 2;
+  string language = 3;
+}
+message FinalizeHypothesisDraftResponse {
+  string conversation_id = 1;
+  string draft_id = 2;
+  string title = 3;
+  string description = 4;
+  string economic_rationale = 5;
+  string horizon_preset = 6;
+  string target_horizon = 7;
+  string direction_preset = 8;
+  string expected_direction = 9;
+  string success_criteria_json = 10;
+  string source_notes = 11;
+  repeated string warnings = 12;
+  string disclaimer = 13;
+  string assistant_trace_id = 14;
+}
+
+// ── Other AI RPCs ──
+
+message RefineEconomicRationaleRequest {
+  string title = 1;
+  string user_idea = 2;
+  string current_rationale = 3;
+  string target_horizon = 4;
+  string expected_direction = 5;
+  string language = 6;
+  string conversation_id = 7;
+}
+message RefineEconomicRationaleResponse {
+  string economic_rationale = 1;
+  repeated string quality_warnings = 2;
+  string source_notes = 3;
+  string disclaimer = 4;
+  string assistant_trace_id = 5;
+}
+
+message ExplainHorizonRequest {
+  string user_idea = 1;
+  string selected_symbol = 2;
+  string selected_timeframe = 3;
+  string language = 4;
+  string conversation_id = 5;
+}
+message ExplainHorizonResponse {
+  string recommended_horizon_preset = 1;
+  string recommended_target_horizon = 2;
+  string explanation = 3;
+  repeated string warnings = 4;
+}
+
+message ExplainDirectionRequest {
+  string user_idea = 1;
+  string selected_symbol = 2;
+  string language = 3;
+  string conversation_id = 4;
+}
+message ExplainDirectionResponse {
+  string recommended_direction_preset = 1;
+  string recommended_expected_direction = 2;
+  string explanation = 3;
+  repeated string warnings = 4;
+}

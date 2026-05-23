@@ -102,17 +102,17 @@ func convertAdminLogToProto(l *model.AdminLog) *v1.AdminLog {
 	}
 	detailsBytes, _ := json.Marshal(l.Details)
 	return &v1.AdminLog{
-		Id:          l.ID.String(),
-		UserId:      adminID,
-		Module:      l.Module,
-		ActionType:  l.ActionType,
-		TargetType:  l.TargetType,
-		TargetId:    l.TargetID,
-		Success:     l.Success,
+		Id:           l.ID.String(),
+		UserId:       adminID,
+		Module:       l.Module,
+		ActionType:   l.ActionType,
+		TargetType:   l.TargetType,
+		TargetId:     l.TargetID,
+		Success:      l.Success,
 		ErrorMessage: l.ErrorMessage,
-		Action:      l.ActionType,
-		Details:     string(detailsBytes),
-		Ip:          l.IPAddress,
-		CreatedAt:   timestamppb.New(l.CreatedAt),
+		Action:       l.ActionType,
+		Details:      string(detailsBytes),
+		Ip:           l.IPAddress,
+		CreatedAt:    timestamppb.New(l.CreatedAt),
 	}
 }

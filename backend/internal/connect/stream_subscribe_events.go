@@ -219,7 +219,7 @@ func (s *StreamService) SubscribeEvents(ctx context.Context, req *connect.Reques
 		}
 
 		sub := &StreamSubscriber{
-			ID:         uuid.New().String(),
+			ID:          uuid.New().String(),
 			AccountID:   accountIDStr,
 			UserID:      userID.String(),
 			EventCh:     nil,

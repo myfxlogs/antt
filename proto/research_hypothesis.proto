@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+import "research_hypothesis_ai.proto";
+
+// ── Hypothesis ──
+message ResearchHypothesis {
+  string hypothesis_id = 1;
+  string title = 2;
+  string description = 3;
+  string economic_rationale = 4;   // min 30 chars; enforced server-side
+  string target_universe_json = 5; // JSONB
+  string target_horizon = 6;
+  string expected_direction = 7;
+  string success_criteria_json = 8;
+  string owner_id = 9;
+  google.protobuf.Timestamp created_at = 10;
+  bool is_archived = 11;
+  google.protobuf.Timestamp updated_at = 12;
+  bool ai_assisted = 13;
+  string assistant_trace_id = 14;
+  string horizon_preset = 15;
+  string direction_preset = 16;
+  string hypothesis_schema_version = 17;
+}
+
+// ── CRUD ──
+message CreateHypothesisRequest {
+  string title = 1;
+  string description = 2;
+  string economic_rationale = 3;
+  string target_universe_json = 4;
+  string target_horizon = 5;
+  string expected_direction = 6;
+  string success_criteria_json = 7;
+  string assistant_trace_id = 8;
+  repeated string accepted_fields = 9;
+  string horizon_preset = 10;
+  string direction_preset = 11;
+}
+message CreateHypothesisResponse {
+  ResearchHypothesis hypothesis = 1;
+}
+
+message GetHypothesisRequest {
+  string hypothesis_id = 1;
+}
+message GetHypothesisResponse {
+  ResearchHypothesis hypothesis = 1;
+}
+
+message ListHypothesesRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+message ListHypothesesResponse {
+  repeated ResearchHypothesis hypotheses = 1;
+}
+
+message ArchiveHypothesisRequest {
+  string hypothesis_id = 1;
+}
+message ArchiveHypothesisResponse {
+  ResearchHypothesis hypothesis = 1;
+}
+
+// ── Service ──
+service ResearchHypothesisService {
+  // CRUD
+  rpc CreateHypothesis(CreateHypothesisRequest) returns (CreateHypothesisResponse);
+  rpc GetHypothesis(GetHypothesisRequest) returns (GetHypothesisResponse);
+  rpc ListHypotheses(ListHypothesesRequest) returns (ListHypothesesResponse);
+  rpc ArchiveHypothesis(ArchiveHypothesisRequest) returns (ArchiveHypothesisResponse);
+
+  // AI assistance (messages defined in research_hypothesis_ai.proto)
+  rpc AssistHypothesis(AssistHypothesisRequest) returns (AssistHypothesisResponse);
+  rpc RefineEconomicRationale(RefineEconomicRationaleRequest) returns (RefineEconomicRationaleResponse);
+  rpc ExplainHorizon(ExplainHorizonRequest) returns (ExplainHorizonResponse);
+  rpc ExplainDirection(ExplainDirectionRequest) returns (ExplainDirectionResponse);
+
+  // Multi-round conversation (doc §11.2, §11.3)
+  rpc ContinueHypothesisConversation(ContinueHypothesisConversationRequest) returns (ContinueHypothesisConversationResponse);
+  rpc FinalizeHypothesisDraft(FinalizeHypothesisDraftRequest) returns (FinalizeHypothesisDraftResponse);
+}

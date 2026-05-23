@@ -1,0 +1,116 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+import "research_common.proto";
+import "research_dataset.proto";
+
+// ── Robustness subject ──
+message RobustnessSubject {
+  string kind = 1;  // factor | signal | model | composite
+  string id = 2;
+}
+
+// ── Run robustness check ──
+message RunRobustnessRequest {
+  RobustnessSubject subject = 1;
+  string hypothesis_id = 2;
+  string dataset_id = 3;
+}
+message RunRobustnessResponse {
+  string task_id = 1;
+}
+
+// ── Robustness report (matches document 05 §2.2) ──
+message RobustnessReport {
+  string robustness_id = 1;
+  RobustnessSubject subject = 2;
+  string hypothesis_id = 3;
+  string dataset_id = 4;
+
+  // OOS / IS
+  double is_sharpe = 5;
+  double oos_sharpe = 6;
+  double oos_is_ratio = 7;
+
+  // CPCV
+  int32 cpcv_n_paths = 8;
+  repeated double cpcv_sharpe_distribution = 9;
+  double cpcv_sharpe_p50 = 10;
+  double cpcv_sharpe_iqr = 11;
+
+  // PBO
+  double pbo = 12;
+
+  // PSR
+  double psr = 13;
+
+  // Haircut SR
+  double haircut_sharpe = 14;
+
+  // Bootstrap CI
+  double bootstrap_ci_sharpe_lo = 15;
+  double bootstrap_ci_sharpe_hi = 16;
+  double bootstrap_ci_maxdd_lo = 17;
+  double bootstrap_ci_maxdd_hi = 18;
+
+  // Multi-test correction
+  double holm_p = 19;
+  double bh_p = 20;
+  double romano_wolf_p = 21;
+
+  // Deflated Sharpe
+  int32 n_trials = 22;
+  double deflated_sharpe = 23;
+  double dsr_p_value = 24;
+
+  // Stress scenarios (JSON array of objects)
+  string stress_scenarios_json = 25;
+
+  // Monte Carlo
+  double mc_dd_p95 = 26;
+  double mc_dd_p99 = 27;
+
+  // Random benchmark
+  double random_p95_sharpe = 28;
+  double random_actual_sharpe = 29;
+
+  // Verdict
+  string verdict = 30;          // passed | warned | failed
+  repeated string verdict_reasons = 31;
+
+  google.protobuf.Timestamp created_at = 32;
+}
+
+// ── Robustness event (streamed) ──
+message RobustnessEvent {
+  string task_id = 1;
+  string status = 2;
+  double progress = 3;
+  optional RobustnessReport report = 4;
+  bool is_terminal = 5;
+  bool is_succeeded = 6;
+  optional string error = 7;
+}
+
+// ── Stream / Get ──
+message StreamRobustnessEventsRequest {
+  string task_id = 1;
+}
+
+message GetRobustnessReportRequest {
+  string robustness_id = 1;
+}
+message GetRobustnessReportResponse {
+  RobustnessReport report = 1;
+}
+
+// ── Service ──
+service ResearchRobustnessService {
+  rpc RunRobustness(RunRobustnessRequest) returns (RunRobustnessResponse);
+  rpc StreamRobustnessEvents(StreamRobustnessEventsRequest) returns (stream RobustnessEvent);
+  rpc GetRobustnessReport(GetRobustnessReportRequest) returns (GetRobustnessReportResponse);
+}

@@ -8,8 +8,8 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"anttrader/internal/coordination"
 	v1 "anttrader/gen/proto"
+	"anttrader/internal/coordination"
 )
 
 func TestRedisStreams_LeaderFailover_NoDualWrite(t *testing.T) {
@@ -27,10 +27,10 @@ func TestRedisStreams_LeaderFailover_NoDualWrite(t *testing.T) {
 
 	mkSvc := func(instanceID string) *StreamService {
 		return &StreamService{
-			redisClient:  rc,
+			redisClient:   rc,
 			sessionLeader: coordination.NewSessionLeader(rc, instanceID),
-			leaderLeases: make(map[string]*coordination.Lease),
-			instanceID:   instanceID,
+			leaderLeases:  make(map[string]*coordination.Lease),
+			instanceID:    instanceID,
 		}
 	}
 
@@ -113,10 +113,10 @@ func TestRedisStreams_LeaderFailover_NoEventLoss(t *testing.T) {
 
 	mkSvc := func(instanceID string) *StreamService {
 		return &StreamService{
-			redisClient:  rc,
+			redisClient:   rc,
 			sessionLeader: coordination.NewSessionLeader(rc, instanceID),
-			leaderLeases: make(map[string]*coordination.Lease),
-			instanceID:   instanceID,
+			leaderLeases:  make(map[string]*coordination.Lease),
+			instanceID:    instanceID,
 		}
 	}
 

@@ -8,40 +8,40 @@ import (
 type Metrics struct {
 	startTime time.Time
 
-	mu                    sync.RWMutex
-	totalConnections      int
-	activeConnections     int
-	totalSubscriptions    int
-	totalStreams          int
-	totalZeroBalance      int
-	totalErrors           int
-	totalSuccess          int
-	totalReconnects       int
-	totalDisconnected     int
+	mu                 sync.RWMutex
+	totalConnections   int
+	activeConnections  int
+	totalSubscriptions int
+	totalStreams       int
+	totalZeroBalance   int
+	totalErrors        int
+	totalSuccess       int
+	totalReconnects    int
+	totalDisconnected  int
 
-	latencyMetrics        map[string]*LatencyMetric
-	subscriptionMetrics   map[string]int
-	streamMetrics         map[string]int
+	latencyMetrics         map[string]*LatencyMetric
+	subscriptionMetrics    map[string]int
+	streamMetrics          map[string]int
 	connectionStateMetrics map[string]int
-	errorMetrics          map[string]int
+	errorMetrics           map[string]int
 }
 
 type LatencyMetric struct {
-	Count     int64
-	Total     time.Duration
-	Max       time.Duration
-	Min       time.Duration
-	Last      time.Time
+	Count int64
+	Total time.Duration
+	Max   time.Duration
+	Min   time.Duration
+	Last  time.Time
 }
 
 func NewMetrics() *Metrics {
 	return &Metrics{
-		startTime: time.Now(),
-		latencyMetrics:        make(map[string]*LatencyMetric),
-		subscriptionMetrics:   make(map[string]int),
-		streamMetrics:         make(map[string]int),
+		startTime:              time.Now(),
+		latencyMetrics:         make(map[string]*LatencyMetric),
+		subscriptionMetrics:    make(map[string]int),
+		streamMetrics:          make(map[string]int),
 		connectionStateMetrics: make(map[string]int),
-		errorMetrics:          make(map[string]int),
+		errorMetrics:           make(map[string]int),
 	}
 }
 
@@ -222,20 +222,20 @@ func (m *Metrics) GetStats() map[string]interface{} {
 	uptime := time.Since(m.startTime)
 
 	stats := map[string]interface{}{
-		"uptime":               uptime.String(),
-		"total_connections":    m.totalConnections,
-		"active_connections":   m.activeConnections,
-		"total_subscriptions":  m.totalSubscriptions,
-		"total_streams":        m.totalStreams,
-		"total_zero_balance":   m.totalZeroBalance,
-		"total_errors":         m.totalErrors,
-		"total_success":        m.totalSuccess,
-		"total_reconnects":     m.totalReconnects,
-		"total_disconnected":   m.totalDisconnected,
-		"subscription_breakdown": m.subscriptionMetrics,
-		"stream_breakdown":     m.streamMetrics,
+		"uptime":                     uptime.String(),
+		"total_connections":          m.totalConnections,
+		"active_connections":         m.activeConnections,
+		"total_subscriptions":        m.totalSubscriptions,
+		"total_streams":              m.totalStreams,
+		"total_zero_balance":         m.totalZeroBalance,
+		"total_errors":               m.totalErrors,
+		"total_success":              m.totalSuccess,
+		"total_reconnects":           m.totalReconnects,
+		"total_disconnected":         m.totalDisconnected,
+		"subscription_breakdown":     m.subscriptionMetrics,
+		"stream_breakdown":           m.streamMetrics,
 		"connection_state_breakdown": m.connectionStateMetrics,
-		"error_breakdown":      m.errorMetrics,
+		"error_breakdown":            m.errorMetrics,
 	}
 
 	latencies := make(map[string]interface{})
@@ -245,11 +245,11 @@ func (m *Metrics) GetStats() map[string]interface{} {
 			avg = metric.Total / time.Duration(metric.Count)
 		}
 		latencies[op] = map[string]interface{}{
-			"count":  metric.Count,
-			"avg":    avg.String(),
-			"max":    metric.Max.String(),
-			"min":    metric.Min.String(),
-			"last":   metric.Last.Format(time.RFC3339),
+			"count": metric.Count,
+			"avg":   avg.String(),
+			"max":   metric.Max.String(),
+			"min":   metric.Min.String(),
+			"last":  metric.Last.Format(time.RFC3339),
 		}
 	}
 	stats["latency_breakdown"] = latencies

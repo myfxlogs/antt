@@ -18,10 +18,10 @@ var (
 type BrokerService struct {
 	mt4Config *config.MT4Config
 	mt5Config *config.MT5Config
-	
+
 	mt4Client *mt4client.MT4Client
 	mt5Client *mt5client.MT5Client
-	
+
 	mt4ConnOnce sync.Once
 	mt5ConnOnce sync.Once
 }

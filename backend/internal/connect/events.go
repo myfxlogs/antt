@@ -7,13 +7,13 @@ import (
 )
 
 type StreamEvent struct {
-	Type        string    `json:"type"`
-	AccountID   uuid.UUID `json:"account_id"`
-	Timestamp   time.Time `json:"timestamp"`
-	Platform    string    `json:"platform"`
-	QuoteEvent  *QuoteEvent  `json:"quote_event,omitempty"`
-	OrderEvent  *OrderEvent  `json:"order_event,omitempty"`
-	ProfitEvent *ProfitEvent `json:"profit_event,omitempty"`
+	Type          string              `json:"type"`
+	AccountID     uuid.UUID           `json:"account_id"`
+	Timestamp     time.Time           `json:"timestamp"`
+	Platform      string              `json:"platform"`
+	QuoteEvent    *QuoteEvent         `json:"quote_event,omitempty"`
+	OrderEvent    *OrderEvent         `json:"order_event,omitempty"`
+	ProfitEvent   *ProfitEvent        `json:"profit_event,omitempty"`
 	AccountStatus *AccountStatusEvent `json:"account_status,omitempty"`
 }
 
@@ -48,17 +48,17 @@ type OrderEvent struct {
 }
 
 type ProfitEvent struct {
-	AccountID   uuid.UUID `json:"account_id"`
-	Balance     float64   `json:"balance"`
-	Credit      float64   `json:"credit"`
-	Profit      float64   `json:"profit"`
-	Equity      float64   `json:"equity"`
-	Margin      float64   `json:"margin"`
-	FreeMargin  float64   `json:"free_margin"`
-	MarginLevel float64   `json:"margin_level"`
+	AccountID   uuid.UUID          `json:"account_id"`
+	Balance     float64            `json:"balance"`
+	Credit      float64            `json:"credit"`
+	Profit      float64            `json:"profit"`
+	Equity      float64            `json:"equity"`
+	Margin      float64            `json:"margin"`
+	FreeMargin  float64            `json:"free_margin"`
+	MarginLevel float64            `json:"margin_level"`
 	Orders      []*OrderProfitItem `json:"orders"`
-	Platform    string    `json:"platform"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	Platform    string             `json:"platform"`
+	UpdatedAt   time.Time          `json:"updated_at"`
 }
 
 type OrderProfitItem struct {

@@ -122,7 +122,7 @@ func (s *AuthService) Login(ctx context.Context, req *LoginRequest) (*LoginRespo
 
 	// Clear password hash before returning
 	user.PasswordHash = ""
-	
+
 	return &LoginResponse{
 		User:         user,
 		AccessToken:  tokenPair.AccessToken,

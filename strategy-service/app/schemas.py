@@ -60,6 +60,25 @@ class StrategyValidateResponse(BaseModel):
     parameters: List[Dict[str, Any]] = Field(default_factory=list)
 
 
+class StrategyExtractMetadataRequest(BaseModel):
+    strategy_code: str
+
+
+class StrategyMetadataPayload(BaseModel):
+    strategy_type: str = ""
+    name: str = ""
+    description: str = ""
+    parameters: List[Dict[str, Any]] = Field(default_factory=list)
+    risk_defaults: Dict[str, str] = Field(default_factory=dict)
+    required_columns: List[str] = Field(default_factory=list)
+    supported_timeframes: List[str] = Field(default_factory=list)
+    warnings: List[str] = Field(default_factory=list)
+
+
+class StrategyExtractMetadataResponse(BaseModel):
+    metadata: StrategyMetadataPayload
+
+
 class BacktestRequest(BaseModel):
     strategy_id: str
     strategy_code: str
@@ -103,6 +122,7 @@ class RiskAssessment(BaseModel):
     reasons: List[str]
     warnings: List[str]
     is_reliable: bool
+    decisions: List[Dict[str, Any]] = Field(default_factory=list)
 
 
 class BacktestTrade(BaseModel):
@@ -178,10 +198,17 @@ class ExternalNewsResponse(BaseModel):
     intended_use: str = "future_financial_news_data_for_ai_strategy_authoring"
 
 
+class MarketRegimeContext(BaseModel):
+    regime: str = ""
+    confidence: float = 0.0
+    strategy_families: List[str] = Field(default_factory=list)
+
+
 class ObjectiveScoreRequest(BaseModel):
     symbol: str
     timeframe: str
     klines: List[KlineData]
+    market_regime: Optional[MarketRegimeContext] = None
 
 
 class RSISignal(BaseModel):
@@ -214,4 +241,5 @@ class ObjectiveScoreResponse(BaseModel):
     decision: str
     overall_score: float
     technical_score: float
+    regime_fit_score: float = 0.0
     signals: ObjectiveSignals

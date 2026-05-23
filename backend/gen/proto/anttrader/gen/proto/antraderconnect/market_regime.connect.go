@@ -39,12 +39,52 @@ const (
 	// MarketRegimeServiceGetMarketRegimeProcedure is the fully-qualified name of the
 	// MarketRegimeService's GetMarketRegime RPC.
 	MarketRegimeServiceGetMarketRegimeProcedure = "/antrader.MarketRegimeService/GetMarketRegime"
+	// MarketRegimeServiceListMarketRegimeModelsProcedure is the fully-qualified name of the
+	// MarketRegimeService's ListMarketRegimeModels RPC.
+	MarketRegimeServiceListMarketRegimeModelsProcedure = "/antrader.MarketRegimeService/ListMarketRegimeModels"
+	// MarketRegimeServiceGetMarketRegimeModelProcedure is the fully-qualified name of the
+	// MarketRegimeService's GetMarketRegimeModel RPC.
+	MarketRegimeServiceGetMarketRegimeModelProcedure = "/antrader.MarketRegimeService/GetMarketRegimeModel"
+	// MarketRegimeServiceCreateMarketRegimeModelProcedure is the fully-qualified name of the
+	// MarketRegimeService's CreateMarketRegimeModel RPC.
+	MarketRegimeServiceCreateMarketRegimeModelProcedure = "/antrader.MarketRegimeService/CreateMarketRegimeModel"
+	// MarketRegimeServiceUpdateMarketRegimeModelConfigProcedure is the fully-qualified name of the
+	// MarketRegimeService's UpdateMarketRegimeModelConfig RPC.
+	MarketRegimeServiceUpdateMarketRegimeModelConfigProcedure = "/antrader.MarketRegimeService/UpdateMarketRegimeModelConfig"
+	// MarketRegimeServiceActivateMarketRegimeModelProcedure is the fully-qualified name of the
+	// MarketRegimeService's ActivateMarketRegimeModel RPC.
+	MarketRegimeServiceActivateMarketRegimeModelProcedure = "/antrader.MarketRegimeService/ActivateMarketRegimeModel"
+	// MarketRegimeServiceArchiveMarketRegimeModelProcedure is the fully-qualified name of the
+	// MarketRegimeService's ArchiveMarketRegimeModel RPC.
+	MarketRegimeServiceArchiveMarketRegimeModelProcedure = "/antrader.MarketRegimeService/ArchiveMarketRegimeModel"
+	// MarketRegimeServiceRollbackMarketRegimeModelProcedure is the fully-qualified name of the
+	// MarketRegimeService's RollbackMarketRegimeModel RPC.
+	MarketRegimeServiceRollbackMarketRegimeModelProcedure = "/antrader.MarketRegimeService/RollbackMarketRegimeModel"
+	// MarketRegimeServiceScanRegimeThresholdsProcedure is the fully-qualified name of the
+	// MarketRegimeService's ScanRegimeThresholds RPC.
+	MarketRegimeServiceScanRegimeThresholdsProcedure = "/antrader.MarketRegimeService/ScanRegimeThresholds"
+	// MarketRegimeServiceDescribeMarketFeaturesProcedure is the fully-qualified name of the
+	// MarketRegimeService's DescribeMarketFeatures RPC.
+	MarketRegimeServiceDescribeMarketFeaturesProcedure = "/antrader.MarketRegimeService/DescribeMarketFeatures"
 )
 
 // MarketRegimeServiceClient is a client for the antrader.MarketRegimeService service.
 type MarketRegimeServiceClient interface {
+	// Detection & query
 	DetectMarketRegime(context.Context, *connect.Request[proto.DetectMarketRegimeRequest]) (*connect.Response[proto.MarketRegime], error)
 	GetMarketRegime(context.Context, *connect.Request[proto.GetMarketRegimeRequest]) (*connect.Response[proto.MarketRegime], error)
+	// Model version management
+	ListMarketRegimeModels(context.Context, *connect.Request[proto.ListMarketRegimeModelsRequest]) (*connect.Response[proto.ListMarketRegimeModelsResponse], error)
+	GetMarketRegimeModel(context.Context, *connect.Request[proto.GetMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	CreateMarketRegimeModel(context.Context, *connect.Request[proto.CreateMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	UpdateMarketRegimeModelConfig(context.Context, *connect.Request[proto.UpdateMarketRegimeModelConfigRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	ActivateMarketRegimeModel(context.Context, *connect.Request[proto.ActivateMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	ArchiveMarketRegimeModel(context.Context, *connect.Request[proto.ArchiveMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	RollbackMarketRegimeModel(context.Context, *connect.Request[proto.RollbackMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	// Simplified parameter scanning (replaces async training jobs)
+	ScanRegimeThresholds(context.Context, *connect.Request[proto.ScanRegimeThresholdsRequest]) (*connect.Response[proto.ScanRegimeThresholdsResponse], error)
+	// Built-in indicator suggestion (replaces AI custom indicator generation)
+	DescribeMarketFeatures(context.Context, *connect.Request[proto.DescribeMarketFeaturesRequest]) (*connect.Response[proto.DescribeMarketFeaturesResponse], error)
 }
 
 // NewMarketRegimeServiceClient constructs a client for the antrader.MarketRegimeService service. By
@@ -70,13 +110,76 @@ func NewMarketRegimeServiceClient(httpClient connect.HTTPClient, baseURL string,
 			connect.WithSchema(marketRegimeServiceMethods.ByName("GetMarketRegime")),
 			connect.WithClientOptions(opts...),
 		),
+		listMarketRegimeModels: connect.NewClient[proto.ListMarketRegimeModelsRequest, proto.ListMarketRegimeModelsResponse](
+			httpClient,
+			baseURL+MarketRegimeServiceListMarketRegimeModelsProcedure,
+			connect.WithSchema(marketRegimeServiceMethods.ByName("ListMarketRegimeModels")),
+			connect.WithClientOptions(opts...),
+		),
+		getMarketRegimeModel: connect.NewClient[proto.GetMarketRegimeModelRequest, proto.MarketRegimeModel](
+			httpClient,
+			baseURL+MarketRegimeServiceGetMarketRegimeModelProcedure,
+			connect.WithSchema(marketRegimeServiceMethods.ByName("GetMarketRegimeModel")),
+			connect.WithClientOptions(opts...),
+		),
+		createMarketRegimeModel: connect.NewClient[proto.CreateMarketRegimeModelRequest, proto.MarketRegimeModel](
+			httpClient,
+			baseURL+MarketRegimeServiceCreateMarketRegimeModelProcedure,
+			connect.WithSchema(marketRegimeServiceMethods.ByName("CreateMarketRegimeModel")),
+			connect.WithClientOptions(opts...),
+		),
+		updateMarketRegimeModelConfig: connect.NewClient[proto.UpdateMarketRegimeModelConfigRequest, proto.MarketRegimeModel](
+			httpClient,
+			baseURL+MarketRegimeServiceUpdateMarketRegimeModelConfigProcedure,
+			connect.WithSchema(marketRegimeServiceMethods.ByName("UpdateMarketRegimeModelConfig")),
+			connect.WithClientOptions(opts...),
+		),
+		activateMarketRegimeModel: connect.NewClient[proto.ActivateMarketRegimeModelRequest, proto.MarketRegimeModel](
+			httpClient,
+			baseURL+MarketRegimeServiceActivateMarketRegimeModelProcedure,
+			connect.WithSchema(marketRegimeServiceMethods.ByName("ActivateMarketRegimeModel")),
+			connect.WithClientOptions(opts...),
+		),
+		archiveMarketRegimeModel: connect.NewClient[proto.ArchiveMarketRegimeModelRequest, proto.MarketRegimeModel](
+			httpClient,
+			baseURL+MarketRegimeServiceArchiveMarketRegimeModelProcedure,
+			connect.WithSchema(marketRegimeServiceMethods.ByName("ArchiveMarketRegimeModel")),
+			connect.WithClientOptions(opts...),
+		),
+		rollbackMarketRegimeModel: connect.NewClient[proto.RollbackMarketRegimeModelRequest, proto.MarketRegimeModel](
+			httpClient,
+			baseURL+MarketRegimeServiceRollbackMarketRegimeModelProcedure,
+			connect.WithSchema(marketRegimeServiceMethods.ByName("RollbackMarketRegimeModel")),
+			connect.WithClientOptions(opts...),
+		),
+		scanRegimeThresholds: connect.NewClient[proto.ScanRegimeThresholdsRequest, proto.ScanRegimeThresholdsResponse](
+			httpClient,
+			baseURL+MarketRegimeServiceScanRegimeThresholdsProcedure,
+			connect.WithSchema(marketRegimeServiceMethods.ByName("ScanRegimeThresholds")),
+			connect.WithClientOptions(opts...),
+		),
+		describeMarketFeatures: connect.NewClient[proto.DescribeMarketFeaturesRequest, proto.DescribeMarketFeaturesResponse](
+			httpClient,
+			baseURL+MarketRegimeServiceDescribeMarketFeaturesProcedure,
+			connect.WithSchema(marketRegimeServiceMethods.ByName("DescribeMarketFeatures")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // marketRegimeServiceClient implements MarketRegimeServiceClient.
 type marketRegimeServiceClient struct {
-	detectMarketRegime *connect.Client[proto.DetectMarketRegimeRequest, proto.MarketRegime]
-	getMarketRegime    *connect.Client[proto.GetMarketRegimeRequest, proto.MarketRegime]
+	detectMarketRegime            *connect.Client[proto.DetectMarketRegimeRequest, proto.MarketRegime]
+	getMarketRegime               *connect.Client[proto.GetMarketRegimeRequest, proto.MarketRegime]
+	listMarketRegimeModels        *connect.Client[proto.ListMarketRegimeModelsRequest, proto.ListMarketRegimeModelsResponse]
+	getMarketRegimeModel          *connect.Client[proto.GetMarketRegimeModelRequest, proto.MarketRegimeModel]
+	createMarketRegimeModel       *connect.Client[proto.CreateMarketRegimeModelRequest, proto.MarketRegimeModel]
+	updateMarketRegimeModelConfig *connect.Client[proto.UpdateMarketRegimeModelConfigRequest, proto.MarketRegimeModel]
+	activateMarketRegimeModel     *connect.Client[proto.ActivateMarketRegimeModelRequest, proto.MarketRegimeModel]
+	archiveMarketRegimeModel      *connect.Client[proto.ArchiveMarketRegimeModelRequest, proto.MarketRegimeModel]
+	rollbackMarketRegimeModel     *connect.Client[proto.RollbackMarketRegimeModelRequest, proto.MarketRegimeModel]
+	scanRegimeThresholds          *connect.Client[proto.ScanRegimeThresholdsRequest, proto.ScanRegimeThresholdsResponse]
+	describeMarketFeatures        *connect.Client[proto.DescribeMarketFeaturesRequest, proto.DescribeMarketFeaturesResponse]
 }
 
 // DetectMarketRegime calls antrader.MarketRegimeService.DetectMarketRegime.
@@ -89,10 +192,68 @@ func (c *marketRegimeServiceClient) GetMarketRegime(ctx context.Context, req *co
 	return c.getMarketRegime.CallUnary(ctx, req)
 }
 
+// ListMarketRegimeModels calls antrader.MarketRegimeService.ListMarketRegimeModels.
+func (c *marketRegimeServiceClient) ListMarketRegimeModels(ctx context.Context, req *connect.Request[proto.ListMarketRegimeModelsRequest]) (*connect.Response[proto.ListMarketRegimeModelsResponse], error) {
+	return c.listMarketRegimeModels.CallUnary(ctx, req)
+}
+
+// GetMarketRegimeModel calls antrader.MarketRegimeService.GetMarketRegimeModel.
+func (c *marketRegimeServiceClient) GetMarketRegimeModel(ctx context.Context, req *connect.Request[proto.GetMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return c.getMarketRegimeModel.CallUnary(ctx, req)
+}
+
+// CreateMarketRegimeModel calls antrader.MarketRegimeService.CreateMarketRegimeModel.
+func (c *marketRegimeServiceClient) CreateMarketRegimeModel(ctx context.Context, req *connect.Request[proto.CreateMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return c.createMarketRegimeModel.CallUnary(ctx, req)
+}
+
+// UpdateMarketRegimeModelConfig calls antrader.MarketRegimeService.UpdateMarketRegimeModelConfig.
+func (c *marketRegimeServiceClient) UpdateMarketRegimeModelConfig(ctx context.Context, req *connect.Request[proto.UpdateMarketRegimeModelConfigRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return c.updateMarketRegimeModelConfig.CallUnary(ctx, req)
+}
+
+// ActivateMarketRegimeModel calls antrader.MarketRegimeService.ActivateMarketRegimeModel.
+func (c *marketRegimeServiceClient) ActivateMarketRegimeModel(ctx context.Context, req *connect.Request[proto.ActivateMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return c.activateMarketRegimeModel.CallUnary(ctx, req)
+}
+
+// ArchiveMarketRegimeModel calls antrader.MarketRegimeService.ArchiveMarketRegimeModel.
+func (c *marketRegimeServiceClient) ArchiveMarketRegimeModel(ctx context.Context, req *connect.Request[proto.ArchiveMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return c.archiveMarketRegimeModel.CallUnary(ctx, req)
+}
+
+// RollbackMarketRegimeModel calls antrader.MarketRegimeService.RollbackMarketRegimeModel.
+func (c *marketRegimeServiceClient) RollbackMarketRegimeModel(ctx context.Context, req *connect.Request[proto.RollbackMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return c.rollbackMarketRegimeModel.CallUnary(ctx, req)
+}
+
+// ScanRegimeThresholds calls antrader.MarketRegimeService.ScanRegimeThresholds.
+func (c *marketRegimeServiceClient) ScanRegimeThresholds(ctx context.Context, req *connect.Request[proto.ScanRegimeThresholdsRequest]) (*connect.Response[proto.ScanRegimeThresholdsResponse], error) {
+	return c.scanRegimeThresholds.CallUnary(ctx, req)
+}
+
+// DescribeMarketFeatures calls antrader.MarketRegimeService.DescribeMarketFeatures.
+func (c *marketRegimeServiceClient) DescribeMarketFeatures(ctx context.Context, req *connect.Request[proto.DescribeMarketFeaturesRequest]) (*connect.Response[proto.DescribeMarketFeaturesResponse], error) {
+	return c.describeMarketFeatures.CallUnary(ctx, req)
+}
+
 // MarketRegimeServiceHandler is an implementation of the antrader.MarketRegimeService service.
 type MarketRegimeServiceHandler interface {
+	// Detection & query
 	DetectMarketRegime(context.Context, *connect.Request[proto.DetectMarketRegimeRequest]) (*connect.Response[proto.MarketRegime], error)
 	GetMarketRegime(context.Context, *connect.Request[proto.GetMarketRegimeRequest]) (*connect.Response[proto.MarketRegime], error)
+	// Model version management
+	ListMarketRegimeModels(context.Context, *connect.Request[proto.ListMarketRegimeModelsRequest]) (*connect.Response[proto.ListMarketRegimeModelsResponse], error)
+	GetMarketRegimeModel(context.Context, *connect.Request[proto.GetMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	CreateMarketRegimeModel(context.Context, *connect.Request[proto.CreateMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	UpdateMarketRegimeModelConfig(context.Context, *connect.Request[proto.UpdateMarketRegimeModelConfigRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	ActivateMarketRegimeModel(context.Context, *connect.Request[proto.ActivateMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	ArchiveMarketRegimeModel(context.Context, *connect.Request[proto.ArchiveMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	RollbackMarketRegimeModel(context.Context, *connect.Request[proto.RollbackMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error)
+	// Simplified parameter scanning (replaces async training jobs)
+	ScanRegimeThresholds(context.Context, *connect.Request[proto.ScanRegimeThresholdsRequest]) (*connect.Response[proto.ScanRegimeThresholdsResponse], error)
+	// Built-in indicator suggestion (replaces AI custom indicator generation)
+	DescribeMarketFeatures(context.Context, *connect.Request[proto.DescribeMarketFeaturesRequest]) (*connect.Response[proto.DescribeMarketFeaturesResponse], error)
 }
 
 // NewMarketRegimeServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -114,12 +275,84 @@ func NewMarketRegimeServiceHandler(svc MarketRegimeServiceHandler, opts ...conne
 		connect.WithSchema(marketRegimeServiceMethods.ByName("GetMarketRegime")),
 		connect.WithHandlerOptions(opts...),
 	)
+	marketRegimeServiceListMarketRegimeModelsHandler := connect.NewUnaryHandler(
+		MarketRegimeServiceListMarketRegimeModelsProcedure,
+		svc.ListMarketRegimeModels,
+		connect.WithSchema(marketRegimeServiceMethods.ByName("ListMarketRegimeModels")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketRegimeServiceGetMarketRegimeModelHandler := connect.NewUnaryHandler(
+		MarketRegimeServiceGetMarketRegimeModelProcedure,
+		svc.GetMarketRegimeModel,
+		connect.WithSchema(marketRegimeServiceMethods.ByName("GetMarketRegimeModel")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketRegimeServiceCreateMarketRegimeModelHandler := connect.NewUnaryHandler(
+		MarketRegimeServiceCreateMarketRegimeModelProcedure,
+		svc.CreateMarketRegimeModel,
+		connect.WithSchema(marketRegimeServiceMethods.ByName("CreateMarketRegimeModel")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketRegimeServiceUpdateMarketRegimeModelConfigHandler := connect.NewUnaryHandler(
+		MarketRegimeServiceUpdateMarketRegimeModelConfigProcedure,
+		svc.UpdateMarketRegimeModelConfig,
+		connect.WithSchema(marketRegimeServiceMethods.ByName("UpdateMarketRegimeModelConfig")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketRegimeServiceActivateMarketRegimeModelHandler := connect.NewUnaryHandler(
+		MarketRegimeServiceActivateMarketRegimeModelProcedure,
+		svc.ActivateMarketRegimeModel,
+		connect.WithSchema(marketRegimeServiceMethods.ByName("ActivateMarketRegimeModel")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketRegimeServiceArchiveMarketRegimeModelHandler := connect.NewUnaryHandler(
+		MarketRegimeServiceArchiveMarketRegimeModelProcedure,
+		svc.ArchiveMarketRegimeModel,
+		connect.WithSchema(marketRegimeServiceMethods.ByName("ArchiveMarketRegimeModel")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketRegimeServiceRollbackMarketRegimeModelHandler := connect.NewUnaryHandler(
+		MarketRegimeServiceRollbackMarketRegimeModelProcedure,
+		svc.RollbackMarketRegimeModel,
+		connect.WithSchema(marketRegimeServiceMethods.ByName("RollbackMarketRegimeModel")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketRegimeServiceScanRegimeThresholdsHandler := connect.NewUnaryHandler(
+		MarketRegimeServiceScanRegimeThresholdsProcedure,
+		svc.ScanRegimeThresholds,
+		connect.WithSchema(marketRegimeServiceMethods.ByName("ScanRegimeThresholds")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketRegimeServiceDescribeMarketFeaturesHandler := connect.NewUnaryHandler(
+		MarketRegimeServiceDescribeMarketFeaturesProcedure,
+		svc.DescribeMarketFeatures,
+		connect.WithSchema(marketRegimeServiceMethods.ByName("DescribeMarketFeatures")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/antrader.MarketRegimeService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case MarketRegimeServiceDetectMarketRegimeProcedure:
 			marketRegimeServiceDetectMarketRegimeHandler.ServeHTTP(w, r)
 		case MarketRegimeServiceGetMarketRegimeProcedure:
 			marketRegimeServiceGetMarketRegimeHandler.ServeHTTP(w, r)
+		case MarketRegimeServiceListMarketRegimeModelsProcedure:
+			marketRegimeServiceListMarketRegimeModelsHandler.ServeHTTP(w, r)
+		case MarketRegimeServiceGetMarketRegimeModelProcedure:
+			marketRegimeServiceGetMarketRegimeModelHandler.ServeHTTP(w, r)
+		case MarketRegimeServiceCreateMarketRegimeModelProcedure:
+			marketRegimeServiceCreateMarketRegimeModelHandler.ServeHTTP(w, r)
+		case MarketRegimeServiceUpdateMarketRegimeModelConfigProcedure:
+			marketRegimeServiceUpdateMarketRegimeModelConfigHandler.ServeHTTP(w, r)
+		case MarketRegimeServiceActivateMarketRegimeModelProcedure:
+			marketRegimeServiceActivateMarketRegimeModelHandler.ServeHTTP(w, r)
+		case MarketRegimeServiceArchiveMarketRegimeModelProcedure:
+			marketRegimeServiceArchiveMarketRegimeModelHandler.ServeHTTP(w, r)
+		case MarketRegimeServiceRollbackMarketRegimeModelProcedure:
+			marketRegimeServiceRollbackMarketRegimeModelHandler.ServeHTTP(w, r)
+		case MarketRegimeServiceScanRegimeThresholdsProcedure:
+			marketRegimeServiceScanRegimeThresholdsHandler.ServeHTTP(w, r)
+		case MarketRegimeServiceDescribeMarketFeaturesProcedure:
+			marketRegimeServiceDescribeMarketFeaturesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -135,4 +368,40 @@ func (UnimplementedMarketRegimeServiceHandler) DetectMarketRegime(context.Contex
 
 func (UnimplementedMarketRegimeServiceHandler) GetMarketRegime(context.Context, *connect.Request[proto.GetMarketRegimeRequest]) (*connect.Response[proto.MarketRegime], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.MarketRegimeService.GetMarketRegime is not implemented"))
+}
+
+func (UnimplementedMarketRegimeServiceHandler) ListMarketRegimeModels(context.Context, *connect.Request[proto.ListMarketRegimeModelsRequest]) (*connect.Response[proto.ListMarketRegimeModelsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.MarketRegimeService.ListMarketRegimeModels is not implemented"))
+}
+
+func (UnimplementedMarketRegimeServiceHandler) GetMarketRegimeModel(context.Context, *connect.Request[proto.GetMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.MarketRegimeService.GetMarketRegimeModel is not implemented"))
+}
+
+func (UnimplementedMarketRegimeServiceHandler) CreateMarketRegimeModel(context.Context, *connect.Request[proto.CreateMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.MarketRegimeService.CreateMarketRegimeModel is not implemented"))
+}
+
+func (UnimplementedMarketRegimeServiceHandler) UpdateMarketRegimeModelConfig(context.Context, *connect.Request[proto.UpdateMarketRegimeModelConfigRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.MarketRegimeService.UpdateMarketRegimeModelConfig is not implemented"))
+}
+
+func (UnimplementedMarketRegimeServiceHandler) ActivateMarketRegimeModel(context.Context, *connect.Request[proto.ActivateMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.MarketRegimeService.ActivateMarketRegimeModel is not implemented"))
+}
+
+func (UnimplementedMarketRegimeServiceHandler) ArchiveMarketRegimeModel(context.Context, *connect.Request[proto.ArchiveMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.MarketRegimeService.ArchiveMarketRegimeModel is not implemented"))
+}
+
+func (UnimplementedMarketRegimeServiceHandler) RollbackMarketRegimeModel(context.Context, *connect.Request[proto.RollbackMarketRegimeModelRequest]) (*connect.Response[proto.MarketRegimeModel], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.MarketRegimeService.RollbackMarketRegimeModel is not implemented"))
+}
+
+func (UnimplementedMarketRegimeServiceHandler) ScanRegimeThresholds(context.Context, *connect.Request[proto.ScanRegimeThresholdsRequest]) (*connect.Response[proto.ScanRegimeThresholdsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.MarketRegimeService.ScanRegimeThresholds is not implemented"))
+}
+
+func (UnimplementedMarketRegimeServiceHandler) DescribeMarketFeatures(context.Context, *connect.Request[proto.DescribeMarketFeaturesRequest]) (*connect.Response[proto.DescribeMarketFeaturesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.MarketRegimeService.DescribeMarketFeatures is not implemented"))
 }

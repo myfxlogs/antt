@@ -1,6 +1,8 @@
 import asyncio
+import json
 import logging
 import os
+import re
 from datetime import datetime
 from typing import Dict, List, Optional
 
@@ -48,7 +50,14 @@ async def run_backtest(request: BacktestRequest):
             average_loss=m.average_loss,
         )
         ra = result.risk_assessment
-        risk_assessment = RiskAssessment(score=ra.score, level=ra.level, reasons=ra.reasons, warnings=ra.warnings, is_reliable=ra.is_reliable)
+        risk_assessment = RiskAssessment(
+            score=ra.score,
+            level=ra.level,
+            reasons=ra.reasons,
+            warnings=ra.warnings,
+            is_reliable=ra.is_reliable,
+            decisions=list(getattr(ra, "decisions", None) or []),
+        )
         _record_backtest_memory(request, m)
         trades_out = [
             BacktestTrade(
@@ -66,6 +75,17 @@ async def run_backtest(request: BacktestRequest):
             for t in (result.trades or [])
         ]
         return BacktestResponse(success=True, metrics=metrics, risk_assessment=risk_assessment, equity_curve=result.equity_curve, events=result.events, trades=trades_out)
+
+
+def _extract_parameters(code: str) -> dict:
+    """Extract the PARAMETERS dict injected by Go experiment worker."""
+    m = re.search(r'^PARAMETERS\s*=\s*(\{.*?\})\s*$', code, re.MULTILINE)
+    if m:
+        try:
+            return json.loads(m.group(1))
+        except json.JSONDecodeError:
+            pass
+    return {}
 
 
 def _to_ms(dt: datetime) -> int:
@@ -117,7 +137,7 @@ def _build_engine_request(req: BacktestRequest) -> EngineBacktestRequest:
         source="MT_LIVE",
         dataset_id=None,
         strategy_code=req.strategy_code,
-        strategy_params={},
+        strategy_params=_extract_parameters(req.strategy_code),
         cost_profile=cost,
         bars=bars,
         ticks=ticks or None,

@@ -1,5 +1,5 @@
-# 与 CI（Node 22）对齐；镜像源无 22 时可：`docker compose build --build-arg NODE_BUILD_IMAGE=docker.io/library/node:22-alpine frontend`
-ARG NODE_BUILD_IMAGE=hub.rat.dev/library/node:24.15-alpine
+# 与 CI（Node 22）对齐；compose 默认传入 docker.io；内网可 build-arg 覆盖为镜像站同步的 node:22-alpine。
+ARG NODE_BUILD_IMAGE=docker.io/library/node:22-alpine
 ARG NGINX_RUNTIME_IMAGE=docker.io/library/nginx:alpine
 FROM ${NODE_BUILD_IMAGE} AS builder
 
@@ -13,6 +13,8 @@ RUN npm ci --registry=https://registry.npmmirror.com
 COPY . .
 ARG VITE_MENU_MODE=simple
 ENV VITE_MENU_MODE=$VITE_MENU_MODE
+ARG VITE_DISABLED_FEATURES=
+ENV VITE_DISABLED_FEATURES=$VITE_DISABLED_FEATURES
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
 ARG VITE_STREAM_URL

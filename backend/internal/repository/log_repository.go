@@ -34,15 +34,15 @@ func (r *LogRepository) CreateConnectionLog(ctx context.Context, log *model.Acco
 }
 
 type ScheduleRunLogRow struct {
-	ID          uuid.UUID `db:"id"`
-	Kind        string    `db:"kind"`
-	Action      string    `db:"action"`
-	Status      string    `db:"status"`
-	DurationMs  int64     `db:"duration_ms"`
-	ErrorMessage string   `db:"error_message"`
-	SignalType  string    `db:"signal_type"`
-	SignalVolume float64  `db:"signal_volume"`
-	CreatedAt   time.Time `db:"created_at"`
+	ID           uuid.UUID `db:"id"`
+	Kind         string    `db:"kind"`
+	Action       string    `db:"action"`
+	Status       string    `db:"status"`
+	DurationMs   int64     `db:"duration_ms"`
+	ErrorMessage string    `db:"error_message"`
+	SignalType   string    `db:"signal_type"`
+	SignalVolume float64   `db:"signal_volume"`
+	CreatedAt    time.Time `db:"created_at"`
 }
 
 func (r *LogRepository) GetScheduleRunLogs(ctx context.Context, userID uuid.UUID, scheduleID uuid.UUID, page, pageSize int) ([]*ScheduleRunLogRow, int, error) {

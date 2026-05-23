@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -13,8 +14,8 @@ import (
 )
 
 var (
-	ErrTemplateNotFound    = errors.New("strategy template not found")
-	ErrTemplateIsSystem    = errors.New("system template cannot be modified or deleted")
+	ErrTemplateNotFound = errors.New("strategy template not found")
+	ErrTemplateIsSystem = errors.New("system template cannot be modified or deleted")
 )
 
 type StrategyTemplateRepository struct {
@@ -35,8 +36,8 @@ func (r *StrategyTemplateRepository) Create(ctx context.Context, template *model
 	query := `
 		INSERT INTO strategy_templates (
 			id, user_id, name, description, code, status, parameters,
-			i18n, is_public, is_system, tags, use_count, created_at, updated_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`
+			i18n, is_public, is_system, tags, strategy_type, use_count, created_at, updated_at
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`
 
 	now := time.Now()
 	if template.ID == uuid.Nil {
@@ -48,7 +49,7 @@ func (r *StrategyTemplateRepository) Create(ctx context.Context, template *model
 	_, err := r.db.ExecContext(ctx, query,
 		template.ID, template.UserID, template.Name, template.Description,
 		template.Code, template.Status, template.Parameters, template.I18n,
-		template.IsPublic, template.IsSystem, template.Tags,
+		template.IsPublic, template.IsSystem, template.Tags, template.StrategyType,
 		template.UseCount, template.CreatedAt, template.UpdatedAt,
 	)
 
@@ -68,10 +69,19 @@ func (r *StrategyTemplateRepository) GetByID(ctx context.Context, id uuid.UUID) 
 	return &template, nil
 }
 
-func (r *StrategyTemplateRepository) GetByUserID(ctx context.Context, userID uuid.UUID) ([]*model.StrategyTemplate, error) {
-	query := `SELECT * FROM strategy_templates WHERE user_id = $1 AND status <> $2 ORDER BY created_at DESC`
+func (r *StrategyTemplateRepository) GetByUserID(ctx context.Context, userID uuid.UUID, strategyType string) ([]*model.StrategyTemplate, error) {
+	st := strings.TrimSpace(strategyType)
 	var templates []*model.StrategyTemplate
-	err := r.db.SelectContext(ctx, &templates, query, userID, model.StrategyTemplateStatusCanceled)
+	var err error
+	if st != "" {
+		err = r.db.SelectContext(ctx, &templates,
+			`SELECT * FROM strategy_templates WHERE user_id = $1 AND status <> $2 AND strategy_type = $3 ORDER BY created_at DESC`,
+			userID, model.StrategyTemplateStatusCanceled, st)
+	} else {
+		err = r.db.SelectContext(ctx, &templates,
+			`SELECT * FROM strategy_templates WHERE user_id = $1 AND status <> $2 ORDER BY created_at DESC`,
+			userID, model.StrategyTemplateStatusCanceled)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -111,14 +121,14 @@ func (r *StrategyTemplateRepository) Update(ctx context.Context, template *model
 	query := `
 		UPDATE strategy_templates SET
 			name = $2, description = $3, code = $4, status = $5, parameters = $6,
-			i18n = $7, is_public = $8, tags = $9, updated_at = $10
+			i18n = $7, is_public = $8, tags = $9, strategy_type = $10, updated_at = $11
 		WHERE id = $1`
 
 	template.UpdatedAt = time.Now()
 
 	_, err := r.db.ExecContext(ctx, query,
 		template.ID, template.Name, template.Description, template.Code, template.Status,
-		template.Parameters, template.I18n, template.IsPublic, template.Tags, template.UpdatedAt,
+		template.Parameters, template.I18n, template.IsPublic, template.Tags, template.StrategyType, template.UpdatedAt,
 	)
 
 	return err

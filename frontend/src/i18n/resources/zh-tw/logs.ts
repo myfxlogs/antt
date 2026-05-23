@@ -31,6 +31,12 @@ const logs = {
     success: '成功',
     failed: '失敗',
     exampleSymbolPlaceholder: '例如: XAUUSD',
+    empty: {
+      noData: '目前條件下沒有日誌記錄',
+      noMatch: '沒有符合額外篩選的記錄，可嘗試清除篩選',
+      ctaBind: '前往綁定帳戶',
+      ctaReset: '重置篩選並重新整理',
+    },
   },
 } as const;
 

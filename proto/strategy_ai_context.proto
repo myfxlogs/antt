@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "research_factor.proto";
+import "research_signal.proto";
+import "research_model.proto";
+
+// ── Strategy AI context (consumed by strategy generator) ──
+
+message FactorCard {
+  string factor_id = 1;
+  string category = 2;
+  string formula = 3;
+  string horizon = 4;
+  FactorKind kind = 5;
+  string rationale = 6;
+}
+
+message SignalCard {
+  string signal_id = 1;
+  string base_factor_id = 2;
+  string rule = 3;
+  string horizon = 4;
+}
+
+message ModelCard {
+  string model_id = 1;
+  string version = 2;
+  ModelType type = 3;
+  repeated string feature_set = 4;
+  string performance_summary = 5;
+}
+
+message StrategyAIContext {
+  string instrument = 1;
+  string regime = 2;
+  repeated string indicators_whitelist = 3;
+  string account_json = 4;
+  string risk_budget_json = 5;
+  repeated FactorCard available_factors = 6;
+  repeated SignalCard available_signals = 7;
+  repeated ModelCard available_models = 8;
+  repeated string evaluation_metrics = 9;
+}
+
+// ── Assemble request ──
+message AssembleContextRequest {
+  string account_id = 1;
+  string symbol = 2;
+  string timeframe = 3;
+  string strategy_type = 4;
+}
+
+// ── Service ──
+service StrategyAIContextService {
+  rpc Assemble(AssembleContextRequest) returns (StrategyAIContext);
+}

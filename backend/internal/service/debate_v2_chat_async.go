@@ -33,6 +33,9 @@ func (s *DebateV2Service) PrepareChatJob(ctx context.Context, userID, sessionID 
 		return "", errors.New("chat is not allowed in the current step")
 	}
 
+	if err := s.ensureDebateJobQuota(userID); err != nil {
+		return "", err
+	}
 	if _, err := s.addV2Turn(ctx, sessionID, userID, "v2_user", "user", msg, v2TurnMeta{StepKey: stepKey, Kind: "reply"}); err != nil {
 		return "", err
 	}

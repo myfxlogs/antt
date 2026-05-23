@@ -23,10 +23,12 @@ export default function ErrorDetails(props: ErrorDetailsProps) {
   }, [detail, showOriginalDetail, translatedDetail]);
 
   useEffect(() => {
-    setDetailVisible(false);
-    setTranslatingDetail(false);
-    setTranslatedDetail('');
-    setShowOriginalDetail(false);
+    void Promise.resolve().then(() => {
+      setDetailVisible(false);
+      setTranslatingDetail(false);
+      setTranslatedDetail('');
+      setShowOriginalDetail(false);
+    });
   }, [detail]);
 
   if (!detail) return null;

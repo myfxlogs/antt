@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+// P2.5 统一风控解释（母方案 §10.3）。持久化时可将多条 RiskDecision 序列化进 JSON 字段。
+
+enum RiskDecisionSource {
+  RISK_DECISION_SOURCE_UNSPECIFIED = 0;
+  RISK_DECISION_SOURCE_TEMPLATE = 1;
+  RISK_DECISION_SOURCE_BACKTEST = 2;
+  RISK_DECISION_SOURCE_SCHEDULE = 3;
+  RISK_DECISION_SOURCE_MANUAL = 4;
+  RISK_DECISION_SOURCE_AUTO = 5;
+  RISK_DECISION_SOURCE_EXECUTION = 6;
+}
+
+enum RiskDecisionLevel {
+  RISK_DECISION_LEVEL_UNSPECIFIED = 0;
+  RISK_DECISION_LEVEL_INFO = 1;
+  RISK_DECISION_LEVEL_WARNING = 2;
+  RISK_DECISION_LEVEL_REJECT = 3;
+}
+
+message RiskDecision {
+  bool allowed = 1;
+  RiskDecisionSource source = 2;
+  string code = 3;
+  RiskDecisionLevel level = 4;
+  string message = 5;
+  optional string details_json = 6;
+  bool retryable = 7;
+  optional string suggested_action = 8;
+}

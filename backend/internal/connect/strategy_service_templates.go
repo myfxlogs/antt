@@ -47,7 +47,7 @@ func (s *StrategyService) ListTemplates(ctx context.Context, req *connect.Reques
 	if s.templateSvc == nil {
 		return connect.NewResponse(&v1.ListTemplatesResponse{Templates: []*v1.StrategyTemplate{}}), nil
 	}
-	items, err := s.templateSvc.GetTemplatesByUser(ctx, userID)
+	items, err := s.templateSvc.GetTemplatesByUser(ctx, userID, req.Msg.GetStrategyType())
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -152,6 +152,7 @@ func (s *StrategyService) UpdateTemplateDraft(ctx context.Context, req *connect.
 			return nil, connect.NewError(connect.CodeInvalidArgument, err)
 		}
 		tpl.Code = *req.Msg.Code
+		s.templateSvc.ApplyStrategyTypeFromCode(ctx, tpl)
 	}
 	if req.Msg.Tags != nil {
 		tpl.Tags = req.Msg.Tags
@@ -261,6 +262,7 @@ func (s *StrategyService) UpdateTemplate(ctx context.Context, req *connect.Reque
 			return nil, connect.NewError(connect.CodeInvalidArgument, err)
 		}
 		tpl.Code = *req.Msg.Code
+		s.templateSvc.ApplyStrategyTypeFromCode(ctx, tpl)
 	}
 	if req.Msg.IsPublic != nil {
 		tpl.IsPublic = *req.Msg.IsPublic
@@ -340,19 +342,20 @@ func convertTemplateToPB(t *model.StrategyTemplate) *v1.StrategyTemplate {
 		}
 	}
 	return &v1.StrategyTemplate{
-		Id:          t.ID.String(),
-		UserId:      t.UserID.String(),
-		Name:        t.Name,
-		Description: t.Description,
-		Code:        t.Code,
-		Parameters:  paramsOut,
-		IsPublic:    t.IsPublic,
-		IsSystem:    t.IsSystem,
-		Tags:        t.Tags,
-		UseCount:    int32(t.UseCount),
-		Status:      t.Status,
-		CreatedAt:   timestamppb.New(t.CreatedAt),
-		UpdatedAt:   timestamppb.New(t.UpdatedAt),
+		Id:           t.ID.String(),
+		UserId:       t.UserID.String(),
+		Name:         t.Name,
+		Description:  t.Description,
+		Code:         t.Code,
+		Parameters:   paramsOut,
+		IsPublic:     t.IsPublic,
+		IsSystem:     t.IsSystem,
+		Tags:         t.Tags,
+		UseCount:     int32(t.UseCount),
+		Status:       t.Status,
+		StrategyType: t.StrategyType,
+		CreatedAt:    timestamppb.New(t.CreatedAt),
+		UpdatedAt:    timestamppb.New(t.UpdatedAt),
 	}
 }
 

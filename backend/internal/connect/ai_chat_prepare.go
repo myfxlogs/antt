@@ -17,7 +17,7 @@ import (
 	"anttrader/internal/service"
 )
 
-// Tuning: see docs/AI对话体验与可靠性优化.md
+// Tuning: see docs/进行中/AI对话体验与可靠性优化.md
 const (
 	chatHistoryMaxMessages = 40
 	chatProviderDeadline   = 3 * time.Minute

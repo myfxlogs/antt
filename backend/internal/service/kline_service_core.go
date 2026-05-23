@@ -19,6 +19,7 @@ type KlineAccountRepo interface {
 type KlineRepo interface {
 	BatchCreate(ctx context.Context, klines []*model.KlineData) error
 	GetBySymbolAndTimeframe(ctx context.Context, symbol, timeframe string, from, to time.Time, limit int) ([]*model.KlineData, error)
+	GetDistinctSymbols(ctx context.Context) ([]string, error)
 }
 
 type KlineService struct {
@@ -145,8 +146,15 @@ func (s *KlineService) GetKlines(ctx context.Context, userID, accountID uuid.UUI
 	if s.fetchRemote != nil {
 		return s.fetchRemote(ctx, account, accountID, req)
 	}
+	var klines []*KlineResponse
+	var kerr error
 	if account.MTType == "MT4" {
-		return s.getKlinesMT4(ctx, account, accountID, req)
+		klines, kerr = s.getKlinesMT4(ctx, account, accountID, req)
+	} else {
+		klines, kerr = s.getKlinesMT5(ctx, account, accountID, req)
 	}
-	return s.getKlinesMT5(ctx, account, accountID, req)
+	if kerr != nil {
+		return nil, translateMTError(kerr)
+	}
+	return klines, nil
 }

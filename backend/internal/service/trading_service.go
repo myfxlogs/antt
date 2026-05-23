@@ -118,9 +118,9 @@ type OrderResponse struct {
 	Magic      int64   `json:"magic_number"`
 	OpenTime   string  `json:"open_time"`
 	// CloseTime is set for OrderClose results when the bridge exposes it (RFC3339).
-	CloseTime string `json:"close_time,omitempty"`
-	Profit    float64 `json:"profit"`
-	Swap      float64 `json:"swap,omitempty"`
+	CloseTime  string  `json:"close_time,omitempty"`
+	Profit     float64 `json:"profit"`
+	Swap       float64 `json:"swap,omitempty"`
 	Commission float64 `json:"commission,omitempty"`
 }
 
@@ -179,6 +179,40 @@ func (s *TradingService) getMT5Connection(accountID uuid.UUID) (*mt5client.MT5Co
 		return nil, errors.New("connection manager not available")
 	}
 	return s.connManager.GetMT5Connection(accountID)
+}
+
+// getMT4ConnectionOrReconnect 获取 MT4 连接，若失败则尝试重连一次。
+func (s *TradingService) getMT4ConnectionOrReconnect(ctx context.Context, accountID uuid.UUID, account *model.MTAccount) (*mt4client.MT4Connection, error) {
+	conn, err := s.getMT4Connection(accountID)
+	if err == nil {
+		return conn, nil
+	}
+	if connectErr := s.connManager.Connect(ctx, account); connectErr != nil {
+		logger.Error("MT4 reconnect failed", zap.String("account_id", accountID.String()), zap.Error(connectErr))
+		return nil, connectErr
+	}
+	conn, err = s.getMT4Connection(accountID)
+	if err != nil {
+		logger.Error("MT4 get connection after reconnect failed", zap.String("account_id", accountID.String()), zap.Error(err))
+	}
+	return conn, err
+}
+
+// getMT5ConnectionOrReconnect 获取 MT5 连接，若失败则尝试重连一次。
+func (s *TradingService) getMT5ConnectionOrReconnect(ctx context.Context, accountID uuid.UUID, account *model.MTAccount) (*mt5client.MT5Connection, error) {
+	conn, err := s.getMT5Connection(accountID)
+	if err == nil {
+		return conn, nil
+	}
+	if connectErr := s.connManager.Connect(ctx, account); connectErr != nil {
+		logger.Error("MT5 reconnect failed", zap.String("account_id", accountID.String()), zap.Error(connectErr))
+		return nil, connectErr
+	}
+	conn, err = s.getMT5Connection(accountID)
+	if err != nil {
+		logger.Error("MT5 get connection after reconnect failed", zap.String("account_id", accountID.String()), zap.Error(err))
+	}
+	return conn, err
 }
 
 func (s *TradingService) getAccountAndVerify(ctx context.Context, userID, accountID uuid.UUID) (*model.MTAccount, error) {

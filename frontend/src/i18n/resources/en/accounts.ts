@@ -61,6 +61,11 @@ const accounts = {
       bindSuccess: 'Account bound successfully',
       bindFailed: 'Failed to bind account',
     },
+    playbook: {
+      title: 'Before you bind',
+      body:
+        'Follow the steps: pick platform, search broker and server, then enter trading login and password (sent over HTTPS; stored securely on the server). After binding, manage connectivity and schedules from Accounts. Dismiss to hide per browser.',
+    },
   },
   empty: {
     title: 'No bound accounts',

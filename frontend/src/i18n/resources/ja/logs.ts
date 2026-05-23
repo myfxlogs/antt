@@ -38,6 +38,12 @@ const logs = {
       open: '建値',
       close: '決済値',
     },
+    empty: {
+      noData: '現在の条件ではログがありません',
+      noMatch: '追加フィルタに一致する行がありません。クリアしてみてください',
+      ctaBind: '口座を紐付け',
+      ctaReset: 'フィルタをリセットして再取得',
+    },
   },
 } as const;
 

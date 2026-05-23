@@ -66,7 +66,7 @@ export default function StrategyTemplateDialogs(props: Props) {
             {
               templateId: input.templateId,
               run: input.run,
-              enableAfterCreate: input.form?.enableAfterCreate ?? true,
+              enableAfterCreate: input.form?.enableAfterCreate ?? false,
               form: input.form,
               parameters: input.parameters,
             },

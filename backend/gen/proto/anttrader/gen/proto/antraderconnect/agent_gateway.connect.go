@@ -21,8 +21,8 @@ import (
 const _ = connect.IsAtLeastVersion1_13_0
 
 const (
-	// AgentServiceName is the fully-qualified name of the AgentService service.
-	AgentServiceName = "antrader.AgentService"
+	// AgentTokenServiceName is the fully-qualified name of the AgentTokenService service.
+	AgentTokenServiceName = "antrader.AgentTokenService"
 )
 
 // These constants are the fully-qualified names of the RPCs defined in this package. They're
@@ -33,193 +33,193 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// AgentServiceIssueAgentTokenProcedure is the fully-qualified name of the AgentService's
-	// IssueAgentToken RPC.
-	AgentServiceIssueAgentTokenProcedure = "/antrader.AgentService/IssueAgentToken"
-	// AgentServiceListAgentTokensProcedure is the fully-qualified name of the AgentService's
+	// AgentTokenServiceCreateAgentTokenProcedure is the fully-qualified name of the AgentTokenService's
+	// CreateAgentToken RPC.
+	AgentTokenServiceCreateAgentTokenProcedure = "/antrader.AgentTokenService/CreateAgentToken"
+	// AgentTokenServiceListAgentTokensProcedure is the fully-qualified name of the AgentTokenService's
 	// ListAgentTokens RPC.
-	AgentServiceListAgentTokensProcedure = "/antrader.AgentService/ListAgentTokens"
-	// AgentServiceRevokeAgentTokenProcedure is the fully-qualified name of the AgentService's
+	AgentTokenServiceListAgentTokensProcedure = "/antrader.AgentTokenService/ListAgentTokens"
+	// AgentTokenServiceRevokeAgentTokenProcedure is the fully-qualified name of the AgentTokenService's
 	// RevokeAgentToken RPC.
-	AgentServiceRevokeAgentTokenProcedure = "/antrader.AgentService/RevokeAgentToken"
-	// AgentServiceListAgentAuditProcedure is the fully-qualified name of the AgentService's
-	// ListAgentAudit RPC.
-	AgentServiceListAgentAuditProcedure = "/antrader.AgentService/ListAgentAudit"
-	// AgentServiceGetAgentCapabilitiesProcedure is the fully-qualified name of the AgentService's
-	// GetAgentCapabilities RPC.
-	AgentServiceGetAgentCapabilitiesProcedure = "/antrader.AgentService/GetAgentCapabilities"
+	AgentTokenServiceRevokeAgentTokenProcedure = "/antrader.AgentTokenService/RevokeAgentToken"
+	// AgentTokenServiceListAgentAuditLogsProcedure is the fully-qualified name of the
+	// AgentTokenService's ListAgentAuditLogs RPC.
+	AgentTokenServiceListAgentAuditLogsProcedure = "/antrader.AgentTokenService/ListAgentAuditLogs"
+	// AgentTokenServiceGetAgentCapabilitiesProcedure is the fully-qualified name of the
+	// AgentTokenService's GetAgentCapabilities RPC.
+	AgentTokenServiceGetAgentCapabilitiesProcedure = "/antrader.AgentTokenService/GetAgentCapabilities"
 )
 
-// AgentServiceClient is a client for the antrader.AgentService service.
-type AgentServiceClient interface {
-	IssueAgentToken(context.Context, *connect.Request[proto.IssueAgentTokenRequest]) (*connect.Response[proto.IssueAgentTokenResponse], error)
+// AgentTokenServiceClient is a client for the antrader.AgentTokenService service.
+type AgentTokenServiceClient interface {
+	CreateAgentToken(context.Context, *connect.Request[proto.CreateAgentTokenRequest]) (*connect.Response[proto.CreateAgentTokenResponse], error)
 	ListAgentTokens(context.Context, *connect.Request[proto.ListAgentTokensRequest]) (*connect.Response[proto.ListAgentTokensResponse], error)
 	RevokeAgentToken(context.Context, *connect.Request[proto.RevokeAgentTokenRequest]) (*connect.Response[proto.AgentToken], error)
-	ListAgentAudit(context.Context, *connect.Request[proto.ListAgentAuditRequest]) (*connect.Response[proto.ListAgentAuditResponse], error)
+	ListAgentAuditLogs(context.Context, *connect.Request[proto.ListAgentAuditLogsRequest]) (*connect.Response[proto.ListAgentAuditLogsResponse], error)
 	GetAgentCapabilities(context.Context, *connect.Request[proto.GetAgentCapabilitiesRequest]) (*connect.Response[proto.AgentCapabilities], error)
 }
 
-// NewAgentServiceClient constructs a client for the antrader.AgentService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
+// NewAgentTokenServiceClient constructs a client for the antrader.AgentTokenService service. By
+// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
+// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
+// connect.WithGRPC() or connect.WithGRPCWeb() options.
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewAgentServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AgentServiceClient {
+func NewAgentTokenServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AgentTokenServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	agentServiceMethods := proto.File_agent_gateway_proto.Services().ByName("AgentService").Methods()
-	return &agentServiceClient{
-		issueAgentToken: connect.NewClient[proto.IssueAgentTokenRequest, proto.IssueAgentTokenResponse](
+	agentTokenServiceMethods := proto.File_agent_gateway_proto.Services().ByName("AgentTokenService").Methods()
+	return &agentTokenServiceClient{
+		createAgentToken: connect.NewClient[proto.CreateAgentTokenRequest, proto.CreateAgentTokenResponse](
 			httpClient,
-			baseURL+AgentServiceIssueAgentTokenProcedure,
-			connect.WithSchema(agentServiceMethods.ByName("IssueAgentToken")),
+			baseURL+AgentTokenServiceCreateAgentTokenProcedure,
+			connect.WithSchema(agentTokenServiceMethods.ByName("CreateAgentToken")),
 			connect.WithClientOptions(opts...),
 		),
 		listAgentTokens: connect.NewClient[proto.ListAgentTokensRequest, proto.ListAgentTokensResponse](
 			httpClient,
-			baseURL+AgentServiceListAgentTokensProcedure,
-			connect.WithSchema(agentServiceMethods.ByName("ListAgentTokens")),
+			baseURL+AgentTokenServiceListAgentTokensProcedure,
+			connect.WithSchema(agentTokenServiceMethods.ByName("ListAgentTokens")),
 			connect.WithClientOptions(opts...),
 		),
 		revokeAgentToken: connect.NewClient[proto.RevokeAgentTokenRequest, proto.AgentToken](
 			httpClient,
-			baseURL+AgentServiceRevokeAgentTokenProcedure,
-			connect.WithSchema(agentServiceMethods.ByName("RevokeAgentToken")),
+			baseURL+AgentTokenServiceRevokeAgentTokenProcedure,
+			connect.WithSchema(agentTokenServiceMethods.ByName("RevokeAgentToken")),
 			connect.WithClientOptions(opts...),
 		),
-		listAgentAudit: connect.NewClient[proto.ListAgentAuditRequest, proto.ListAgentAuditResponse](
+		listAgentAuditLogs: connect.NewClient[proto.ListAgentAuditLogsRequest, proto.ListAgentAuditLogsResponse](
 			httpClient,
-			baseURL+AgentServiceListAgentAuditProcedure,
-			connect.WithSchema(agentServiceMethods.ByName("ListAgentAudit")),
+			baseURL+AgentTokenServiceListAgentAuditLogsProcedure,
+			connect.WithSchema(agentTokenServiceMethods.ByName("ListAgentAuditLogs")),
 			connect.WithClientOptions(opts...),
 		),
 		getAgentCapabilities: connect.NewClient[proto.GetAgentCapabilitiesRequest, proto.AgentCapabilities](
 			httpClient,
-			baseURL+AgentServiceGetAgentCapabilitiesProcedure,
-			connect.WithSchema(agentServiceMethods.ByName("GetAgentCapabilities")),
+			baseURL+AgentTokenServiceGetAgentCapabilitiesProcedure,
+			connect.WithSchema(agentTokenServiceMethods.ByName("GetAgentCapabilities")),
 			connect.WithClientOptions(opts...),
 		),
 	}
 }
 
-// agentServiceClient implements AgentServiceClient.
-type agentServiceClient struct {
-	issueAgentToken      *connect.Client[proto.IssueAgentTokenRequest, proto.IssueAgentTokenResponse]
+// agentTokenServiceClient implements AgentTokenServiceClient.
+type agentTokenServiceClient struct {
+	createAgentToken     *connect.Client[proto.CreateAgentTokenRequest, proto.CreateAgentTokenResponse]
 	listAgentTokens      *connect.Client[proto.ListAgentTokensRequest, proto.ListAgentTokensResponse]
 	revokeAgentToken     *connect.Client[proto.RevokeAgentTokenRequest, proto.AgentToken]
-	listAgentAudit       *connect.Client[proto.ListAgentAuditRequest, proto.ListAgentAuditResponse]
+	listAgentAuditLogs   *connect.Client[proto.ListAgentAuditLogsRequest, proto.ListAgentAuditLogsResponse]
 	getAgentCapabilities *connect.Client[proto.GetAgentCapabilitiesRequest, proto.AgentCapabilities]
 }
 
-// IssueAgentToken calls antrader.AgentService.IssueAgentToken.
-func (c *agentServiceClient) IssueAgentToken(ctx context.Context, req *connect.Request[proto.IssueAgentTokenRequest]) (*connect.Response[proto.IssueAgentTokenResponse], error) {
-	return c.issueAgentToken.CallUnary(ctx, req)
+// CreateAgentToken calls antrader.AgentTokenService.CreateAgentToken.
+func (c *agentTokenServiceClient) CreateAgentToken(ctx context.Context, req *connect.Request[proto.CreateAgentTokenRequest]) (*connect.Response[proto.CreateAgentTokenResponse], error) {
+	return c.createAgentToken.CallUnary(ctx, req)
 }
 
-// ListAgentTokens calls antrader.AgentService.ListAgentTokens.
-func (c *agentServiceClient) ListAgentTokens(ctx context.Context, req *connect.Request[proto.ListAgentTokensRequest]) (*connect.Response[proto.ListAgentTokensResponse], error) {
+// ListAgentTokens calls antrader.AgentTokenService.ListAgentTokens.
+func (c *agentTokenServiceClient) ListAgentTokens(ctx context.Context, req *connect.Request[proto.ListAgentTokensRequest]) (*connect.Response[proto.ListAgentTokensResponse], error) {
 	return c.listAgentTokens.CallUnary(ctx, req)
 }
 
-// RevokeAgentToken calls antrader.AgentService.RevokeAgentToken.
-func (c *agentServiceClient) RevokeAgentToken(ctx context.Context, req *connect.Request[proto.RevokeAgentTokenRequest]) (*connect.Response[proto.AgentToken], error) {
+// RevokeAgentToken calls antrader.AgentTokenService.RevokeAgentToken.
+func (c *agentTokenServiceClient) RevokeAgentToken(ctx context.Context, req *connect.Request[proto.RevokeAgentTokenRequest]) (*connect.Response[proto.AgentToken], error) {
 	return c.revokeAgentToken.CallUnary(ctx, req)
 }
 
-// ListAgentAudit calls antrader.AgentService.ListAgentAudit.
-func (c *agentServiceClient) ListAgentAudit(ctx context.Context, req *connect.Request[proto.ListAgentAuditRequest]) (*connect.Response[proto.ListAgentAuditResponse], error) {
-	return c.listAgentAudit.CallUnary(ctx, req)
+// ListAgentAuditLogs calls antrader.AgentTokenService.ListAgentAuditLogs.
+func (c *agentTokenServiceClient) ListAgentAuditLogs(ctx context.Context, req *connect.Request[proto.ListAgentAuditLogsRequest]) (*connect.Response[proto.ListAgentAuditLogsResponse], error) {
+	return c.listAgentAuditLogs.CallUnary(ctx, req)
 }
 
-// GetAgentCapabilities calls antrader.AgentService.GetAgentCapabilities.
-func (c *agentServiceClient) GetAgentCapabilities(ctx context.Context, req *connect.Request[proto.GetAgentCapabilitiesRequest]) (*connect.Response[proto.AgentCapabilities], error) {
+// GetAgentCapabilities calls antrader.AgentTokenService.GetAgentCapabilities.
+func (c *agentTokenServiceClient) GetAgentCapabilities(ctx context.Context, req *connect.Request[proto.GetAgentCapabilitiesRequest]) (*connect.Response[proto.AgentCapabilities], error) {
 	return c.getAgentCapabilities.CallUnary(ctx, req)
 }
 
-// AgentServiceHandler is an implementation of the antrader.AgentService service.
-type AgentServiceHandler interface {
-	IssueAgentToken(context.Context, *connect.Request[proto.IssueAgentTokenRequest]) (*connect.Response[proto.IssueAgentTokenResponse], error)
+// AgentTokenServiceHandler is an implementation of the antrader.AgentTokenService service.
+type AgentTokenServiceHandler interface {
+	CreateAgentToken(context.Context, *connect.Request[proto.CreateAgentTokenRequest]) (*connect.Response[proto.CreateAgentTokenResponse], error)
 	ListAgentTokens(context.Context, *connect.Request[proto.ListAgentTokensRequest]) (*connect.Response[proto.ListAgentTokensResponse], error)
 	RevokeAgentToken(context.Context, *connect.Request[proto.RevokeAgentTokenRequest]) (*connect.Response[proto.AgentToken], error)
-	ListAgentAudit(context.Context, *connect.Request[proto.ListAgentAuditRequest]) (*connect.Response[proto.ListAgentAuditResponse], error)
+	ListAgentAuditLogs(context.Context, *connect.Request[proto.ListAgentAuditLogsRequest]) (*connect.Response[proto.ListAgentAuditLogsResponse], error)
 	GetAgentCapabilities(context.Context, *connect.Request[proto.GetAgentCapabilitiesRequest]) (*connect.Response[proto.AgentCapabilities], error)
 }
 
-// NewAgentServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
+// NewAgentTokenServiceHandler builds an HTTP handler from the service implementation. It returns
+// the path on which to mount the handler and the handler itself.
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewAgentServiceHandler(svc AgentServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	agentServiceMethods := proto.File_agent_gateway_proto.Services().ByName("AgentService").Methods()
-	agentServiceIssueAgentTokenHandler := connect.NewUnaryHandler(
-		AgentServiceIssueAgentTokenProcedure,
-		svc.IssueAgentToken,
-		connect.WithSchema(agentServiceMethods.ByName("IssueAgentToken")),
+func NewAgentTokenServiceHandler(svc AgentTokenServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	agentTokenServiceMethods := proto.File_agent_gateway_proto.Services().ByName("AgentTokenService").Methods()
+	agentTokenServiceCreateAgentTokenHandler := connect.NewUnaryHandler(
+		AgentTokenServiceCreateAgentTokenProcedure,
+		svc.CreateAgentToken,
+		connect.WithSchema(agentTokenServiceMethods.ByName("CreateAgentToken")),
 		connect.WithHandlerOptions(opts...),
 	)
-	agentServiceListAgentTokensHandler := connect.NewUnaryHandler(
-		AgentServiceListAgentTokensProcedure,
+	agentTokenServiceListAgentTokensHandler := connect.NewUnaryHandler(
+		AgentTokenServiceListAgentTokensProcedure,
 		svc.ListAgentTokens,
-		connect.WithSchema(agentServiceMethods.ByName("ListAgentTokens")),
+		connect.WithSchema(agentTokenServiceMethods.ByName("ListAgentTokens")),
 		connect.WithHandlerOptions(opts...),
 	)
-	agentServiceRevokeAgentTokenHandler := connect.NewUnaryHandler(
-		AgentServiceRevokeAgentTokenProcedure,
+	agentTokenServiceRevokeAgentTokenHandler := connect.NewUnaryHandler(
+		AgentTokenServiceRevokeAgentTokenProcedure,
 		svc.RevokeAgentToken,
-		connect.WithSchema(agentServiceMethods.ByName("RevokeAgentToken")),
+		connect.WithSchema(agentTokenServiceMethods.ByName("RevokeAgentToken")),
 		connect.WithHandlerOptions(opts...),
 	)
-	agentServiceListAgentAuditHandler := connect.NewUnaryHandler(
-		AgentServiceListAgentAuditProcedure,
-		svc.ListAgentAudit,
-		connect.WithSchema(agentServiceMethods.ByName("ListAgentAudit")),
+	agentTokenServiceListAgentAuditLogsHandler := connect.NewUnaryHandler(
+		AgentTokenServiceListAgentAuditLogsProcedure,
+		svc.ListAgentAuditLogs,
+		connect.WithSchema(agentTokenServiceMethods.ByName("ListAgentAuditLogs")),
 		connect.WithHandlerOptions(opts...),
 	)
-	agentServiceGetAgentCapabilitiesHandler := connect.NewUnaryHandler(
-		AgentServiceGetAgentCapabilitiesProcedure,
+	agentTokenServiceGetAgentCapabilitiesHandler := connect.NewUnaryHandler(
+		AgentTokenServiceGetAgentCapabilitiesProcedure,
 		svc.GetAgentCapabilities,
-		connect.WithSchema(agentServiceMethods.ByName("GetAgentCapabilities")),
+		connect.WithSchema(agentTokenServiceMethods.ByName("GetAgentCapabilities")),
 		connect.WithHandlerOptions(opts...),
 	)
-	return "/antrader.AgentService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return "/antrader.AgentTokenService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case AgentServiceIssueAgentTokenProcedure:
-			agentServiceIssueAgentTokenHandler.ServeHTTP(w, r)
-		case AgentServiceListAgentTokensProcedure:
-			agentServiceListAgentTokensHandler.ServeHTTP(w, r)
-		case AgentServiceRevokeAgentTokenProcedure:
-			agentServiceRevokeAgentTokenHandler.ServeHTTP(w, r)
-		case AgentServiceListAgentAuditProcedure:
-			agentServiceListAgentAuditHandler.ServeHTTP(w, r)
-		case AgentServiceGetAgentCapabilitiesProcedure:
-			agentServiceGetAgentCapabilitiesHandler.ServeHTTP(w, r)
+		case AgentTokenServiceCreateAgentTokenProcedure:
+			agentTokenServiceCreateAgentTokenHandler.ServeHTTP(w, r)
+		case AgentTokenServiceListAgentTokensProcedure:
+			agentTokenServiceListAgentTokensHandler.ServeHTTP(w, r)
+		case AgentTokenServiceRevokeAgentTokenProcedure:
+			agentTokenServiceRevokeAgentTokenHandler.ServeHTTP(w, r)
+		case AgentTokenServiceListAgentAuditLogsProcedure:
+			agentTokenServiceListAgentAuditLogsHandler.ServeHTTP(w, r)
+		case AgentTokenServiceGetAgentCapabilitiesProcedure:
+			agentTokenServiceGetAgentCapabilitiesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
 	})
 }
 
-// UnimplementedAgentServiceHandler returns CodeUnimplemented from all methods.
-type UnimplementedAgentServiceHandler struct{}
+// UnimplementedAgentTokenServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedAgentTokenServiceHandler struct{}
 
-func (UnimplementedAgentServiceHandler) IssueAgentToken(context.Context, *connect.Request[proto.IssueAgentTokenRequest]) (*connect.Response[proto.IssueAgentTokenResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.AgentService.IssueAgentToken is not implemented"))
+func (UnimplementedAgentTokenServiceHandler) CreateAgentToken(context.Context, *connect.Request[proto.CreateAgentTokenRequest]) (*connect.Response[proto.CreateAgentTokenResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.AgentTokenService.CreateAgentToken is not implemented"))
 }
 
-func (UnimplementedAgentServiceHandler) ListAgentTokens(context.Context, *connect.Request[proto.ListAgentTokensRequest]) (*connect.Response[proto.ListAgentTokensResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.AgentService.ListAgentTokens is not implemented"))
+func (UnimplementedAgentTokenServiceHandler) ListAgentTokens(context.Context, *connect.Request[proto.ListAgentTokensRequest]) (*connect.Response[proto.ListAgentTokensResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.AgentTokenService.ListAgentTokens is not implemented"))
 }
 
-func (UnimplementedAgentServiceHandler) RevokeAgentToken(context.Context, *connect.Request[proto.RevokeAgentTokenRequest]) (*connect.Response[proto.AgentToken], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.AgentService.RevokeAgentToken is not implemented"))
+func (UnimplementedAgentTokenServiceHandler) RevokeAgentToken(context.Context, *connect.Request[proto.RevokeAgentTokenRequest]) (*connect.Response[proto.AgentToken], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.AgentTokenService.RevokeAgentToken is not implemented"))
 }
 
-func (UnimplementedAgentServiceHandler) ListAgentAudit(context.Context, *connect.Request[proto.ListAgentAuditRequest]) (*connect.Response[proto.ListAgentAuditResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.AgentService.ListAgentAudit is not implemented"))
+func (UnimplementedAgentTokenServiceHandler) ListAgentAuditLogs(context.Context, *connect.Request[proto.ListAgentAuditLogsRequest]) (*connect.Response[proto.ListAgentAuditLogsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.AgentTokenService.ListAgentAuditLogs is not implemented"))
 }
 
-func (UnimplementedAgentServiceHandler) GetAgentCapabilities(context.Context, *connect.Request[proto.GetAgentCapabilitiesRequest]) (*connect.Response[proto.AgentCapabilities], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.AgentService.GetAgentCapabilities is not implemented"))
+func (UnimplementedAgentTokenServiceHandler) GetAgentCapabilities(context.Context, *connect.Request[proto.GetAgentCapabilitiesRequest]) (*connect.Response[proto.AgentCapabilities], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("antrader.AgentTokenService.GetAgentCapabilities is not implemented"))
 }

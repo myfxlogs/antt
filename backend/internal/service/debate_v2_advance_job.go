@@ -11,6 +11,12 @@ import (
 	"github.com/google/uuid"
 )
 
+// Sentinel errors used by connect layer for proper error classification.
+var (
+	ErrJobNotFound = errors.New("job not found")
+	ErrForbidden   = errors.New("forbidden")
+)
+
 // debateV2JobHub tracks in-process LLM jobs (advance kickoff/code-gen, or chat replies).
 // Events are JSON lines pushed to SSE subscribers (see server SSE handler).
 type debateV2JobHub struct {
@@ -153,10 +159,10 @@ func (h *debateV2JobHub) setPhase(jobID, phase, msg string) {
 func (h *debateV2JobHub) get(jobID string, userID uuid.UUID) (phase, msg, sessionID string, err error) {
 	j := h.job(jobID)
 	if j == nil {
-		return "", "", "", errors.New("job not found")
+		return "", "", "", ErrJobNotFound
 	}
 	if j.userID != userID {
-		return "", "", "", errors.New("forbidden")
+		return "", "", "", ErrForbidden
 	}
 	j.stateMu.Lock()
 	phase, msg = j.phase, j.message
@@ -167,10 +173,10 @@ func (h *debateV2JobHub) get(jobID string, userID uuid.UUID) (phase, msg, sessio
 func (h *debateV2JobHub) subscribe(jobID string, userID uuid.UUID) (<-chan string, func(), error) {
 	j := h.job(jobID)
 	if j == nil {
-		return nil, nil, errors.New("job not found")
+		return nil, nil, ErrJobNotFound
 	}
 	if j.userID != userID {
-		return nil, nil, errors.New("forbidden")
+		return nil, nil, ErrForbidden
 	}
 	ch := make(chan string, 4096)
 	j.subsMu.Lock()
@@ -229,6 +235,28 @@ func (h *debateV2JobHub) subscribe(jobID string, userID uuid.UUID) (<-chan strin
 
 func (h *debateV2JobHub) scheduleRemove(jobID string, after time.Duration) {
 	time.AfterFunc(after, func() { h.remove(jobID) })
+}
+
+// countActiveJobsForUser returns how many jobs for this user are queued or running.
+func (h *debateV2JobHub) countActiveJobsForUser(userID uuid.UUID) int {
+	if h == nil {
+		return 0
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	n := 0
+	for _, j := range h.jobs {
+		if j == nil || j.userID != userID {
+			continue
+		}
+		j.stateMu.Lock()
+		p := j.phase
+		j.stateMu.Unlock()
+		if p == "queued" || p == "running" {
+			n++
+		}
+	}
+	return n
 }
 
 func (h *debateV2JobHub) remove(jobID string) {

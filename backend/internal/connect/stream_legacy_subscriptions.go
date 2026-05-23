@@ -1,17 +1,17 @@
 package connect
 
 import (
-"context"
-"errors"
-"fmt"
+	"context"
+	"errors"
+	"fmt"
 
-"connectrpc.com/connect"
-"github.com/google/uuid"
+	"connectrpc.com/connect"
+	"github.com/google/uuid"
 
-v1 "anttrader/gen/proto"
-"anttrader/pkg/logger"
+	v1 "anttrader/gen/proto"
+	"anttrader/pkg/logger"
 
-"go.uber.org/zap"
+	"go.uber.org/zap"
 )
 
 // CloseDisabledAccountStream 关闭已禁用账户的流
@@ -38,15 +38,15 @@ func (s *StreamService) SubscribeQuotes(ctx context.Context, req *connect.Reques
 	}
 
 	subscriber := &StreamSubscriber{
-		ID:        uuid.New().String(),
-		AccountID: accountIDStr,
-		UserID:    userID.String(),
-		EventCh:   make(chan *v1.StreamEvent, 100),
-		QuoteCh:   make(chan *v1.Quote, 100),
-		OrderCh:   make(chan *v1.OrderUpdateEvent, 100),
-		ProfitCh:  make(chan *v1.ProfitUpdateEvent, 1),
-		Cancel:    nil,
-		Symbols:   req.Msg.GetSymbols(),
+		ID:          uuid.New().String(),
+		AccountID:   accountIDStr,
+		UserID:      userID.String(),
+		EventCh:     make(chan *v1.StreamEvent, 100),
+		QuoteCh:     make(chan *v1.Quote, 100),
+		OrderCh:     make(chan *v1.OrderUpdateEvent, 100),
+		ProfitCh:    make(chan *v1.ProfitUpdateEvent, 1),
+		Cancel:      nil,
+		Symbols:     req.Msg.GetSymbols(),
 		NeedsProfit: true,
 		NeedsOrder:  false,
 	}

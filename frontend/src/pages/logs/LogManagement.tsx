@@ -1,24 +1,37 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Table, Card, Form, DatePicker, Select, Button, Tag, Tabs, Space, Input } from 'antd';
+import { useCallback, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Alert, Table, Card, Form, DatePicker, Select, Button, Tag, Tabs, Space, Input, Empty } from 'antd';
+import { usePageQuery } from '@/hooks/usePageQuery';
 import { accountApi } from '@/client/account';
 import { logApi } from '@/client/log';
 import type { ConnectionLog } from '@/gen/log_connection_pb';
 import { getDeviceLocale, getDeviceTimeZone } from '@/utils/date';
 import { getErrorMessage } from '@/utils/error';
-import { showError } from '@/utils/message';
 import { useTranslation } from 'react-i18next';
 
 const { RangePicker } = DatePicker;
 
 export default function LogManagement() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('connection');
-  const [loading, setLoading] = useState(false);
-  const [logs, setLogs] = useState<any[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [accounts, setAccounts] = useState<any[]>([]);
+  /** 与服务端分页、筛选一致的一次请求快照（避免 setPage 与 fetch 竞态） */
+  const [logListReq, setLogListReq] = useState<{
+    page: number;
+    pageSize: number;
+    filters: Record<string, string>;
+  }>({ page: 1, pageSize: 20, filters: {} });
+  const { page, pageSize, filters: serverFilters } = logListReq;
+  const loadAccounts = useCallback(
+    () => accountApi.list().then((accs: any) => (Array.isArray(accs) ? accs : [])),
+    [],
+  );
+  const {
+    data: accounts = [],
+    loading: accountsLoading,
+    error: accountsError,
+    refetch: refetchAccounts,
+  } = usePageQuery(loadAccounts);
   const [opRiskCode, setOpRiskCode] = useState('');
   const [opRequestId, setOpRequestId] = useState('');
   const [opTriggerSource, setOpTriggerSource] = useState('');
@@ -75,83 +88,62 @@ export default function LogManagement() {
     return d.toLocaleString(locale, { timeZone, hour12: false });
   };
 
-  const fetchLogs = useCallback(async (filters?: any) => {
-    setLoading(true);
-    try {
-      let result: any;
-      
-      switch (activeTab) {
-        case 'connection':
-          result = await logApi.getConnectionLogs({
-            page,
-            pageSize,
-            ...filters,
-          });
-          setLogs(result.logs);
-          setTotal(result.total);
-          break;
-        case 'execution':
-          result = await logApi.getExecutionLogs({
-            page,
-            pageSize,
-            ...filters,
-          });
-          setLogs(result.logs);
-          setTotal(result.total);
-          break;
-        case 'orders':
-          result = await logApi.getOrderHistory({
-            page,
-            pageSize,
-            ...filters,
-          });
-          setLogs(result.orders);
-          setTotal(result.total);
-          break;
-        case 'operations':
-          result = await logApi.getOperationLogs({
-            page,
-            pageSize,
-            ...filters,
-          });
-          setLogs(result.logs);
-          setTotal(result.total);
-          break;
-      }
-    } catch (error) {
-      showError(getErrorMessage(error, '加载日志失败'));
-    } finally {
-      setLoading(false);
+  const buildFiltersFromForm = () => {
+    const values = form.getFieldsValue();
+    const next: Record<string, string> = {};
+    if (values.dateRange?.[0] && values.dateRange?.[1]) {
+      next.startDate = values.dateRange[0].format('YYYY-MM-DD');
+      next.endDate = values.dateRange[1].format('YYYY-MM-DD');
     }
-  }, [activeTab, page, pageSize]);
+    if (values.status) next.status = values.status;
+    if (values.symbol) next.symbol = values.symbol;
+    if (values.accountId) next.accountId = values.accountId;
+    if (values.module) next.module = values.module;
+    if (values.action) next.action = values.action;
+    return next;
+  };
 
-  useEffect(() => {
-    accountApi
-      .list()
-      .then((accs: any) => setAccounts(Array.isArray(accs) ? accs : []))
-      .catch(() => setAccounts([]));
-  }, []);
+  const loadLogs = useCallback(() => {
+    const q = { page, pageSize, ...serverFilters };
+    switch (activeTab) {
+      case 'connection':
+        return logApi.getConnectionLogs(q).then((result) => ({
+          rows: result.logs,
+          total: result.total,
+        }));
+      case 'execution':
+        return logApi.getExecutionLogs(q).then((result) => ({
+          rows: result.logs,
+          total: result.total,
+        }));
+      case 'orders':
+        return logApi.getOrderHistory(q).then((result) => ({
+          rows: result.orders,
+          total: result.total,
+        }));
+      case 'operations':
+        return logApi.getOperationLogs(q).then((result) => ({
+          rows: result.logs,
+          total: result.total,
+        }));
+      default:
+        return Promise.resolve({ rows: [] as any[], total: 0 });
+    }
+  }, [activeTab, page, pageSize, serverFilters]);
 
-  useEffect(() => {
-    fetchLogs();
-  }, [fetchLogs]);
+  const {
+    data: logData,
+    loading: logsLoading,
+    error: logsError,
+    refetch: refetchLogs,
+  } = usePageQuery(loadLogs);
+
+  const logs = useMemo(() => logData?.rows ?? [], [logData]);
+  const total = logData?.total ?? 0;
 
   const handleSearch = () => {
-    const values = form.getFieldsValue();
-    const filters: any = {};
-    
-    if (values.dateRange) {
-      filters.startDate = values.dateRange[0].format('YYYY-MM-DD');
-      filters.endDate = values.dateRange[1].format('YYYY-MM-DD');
-    }
-    if (values.status) filters.status = values.status;
-    if (values.symbol) filters.symbol = values.symbol;
-    if (values.accountId) filters.accountId = values.accountId;
-    if (values.module) filters.module = values.module;
-    if (values.action) filters.action = values.action;
-    
-    setPage(1);
-    fetchLogs(filters);
+    const filters = buildFiltersFromForm();
+    setLogListReq((prev) => ({ ...prev, page: 1, filters }));
   };
 
   const handleReset = () => {
@@ -160,8 +152,7 @@ export default function LogManagement() {
     setOpRequestId('');
     setOpTriggerSource('');
     setOpResult('');
-    setPage(1);
-    fetchLogs();
+    setLogListReq({ page: 1, pageSize: 20, filters: {} });
   };
 
   const getStatusTag = (status?: string) => {
@@ -336,12 +327,41 @@ export default function LogManagement() {
     });
   }, [activeTab, logs, opRiskCode, opRequestId, opTriggerSource, opResult]);
 
+  const hasOpClientFilters = Boolean(
+    opRiskCode.trim() || opRequestId.trim() || opTriggerSource.trim() || opResult.trim(),
+  );
+
   const tabItems = [
     { key: 'connection', label: t('logs.connectionLogs') },
     { key: 'execution', label: t('logs.executionLogs') },
     { key: 'orders', label: t('logs.orderHistory') },
     { key: 'operations', label: t('logs.operationLogs') },
   ];
+
+  const tableLocale =
+    !logsLoading && filteredLogs.length === 0
+      ? {
+          emptyText: (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description={
+                activeTab === 'operations' && hasOpClientFilters
+                  ? t('logs.empty.noMatch')
+                  : t('logs.empty.noData')
+              }
+            >
+              <Space wrap>
+                {activeTab === 'connection' && (
+                  <Button type="primary" onClick={() => navigate('/accounts/bind')}>
+                    {t('logs.empty.ctaBind')}
+                  </Button>
+                )}
+                <Button onClick={() => handleReset()}>{t('logs.empty.ctaReset')}</Button>
+              </Space>
+            </Empty>
+          ),
+        }
+      : undefined;
 
   const renderFilterForm = () => (
     <Form form={form} layout="inline" className="mb-4">
@@ -370,13 +390,12 @@ export default function LogManagement() {
               <Button
                 onClick={() => {
                   form.setFieldsValue({ module: 'trading_risk', action: 'pre_trade_validate' });
-                  const values = form.getFieldsValue();
-                  setPage(1);
-                  fetchLogs({
-                    ...values,
+                  const filters = {
+                    ...buildFiltersFromForm(),
                     module: 'trading_risk',
                     action: 'pre_trade_validate',
-                  });
+                  };
+                  setLogListReq((prev) => ({ ...prev, page: 1, filters }));
                 }}
               >
                 风控日志快速筛选
@@ -441,9 +460,38 @@ export default function LogManagement() {
   return (
     <div className="p-6">
       <Card>
+        {accountsError ? (
+          <Alert
+            type="warning"
+            showIcon
+            className="mb-4"
+            message={getErrorMessage(accountsError, '加载账户列表失败')}
+            action={
+              <Button size="small" onClick={() => refetchAccounts()}>
+                {t('common.refresh')}
+              </Button>
+            }
+          />
+        ) : null}
+        {logsError ? (
+          <Alert
+            type="error"
+            showIcon
+            className="mb-4"
+            message={getErrorMessage(logsError, '加载日志失败')}
+            action={
+              <Button size="small" onClick={() => refetchLogs()}>
+                {t('common.refresh')}
+              </Button>
+            }
+          />
+        ) : null}
         <Tabs
           activeKey={activeTab}
-          onChange={setActiveTab}
+          onChange={(key) => {
+            setActiveTab(key);
+            setLogListReq((prev) => ({ ...prev, page: 1 }));
+          }}
           items={tabItems}
           className="mb-4"
         />
@@ -458,14 +506,18 @@ export default function LogManagement() {
           }
           dataSource={filteredLogs}
           rowKey="id"
-          loading={loading}
+          loading={logsLoading || accountsLoading}
+          locale={tableLocale}
           pagination={{
             current: page,
             pageSize,
             total,
             onChange: (p, ps) => {
-              setPage(p);
-              setPageSize(ps);
+              setLogListReq((prev) => ({
+                ...prev,
+                page: p,
+                pageSize: ps ?? prev.pageSize,
+              }));
             },
           }}
         />

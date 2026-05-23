@@ -65,6 +65,7 @@ export default function TriggerModal({
           </Button>
           <Popconfirm
             title={t('strategy.schedules.triggerModal.confirmOrder.title')}
+            description={t('strategy.schedules.triggerModal.confirmOrder.description')}
             okText={t('strategy.schedules.triggerModal.confirmOrder.ok')}
             cancelText={t('common.cancel')}
             onConfirm={onConfirmOrder}

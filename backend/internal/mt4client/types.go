@@ -50,9 +50,9 @@ type MT4Connection struct {
 	streamClient       pb.StreamsClient
 
 	// 实时流通道
-	quoteCh   chan *pb.QuoteEventArgs
-	profitCh  chan *pb.ProfitUpdate
-	orderCh   chan *pb.OrderUpdateSummary
+	quoteCh  chan *pb.QuoteEventArgs
+	profitCh chan *pb.ProfitUpdate
+	orderCh  chan *pb.OrderUpdateSummary
 }
 
 type MT4Client struct {

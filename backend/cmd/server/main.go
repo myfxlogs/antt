@@ -11,6 +11,7 @@ import (
 
 	"anttrader/internal/config"
 	"anttrader/internal/pkg/jwt"
+	"anttrader/internal/security"
 	"anttrader/internal/server"
 	"anttrader/pkg/logger"
 
@@ -24,6 +25,11 @@ func main() {
 	cfg, err := config.Load(*configPath)
 	if err != nil {
 		fmt.Printf("Failed to load config: %v\n", err)
+		os.Exit(1)
+	}
+
+	if err := security.ValidateDeployment(cfg); err != nil {
+		fmt.Printf("Startup refused: %v\n", err)
 		os.Exit(1)
 	}
 

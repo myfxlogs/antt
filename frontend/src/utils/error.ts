@@ -1,4 +1,16 @@
+import { ConnectError } from '@connectrpc/connect';
 import i18n from '@/i18n';
+import { mapConnectErrorToUserAction } from '@/utils/connectErrorMap';
+
+/** CodeAssist / AICodeAssistService: backend FailedPrecondition when no LLM row for user. */
+export function isNoCodeAssistAiProviderMessage(raw: string): boolean {
+  const m = String(raw || '').toLowerCase();
+  if (!m) return false;
+  if (m.includes('no ai provider available')) return true;
+  if (m.includes('no enabled') && m.includes('configured ai provider')) return true;
+  if (m.includes('ai config service not available')) return true;
+  return false;
+}
 
 interface ApiErrorResponse {
   code: number;
@@ -37,6 +49,19 @@ export function isConnectionError(error: unknown): boolean {
 }
 
 export function getErrorMessage(error: unknown, defaultMsg: string): string {
+  if (error instanceof ConnectError) {
+    const raw = String(error.rawMessage ?? error.message ?? '').trim();
+    if (isNoCodeAssistAiProviderMessage(raw)) {
+      return i18n.t('errors.codeAssist.no_provider_message');
+    }
+    const m = mapConnectErrorToUserAction(error);
+    const title = i18n.t(m.titleKey);
+    const body = (m.summaryLine || '').trim();
+    if (!body) {
+      return `${title}: ${defaultMsg}`;
+    }
+    return `${title}: ${body}`;
+  }
   if (error && typeof error === 'object') {
     const responseError = error as LegacyResponseError;
     if (responseError.response?.data?.message) {

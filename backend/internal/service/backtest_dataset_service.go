@@ -52,15 +52,15 @@ func (s *BacktestDatasetService) CreateFrozenDatasetFromKlines(
 	}
 
 	ds := &repository.BacktestDataset{
-		ID:        uuid.New(),
-		UserID:    userID,
-		AccountID: accountID,
-		Symbol:    symbol,
-		Timeframe: timeframe,
-		FromTime:  from,
-		ToTime:    to,
-		Count:     count,
-		Frozen:    false,
+		ID:                uuid.New(),
+		UserID:            userID,
+		AccountID:         accountID,
+		Symbol:            symbol,
+		Timeframe:         timeframe,
+		FromTime:          from,
+		ToTime:            to,
+		Count:             count,
+		Frozen:            false,
 		CostModelSnapshot: costSnapshot,
 	}
 	id, err := s.repo.Create(ctx, ds)

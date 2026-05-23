@@ -48,7 +48,7 @@ export const AIService: GenService<{
     output: typeof ChatResponseSchema;
   },
   /**
-   * Server-streaming assistant reply; see docs/AI对话体验与可靠性优化.md
+   * Server-streaming assistant reply; see docs/进行中/AI对话体验与可靠性优化.md
    *
    * @generated from rpc antrader.AIService.ChatStream
    */

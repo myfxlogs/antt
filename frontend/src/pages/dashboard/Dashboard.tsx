@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Button, Card, Col, Row, Spin, Statistic, Tag } from 'antd';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Alert, Button, Card, Col, Row, Spin, Statistic, Tag } from 'antd';
 import {
   IconCurrencyDollar,
   IconUsers,
@@ -10,20 +10,33 @@ import {
   IconX,
   IconArrowUp,
   IconBuildingBank,
+  IconBolt,
+  IconBrain,
+  IconFlask,
 } from '@tabler/icons-react';
 import { PRIMARY_GRADIENT } from '@/components/common/GradientButton';
 import { useNavigate } from 'react-router-dom';
 import { useAccount } from '@/hooks/useAccount';
+import { useDashboardOnboarding, type DashboardOnboardingKey } from '@/hooks/useDashboardOnboarding';
 import { useAuthStore } from '@/stores/authStore';
 import { useTradingStore } from '@/stores/tradingStore';
 import { useAccountStore } from '@/stores/accountStore';
 import type { Account } from '@/types/account';
 import { useTranslation } from 'react-i18next';
+import { isFeatureEnabled, type FeatureToken } from '@/config/features';
+import { ProductComplianceBanner } from '@/components/product/ProductComplianceBanner';
+import { ProductEmptyHero } from '@/components/product/ProductEmptyHero';
+import antLogo from '@/assets/product/ant-logo.svg';
+import emptyAccountsArt from '@/assets/product/strategy-ide-empty.svg';
+
+/** 首页「新手任务」卡片区开关；当前产品策略为暂停展示。 */
+const SHOW_HOME_ONBOARDING = false;
 
 export default function Dashboard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { accounts, fetchAccounts } = useAccount();
+  const onboarding = useDashboardOnboarding(accounts, { enabled: SHOW_HOME_ONBOARDING });
   const { user } = useAuthStore();
   const accountInfoMap = useTradingStore((state) => state.accountInfoMap);
   const userSummary = useTradingStore((state) => state.userSummary);
@@ -99,22 +112,115 @@ export default function Dashboard() {
     return t('topbar.user');
   };
 
-  const quickActions = [
-    { key: 'trading', icon: <IconChartLine size={24} stroke={1.5} color="#FFFFFF" />, label: t('dashboard.quickActions.trading'), path: '/trading', color: PRIMARY_GRADIENT },
-    { key: 'market', icon: <IconChartBar size={24} stroke={1.5} color="#FFFFFF" />, label: t('dashboard.quickActions.market'), path: '/market', color: 'linear-gradient(135deg, #5A6B75 0%, #3D4A52 100%)' },
-    { key: 'analytics', icon: <IconChartPie size={24} stroke={1.5} color="#FFFFFF" />, label: t('dashboard.quickActions.analytics'), path: '/analytics', color: 'linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%)' },
-    { key: 'bind', icon: <IconPlus size={24} stroke={1.5} color="#FFFFFF" />, label: t('dashboard.quickActions.bindAccount'), path: '/accounts/bind', color: 'linear-gradient(135deg, #00A651 0%, #008C44 100%)' },
-    { key: 'close', icon: <IconX size={24} stroke={1.5} color="#FFFFFF" />, label: t('dashboard.quickActions.closePosition'), path: '/trading', color: 'linear-gradient(135deg, #E53935 0%, #C62828 100%)' },
-  ];
+  const onboardingCards = useMemo(() => {
+    const all: Array<{
+      key: DashboardOnboardingKey;
+      feature?: FeatureToken;
+      path: string;
+      icon: ReactNode;
+    }> = [
+      {
+        key: 'connectAccount',
+        path: '/accounts/bind',
+        icon: <IconBuildingBank size={22} stroke={1.5} color="#2196F3" />,
+      },
+      {
+        key: 'aiConfig',
+        feature: 'ai',
+        path: '/ai/settings',
+        icon: <IconBrain size={22} stroke={1.5} color="#5A6B75" />,
+      },
+      {
+        key: 'createStrategy',
+        feature: 'strategy',
+        path: '/strategy/templates',
+        icon: <IconPlus size={22} stroke={1.5} color="#D4AF37" />,
+      },
+      {
+        key: 'runBacktest',
+        feature: 'strategy',
+        path: '/strategy/templates',
+        icon: <IconChartLine size={22} stroke={1.5} color="#2196F3" />,
+      },
+      {
+        key: 'optimizeExperiment',
+        feature: 'strategy_experiment',
+        path: '/strategy/experiments',
+        icon: <IconFlask size={22} stroke={1.5} color="#9C27B0" />,
+      },
+      {
+        key: 'startSchedule',
+        feature: 'strategy',
+        path: '/strategy/schedules',
+        icon: <IconBolt size={22} stroke={1.5} color="#00A651" />,
+      },
+    ];
+    return all.filter((item) => (item.feature ? isFeatureEnabled(item.feature) : true));
+  }, []);
+
+  const hasAccounts = (accounts?.length ?? 0) > 0;
+
+  const quickActions = useMemo(() => {
+    const all: Array<{
+      key: string;
+      icon: ReactNode;
+      label: string;
+      path: string;
+      color: string;
+      feature?: FeatureToken;
+    }> = [
+      {
+        key: 'trading',
+        icon: <IconChartLine size={24} stroke={1.5} color="#FFFFFF" />,
+        label: t('dashboard.quickActions.trading'),
+        path: '/trading',
+        color: PRIMARY_GRADIENT,
+      },
+      {
+        key: 'market',
+        icon: <IconChartBar size={24} stroke={1.5} color="#FFFFFF" />,
+        label: t('dashboard.quickActions.market'),
+        path: '/market',
+        color: 'linear-gradient(135deg, #5A6B75 0%, #3D4A52 100%)',
+      },
+      {
+        key: 'analytics',
+        feature: 'analytics',
+        icon: <IconChartPie size={24} stroke={1.5} color="#FFFFFF" />,
+        label: t('dashboard.quickActions.analytics'),
+        path: '/analytics',
+        color: 'linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%)',
+      },
+      {
+        key: 'bind',
+        icon: <IconPlus size={24} stroke={1.5} color="#FFFFFF" />,
+        label: t('dashboard.quickActions.bindAccount'),
+        path: '/accounts/bind',
+        color: 'linear-gradient(135deg, #00A651 0%, #008C44 100%)',
+      },
+      {
+        key: 'close',
+        icon: <IconX size={24} stroke={1.5} color="#FFFFFF" />,
+        label: t('dashboard.quickActions.closePosition'),
+        path: '/trading',
+        color: 'linear-gradient(135deg, #E53935 0%, #C62828 100%)',
+      },
+    ];
+    return all.filter((a) => (a.feature ? isFeatureEnabled(a.feature) : true));
+  }, [t]);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <ProductComplianceBanner />
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-start gap-3 min-w-0">
+          <img src={antLogo} alt="" width={48} height={48} className="shrink-0 rounded-xl" />
+          <div className="min-w-0">
           <h1 className="text-2xl font-bold" style={{ fontFamily: 'Poppins, sans-serif', color: '#141D22' }}>
             {t('dashboard.welcome', { name: getDisplayName() })}
           </h1>
           <p className="mt-1" style={{ color: '#8A9AA5' }}>{t('dashboard.subtitle')}</p>
+          </div>
         </div>
         <Button 
           type="primary" 
@@ -125,6 +231,83 @@ export default function Dashboard() {
           {t('dashboard.bindAccount')}
         </Button>
       </div>
+
+      {SHOW_HOME_ONBOARDING && onboardingCards.length > 0 && (
+        <div
+          className="rounded-2xl p-6"
+          style={{
+            background: '#FFFFFF',
+            boxShadow: '0 4px 24px rgba(0, 0, 0, 0.08)',
+          }}
+        >
+          <h2 className="text-lg font-semibold mb-1" style={{ color: '#141D22' }}>
+            {t('dashboard.onboarding.title')}
+          </h2>
+          <p className="text-sm mb-4" style={{ color: '#8A9AA5' }}>
+            {t('dashboard.onboarding.subtitle')}
+          </p>
+          <Spin spinning={onboarding.loading}>
+            <Row gutter={[12, 12]}>
+              {onboardingCards.map((item) => {
+                const done = onboarding.flags[item.key];
+                const showAiSkip =
+                  item.key === 'aiConfig' &&
+                  isFeatureEnabled('ai') &&
+                  !onboarding.aiSkipped &&
+                  !done;
+                return (
+                  <Col xs={24} sm={12} md={8} key={item.key}>
+                    <div
+                      className="h-full p-4 rounded-xl flex flex-col gap-2"
+                      style={{
+                        background: done ? 'rgba(0, 166, 81, 0.06)' : '#F5F7F9',
+                        border: done ? '1px solid rgba(0, 166, 81, 0.25)' : '1px solid rgba(0, 0, 0, 0.06)',
+                      }}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div
+                            className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                            style={{ background: 'rgba(255,255,255,0.9)' }}
+                          >
+                            {item.icon}
+                          </div>
+                          <div className="font-medium min-w-0" style={{ color: '#141D22' }}>
+                            {t(`dashboard.onboarding.cards.${item.key}.title`)}
+                          </div>
+                        </div>
+                        {done ? (
+                          <Tag color="success">{t('dashboard.onboarding.done')}</Tag>
+                        ) : (
+                          <Tag>{t('dashboard.onboarding.todo')}</Tag>
+                        )}
+                      </div>
+                      <div className="text-sm flex-1" style={{ color: '#5A6B75' }}>
+                        {t(`dashboard.onboarding.cards.${item.key}.desc`)}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          type="primary"
+                          size="small"
+                          onClick={() => navigate(item.path)}
+                          style={{ background: PRIMARY_GRADIENT, border: 'none' }}
+                        >
+                          {done ? t('dashboard.onboarding.view') : t('dashboard.onboarding.cta')}
+                        </Button>
+                        {showAiSkip ? (
+                          <Button type="link" size="small" className="!px-1" onClick={() => onboarding.dismissAiConfig()}>
+                            {t('dashboard.onboarding.aiSkip')}
+                          </Button>
+                        ) : null}
+                      </div>
+                    </div>
+                  </Col>
+                );
+              })}
+            </Row>
+          </Spin>
+        </div>
+      )}
       
       <div 
         className="rounded-2xl p-6"
@@ -134,6 +317,15 @@ export default function Dashboard() {
         }}
       >
         <h2 className="text-lg font-semibold mb-4" style={{ color: '#141D22' }}>{t('dashboard.accountOverview')}</h2>
+        {!hasAccounts && !localLoading ? (
+          <Alert
+            type="info"
+            showIcon
+            className="mb-4"
+            message={t('dashboard.emptyOverview.message')}
+            description={t('dashboard.emptyOverview.description')}
+          />
+        ) : null}
         <Row gutter={[16, 16]}>
           <Col xs={12} sm={6}>
             <div className="stat-card group cursor-pointer">
@@ -288,10 +480,17 @@ export default function Dashboard() {
                 );
                 })}
                 {(!accounts || accounts.length === 0) && (
-                  <div className="text-center py-8" style={{ color: '#8A9AA5' }}>
-                    <IconBuildingBank size={40} stroke={1.5} />
-                    <p className="mt-3">{t('dashboard.noAccounts')}</p>
-                  </div>
+                  <ProductEmptyHero
+                    imageSrc={emptyAccountsArt}
+                    title={t('product.empty.bindAccountTitle')}
+                    description={t('product.empty.bindAccountDesc')}
+                    primaryLabel={t('dashboard.emptyBindCta')}
+                    onPrimary={() => navigate('/accounts/bind')}
+                    secondaryLabel={isFeatureEnabled('strategy') ? t('dashboard.emptyWorkspaceCta') : undefined}
+                    onSecondary={
+                      isFeatureEnabled('strategy') ? () => navigate('/strategy/workspace') : undefined
+                    }
+                  />
                 )}
               </div>
             </Spin>

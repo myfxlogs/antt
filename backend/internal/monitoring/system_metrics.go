@@ -107,8 +107,8 @@ func (smc *SystemMetricsCollector) collectMemoryMetrics() {
 			"system",
 			map[string]interface{}{
 				"memory_usage_percent": memoryUsagePercent,
-				"alloc_bytes": m.Alloc,
-				"sys_bytes": m.Sys,
+				"alloc_bytes":          m.Alloc,
+				"sys_bytes":            m.Sys,
 			},
 		)
 	}
@@ -189,14 +189,14 @@ func (smc *SystemMetricsCollector) collectRedisMetrics() {
 		select {
 		case <-ticker.C:
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			
+
 			// 获取Redis信息
 			info, err := smc.redisClient.Info(ctx).Result()
 			if err != nil {
 				smc.monitoringService.IncrementCounter("redis_connection_errors", map[string]string{
 					"operation": "info",
 				})
-				
+
 				smc.monitoringService.SendAlert(
 					AlertLevelCritical,
 					"Redis Connection Error",
@@ -222,13 +222,13 @@ func (smc *SystemMetricsCollector) collectRedisMetrics() {
 
 func (smc *SystemMetricsCollector) parseRedisInfo(info string) {
 	lines := make(map[string]string)
-	
+
 	// 简单解析Redis INFO输出
 	for _, line := range strings.Split(info, "\n") {
 		if line == "" || line[0] == '#' {
 			continue
 		}
-		
+
 		parts := strings.SplitN(line, ":", 2)
 		if len(parts) == 2 {
 			lines[parts[0]] = parts[1]
@@ -270,8 +270,8 @@ func (smc *SystemMetricsCollector) parseRedisInfo(info string) {
 							"redis",
 							map[string]interface{}{
 								"usage_percent": usagePercent,
-								"used_memory": usedVal,
-								"max_memory": maxVal,
+								"used_memory":   usedVal,
+								"max_memory":    maxVal,
 							},
 						)
 					}
@@ -315,8 +315,8 @@ func (smc *SystemMetricsCollector) collectApplicationMetrics() {
 
 func (smc *SystemMetricsCollector) collectCustomMetrics() {
 	// 应用启动时间
-	smc.monitoringService.SetGauge("application_uptime_seconds", 
-		float64(time.Since(startTime).Seconds()), 
+	smc.monitoringService.SetGauge("application_uptime_seconds",
+		float64(time.Since(startTime).Seconds()),
 		map[string]string{"type": "uptime"})
 
 	// 版本信息

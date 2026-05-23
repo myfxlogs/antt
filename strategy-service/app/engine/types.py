@@ -1,6 +1,6 @@
 """Engine core types.
 
-契约：docs/domains/backtest-system.md §7.4.2 / §7.4.4
+契约：docs/进行中/domains/backtest-system.md §7.4.2 / §7.4.4
 约束：本文件不得 import 同包其他模块（types 为依赖图根）。
 """
 
@@ -185,6 +185,8 @@ class RiskAssessment:
     reasons: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
     is_reliable: bool = False
+    # P2.5 RiskDecision-shaped rows (source/level as int, 与母方案 §10.3 / Go 落库一致)
+    decisions: List[dict] = field(default_factory=list)
 
 
 @dataclass

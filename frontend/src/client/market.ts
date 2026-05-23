@@ -14,9 +14,26 @@ export interface SymbolInfo {
   lotStep?: number;
 }
 
+const SYMBOLS_TIMEOUT_MS = 15_000;
+
+function fetchWithTimeout<T>(promise: Promise<T>, ms: number, signal?: AbortSignal): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('TIMEOUT')), ms);
+  });
+  const onAbort = new Promise<never>((_, reject) => {
+    signal?.addEventListener('abort', () => reject(new Error('ABORTED')), { once: true });
+  });
+  return Promise.race([promise, timeout, onAbort]).finally(() => clearTimeout(timer));
+}
+
 export const marketApi = {
-  getSymbols: async (accountId: string): Promise<SymbolInfo[]> => {
-    const response: any = await marketClient.getSymbols({ accountId });
+  getSymbols: async (accountId: string, signal?: AbortSignal): Promise<SymbolInfo[]> => {
+    const response: any = await fetchWithTimeout(
+      marketClient.getSymbols({ accountId }) as Promise<any>,
+      SYMBOLS_TIMEOUT_MS,
+      signal,
+    );
     return (response.symbols || []).map((s: any) => ({
       symbol: s.symbol,
       description: s.description,

@@ -1,0 +1,135 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+import "research_common.proto";
+import "research_dataset.proto";
+
+// ── Model type ──
+enum ModelType {
+  MODEL_TYPE_UNSPECIFIED = 0;
+  MODEL_TYPE_REGRESSION = 1;
+  MODEL_TYPE_CLASSIFICATION = 2;
+}
+
+// ── Model status ──
+enum ModelStatus {
+  MODEL_STATUS_UNSPECIFIED = 0;
+  MODEL_STATUS_DRAFT = 1;
+  MODEL_STATUS_TESTED = 2;
+  MODEL_STATUS_REVIEWED = 3;
+  MODEL_STATUS_APPROVED = 4;
+  MODEL_STATUS_PAPER_PENDING = 5;
+  MODEL_STATUS_PRODUCTION_APPROVED = 6;
+  MODEL_STATUS_DEPRECATED = 7;
+}
+
+// ── Research model ──
+message ResearchModel {
+  string model_id = 1;
+  string version = 2;
+  ModelType type = 3;
+  repeated string feature_set = 4;  // factor_ids
+  string artifact_json = 5;         // ModelArtifact JSON
+  optional string blob_uri = 6;
+  ModelStatus status = 7;
+  string owner_id = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+// ── Train model ──
+message TrainModelRequest {
+  string dataset_id = 1;
+  repeated string factor_ids = 2;
+  string hypothesis_id = 3;
+  ModelType model_type = 4;
+  string label_kind = 5;            // fixed_horizon | triple_barrier
+  optional int32 label_horizon = 6;
+  string hyperparams_json = 7;
+  int32 cpcv_n = 8;                 // default 10
+  int32 cpcv_k = 9;                 // default 2
+  int32 embargo_bars = 10;
+}
+message TrainModelResponse {
+  string task_id = 1;
+  string model_id = 2;
+}
+
+// ── Train event (streamed) ──
+message TrainEvent {
+  string task_id = 1;
+  string model_id = 2;
+  string status = 3;
+  double progress = 4;
+  optional string artifact_json = 5;
+  bool is_terminal = 6;
+  bool is_succeeded = 7;
+  optional string error = 8;
+}
+
+message StreamTrainEventsRequest {
+  string task_id = 1;
+}
+
+// ── List / Get ──
+message ListModelsRequest {
+  optional ModelStatus status = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListModelsResponse {
+  repeated ResearchModel models = 1;
+}
+
+message GetModelRequest {
+  string model_id = 1;
+  optional string version = 2;
+}
+message GetModelResponse {
+  ResearchModel model = 1;
+}
+
+// ── Promote / Rollback / Shadow / Compare ──
+message PromoteModelRequest {
+  string model_id = 1;
+}
+message PromoteModelResponse {
+  ResearchModel model = 1;
+}
+
+message RollbackModelRequest {
+  string model_id = 1;
+}
+message RollbackModelResponse {
+  ResearchModel model = 1;
+}
+
+message ShadowModelRequest {
+  string model_id = 1;
+}
+message ShadowModelResponse {
+  ResearchModel model = 1;
+}
+
+message CompareModelsRequest {
+  repeated string model_ids = 1;  // [challenger, champion]
+}
+message CompareModelsResponse {
+  string comparison_json = 1;
+}
+
+// ── Service ──
+service ResearchModelService {
+  rpc TrainModel(TrainModelRequest) returns (TrainModelResponse);
+  rpc StreamTrainEvents(StreamTrainEventsRequest) returns (stream TrainEvent);
+  rpc ListModels(ListModelsRequest) returns (ListModelsResponse);
+  rpc GetModel(GetModelRequest) returns (GetModelResponse);
+  rpc PromoteModel(PromoteModelRequest) returns (PromoteModelResponse);
+  rpc RollbackModel(RollbackModelRequest) returns (RollbackModelResponse);
+  rpc ShadowModel(ShadowModelRequest) returns (ShadowModelResponse);
+  rpc CompareModels(CompareModelsRequest) returns (CompareModelsResponse);
+}

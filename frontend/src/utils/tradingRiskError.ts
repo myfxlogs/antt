@@ -32,6 +32,16 @@ export function extractRiskErrorCode(...candidates: Array<string | undefined>): 
   return '';
 }
 
+/** Return a human-readable label for a known risk code via i18n, or the raw code. */
+export function getRiskCodeLabel(code: string | undefined): string {
+	const normalized = extractRiskErrorCode(code);
+	if (!normalized) return String(code || '');
+	const key = `trading.risk.errors.${normalized}.title`;
+	const label = i18n.t(key);
+	if (label && label !== key) return label;
+	return normalized;
+}
+
 export function getTradingRiskToastMessage(params: {
   error?: string;
   message?: string;

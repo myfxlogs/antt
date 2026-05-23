@@ -12,15 +12,15 @@ import (
 type EventType string
 
 const (
-	EventTypeProfit       EventType = "profit"
-	EventTypeOrder        EventType = "order"
+	EventTypeProfit        EventType = "profit"
+	EventTypeOrder         EventType = "order"
 	EventTypeAccountStatus EventType = "account_status"
 )
 
 type Envelope struct {
-	Type EventType        `json:"type"`
-	Data json.RawMessage  `json:"data"`
-	At   int64            `json:"at"`
+	Type EventType       `json:"type"`
+	Data json.RawMessage `json:"data"`
+	At   int64           `json:"at"`
 }
 
 type EventBus struct {

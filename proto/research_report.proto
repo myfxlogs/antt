@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+import "research_common.proto";
+import "research_dataset.proto";
+
+// ── Report type ──
+enum ReportType {
+  REPORT_TYPE_UNSPECIFIED = 0;
+  REPORT_TYPE_SINGLE_FACTOR = 1;
+  REPORT_TYPE_ROBUSTNESS = 2;
+  REPORT_TYPE_MODEL = 3;
+  REPORT_TYPE_PORTFOLIO = 4;
+  REPORT_TYPE_COMPARISON = 5;
+}
+
+// ── Research report ──
+message ResearchReport {
+  string report_id = 1;
+  ReportType report_type = 2;
+  string bundle_id = 3;
+  ResearchSubject subject = 4;
+  string hypothesis_id = 5;
+  string dataset_id = 6;
+  string metrics_json = 7;     // unified report JSON (document 05 §2.2)
+  string summary_text = 8;     // LLM summary ≤ 200 chars
+  string owner_id = 9;
+  google.protobuf.Timestamp created_at = 10;
+  string schema_version = 11;  // "1.0"
+}
+
+// ── List / Get ──
+message ListReportsRequest {
+  optional ReportType report_type = 1;
+  optional string hypothesis_id = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+message ListReportsResponse {
+  repeated ResearchReport reports = 1;
+}
+
+message GetResearchReportRequest {
+  string report_id = 1;
+}
+message GetResearchReportResponse {
+  ResearchReport report = 1;
+}
+
+// ── Export (PDF/Markdown) ──
+message ExportReportRequest {
+  string report_id = 1;
+  string format = 2;  // json | pdf | markdown
+}
+message ExportReportResponse {
+  bytes content = 1;
+  string content_type = 2;
+}
+
+// ── Compare ──
+message CompareReportsRequest {
+  repeated string report_ids = 1;
+}
+message CompareReportsResponse {
+  string comparison_json = 1;
+}
+
+// ── Service ──
+service ResearchReportService {
+  rpc ListReports(ListReportsRequest) returns (ListReportsResponse);
+  rpc GetReport(GetResearchReportRequest) returns (GetResearchReportResponse);
+  rpc ExportReport(ExportReportRequest) returns (ExportReportResponse);
+  rpc CompareReports(CompareReportsRequest) returns (CompareReportsResponse);
+}

@@ -259,12 +259,12 @@ func (c *Client) doRequest(ctx context.Context, req *chatRequest) (*http.Respons
 
 // chatRequest 聊天请求结构
 type chatRequest struct {
-	Model       string          `json:"model"`
-	Messages    []ai.Message    `json:"messages"`
-	Stream      bool            `json:"stream"`
-	Temperature *float64        `json:"temperature,omitempty"`
-	MaxTokens   *int            `json:"max_tokens,omitempty"`
-	Thinking    *zhipuThinking  `json:"thinking,omitempty"`
+	Model       string         `json:"model"`
+	Messages    []ai.Message   `json:"messages"`
+	Stream      bool           `json:"stream"`
+	Temperature *float64       `json:"temperature,omitempty"`
+	MaxTokens   *int           `json:"max_tokens,omitempty"`
+	Thinking    *zhipuThinking `json:"thinking,omitempty"`
 }
 
 // chatResponse 聊天响应结构

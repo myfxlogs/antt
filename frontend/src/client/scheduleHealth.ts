@@ -8,6 +8,20 @@ export const scheduleHealthApi = {
       orderLimit: 20,
     });
     const summary = response.summary;
+    const mr = response.marketRegime;
+    const marketRegime = mr
+      ? {
+          regime: mr.regime,
+          confidence: mr.confidence,
+          modelVersion: mr.modelVersion,
+          strategyFamilies: mr.strategyFamilies || [],
+          previousRegime: mr.previousRegime,
+          regimeChanged: mr.regimeChanged,
+          strategyFitNote: mr.strategyFitNote,
+          driftWarnings: mr.driftWarnings || [],
+          createdAt: mr.createdAt,
+        }
+      : undefined;
     return {
       totalRuns: summary?.totalRuns || 0,
       successRuns: summary?.successRuns || 0,
@@ -28,6 +42,7 @@ export const scheduleHealthApi = {
       minSampleSize: summary?.minSampleSize || 1,
       runLogs: response.runLogs || [],
       orders: response.orders || [],
+      marketRegime,
     };
   },
 };

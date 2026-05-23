@@ -1,6 +1,6 @@
 """Strategy sandbox.
 
-契约：docs/domains/backtest-system.md §7.4.3 · sandbox.py
+契约：docs/进行中/domains/backtest-system.md §7.4.3 · sandbox.py
 
 Layered defence for running untrusted user code:
 

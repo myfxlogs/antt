@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+import "research_common.proto";
+
+// ── Feature set (metadata grouping of factors) ──
+message ResearchFeatureSet {
+  string id = 1;
+  string name = 2;
+  repeated string factor_ids = 3;
+  string description = 4;
+  string owner_id = 5;
+  string status = 6;  // draft | reviewed | approved | deprecated
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// ── CRUD ──
+message CreateFeatureSetRequest {
+  string name = 1;
+  repeated string factor_ids = 2;
+  string description = 3;
+}
+message CreateFeatureSetResponse {
+  ResearchFeatureSet feature_set = 1;
+}
+
+message UpdateFeatureSetRequest {
+  string feature_set_id = 1;
+  optional string name = 2;
+  repeated string new_factor_ids = 3;
+  optional string description = 4;
+}
+message UpdateFeatureSetResponse {
+  ResearchFeatureSet feature_set = 1;
+}
+
+message ListFeatureSetsRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+message ListFeatureSetsResponse {
+  repeated ResearchFeatureSet feature_sets = 1;
+}
+
+message GetFeatureSetRequest {
+  string feature_set_id = 1;
+}
+message GetFeatureSetResponse {
+  ResearchFeatureSet feature_set = 1;
+}
+
+message ApproveFeatureSetRequest {
+  string feature_set_id = 1;
+}
+message ApproveFeatureSetResponse {
+  ResearchFeatureSet feature_set = 1;
+}
+
+message DeprecateFeatureSetRequest {
+  string feature_set_id = 1;
+}
+message DeprecateFeatureSetResponse {
+  ResearchFeatureSet feature_set = 1;
+}
+
+// ── Service ──
+service ResearchFeatureSetService {
+  rpc CreateFeatureSet(CreateFeatureSetRequest) returns (CreateFeatureSetResponse);
+  rpc UpdateFeatureSet(UpdateFeatureSetRequest) returns (UpdateFeatureSetResponse);
+  rpc ListFeatureSets(ListFeatureSetsRequest) returns (ListFeatureSetsResponse);
+  rpc GetFeatureSet(GetFeatureSetRequest) returns (GetFeatureSetResponse);
+  rpc ApproveFeatureSet(ApproveFeatureSetRequest) returns (ApproveFeatureSetResponse);
+  rpc DeprecateFeatureSet(DeprecateFeatureSetRequest) returns (DeprecateFeatureSetResponse);
+}

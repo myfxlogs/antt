@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+// ── Single-factor test metrics ──
+message ICMetrics {
+  double mean = 1;
+  double std = 2;
+  double ir = 3;
+  double p_value = 4;
+}
+
+message ICDecayPoint {
+  int32 horizon = 1;
+  double ic = 2;
+}
+
+message GroupMetrics {
+  int32 n = 1;
+  bool monotonic = 2;
+  repeated double annual_return_per_group = 3;
+  double long_short_annual = 4;
+  double long_short_sharpe = 5;
+  double long_short_max_dd = 6;
+  double turnover = 7;
+}
+
+message RegimeSlice {
+  string regime = 1;
+  double ic_mean = 2;
+}
+
+message FactorCorrelation {
+  string factor_id = 1;
+  double rho = 2;
+}
+
+// ── Factor test result (unified JSON-compatible struct) ──
+message FactorTestResult {
+  string factor_id = 1;
+  string dataset_id = 2;
+  ICMetrics ic = 3;
+  ICMetrics rank_ic = 4;
+  repeated ICDecayPoint ic_decay = 5;
+  GroupMetrics groups = 6;
+  repeated RegimeSlice regime_slices = 7;
+  double coverage = 8;
+  repeated FactorCorrelation correlations_with_existing = 9;
+  string verdict = 10;           // passed | failed
+  repeated string verdict_reasons = 11;
+  double psr = 12;
+  double haircut_sharpe = 13;
+  repeated double bootstrap_ci_95 = 14; // [lo, hi]
+  repeated double holm_p_values = 15;
+  repeated double bh_p_values = 16;
+}
+
+// ── Factor test event (streamed) ──
+message FactorTestEvent {
+  string task_id = 1;
+  string status = 2;   // queued | running | succeeded | failed | cancelled
+  double progress = 3; // 0.0 – 1.0
+  optional FactorTestResult result = 4;
+  bool is_terminal = 5;
+  bool is_succeeded = 6;
+  optional string error = 7;
+}

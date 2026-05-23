@@ -378,42 +378,45 @@ export function ConnectProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    connect();
+    // Defer so this effect does not synchronously cascade into connect()'s setState (react-hooks/set-state-in-effect).
+    const scheduleConnect = () => {
+      queueMicrotask(() => {
+        if (mountedRef.current) connect();
+      });
+    };
+    scheduleConnect();
 
-    let initialPollCount = 0;
-    const initialPollInterval = setInterval(() => {
-      if (!mountedRef.current) {
-        clearInterval(initialPollInterval);
-        return;
-      }
-      
-      initialPollCount++;
+    // Auth is persisted asynchronously; after hydration tokens may appear without a prior `isAuthenticated` flip.
+    const unsubHydrate = useAuthStore.persist.onFinishHydration(() => {
+      scheduleConnect();
+    });
+
+    const tryReconnectOnEnvSignal = () => {
+      if (!mountedRef.current) return;
+      if (isConnectedRef.current || isConnectingRef.current) return;
       const { isAuthenticated } = useAuthStore.getState();
-      
       if (isAuthenticated) {
-        clearInterval(initialPollInterval);
         connect();
-      } else if (initialPollCount >= 10 || isConnectedRef.current) {
-        clearInterval(initialPollInterval);
       }
-    }, 1000);
+    };
 
-    const intervalId = setInterval(() => {
-      if (mountedRef.current && !isConnectedRef.current && !isConnectingRef.current) {
-        const { isAuthenticated } = useAuthStore.getState();
-        if (isAuthenticated) {
-          connect();
-        }
-      } else if (mountedRef.current) {
+    window.addEventListener('online', tryReconnectOnEnvSignal);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        tryReconnectOnEnvSignal();
       }
-    }, 30000);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', tryReconnectOnEnvSignal);
 
     return () => {
       mountedRef.current = false;
 
       unsubscribeAuth();
-      clearInterval(initialPollInterval);
-      clearInterval(intervalId);
+      unsubHydrate();
+      window.removeEventListener('online', tryReconnectOnEnvSignal);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', tryReconnectOnEnvSignal);
 
       if (reconnectTimeoutRef.current) {
         clearTimeout(reconnectTimeoutRef.current);

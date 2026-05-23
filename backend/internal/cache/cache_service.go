@@ -40,7 +40,7 @@ func NewCacheService(cfg *config.RedisConfig) (*CacheService, error) {
 	// 测试连接
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	
+
 	if err := rdb.Ping(ctx).Err(); err != nil {
 		return nil, fmt.Errorf("failed to connect to Redis: %w", err)
 	}
@@ -65,11 +65,11 @@ func (cs *CacheService) Client() *redis.Client {
 func (cs *CacheService) Set(ctx context.Context, key string, value interface{}, opts CacheOptions) error {
 	// 构建完整的键名
 	fullKey := cs.buildKey(key, opts.Category)
-	
+
 	// 序列化值
 	data, err := json.Marshal(value)
 	if err != nil {
-		logger.Error("Failed to marshal cache value", 
+		logger.Error("Failed to marshal cache value",
 			zap.String("key", key),
 			zap.Error(err))
 		return err
@@ -89,7 +89,7 @@ func (cs *CacheService) Set(ctx context.Context, key string, value interface{}, 
 
 func (cs *CacheService) Get(ctx context.Context, key string, dest interface{}, opts CacheOptions) error {
 	fullKey := cs.buildKey(key, opts.Category)
-	
+
 	data, err := cs.redisClient.Get(ctx, fullKey).Result()
 	if err != nil {
 		if err == redis.Nil {
@@ -111,7 +111,7 @@ func (cs *CacheService) Get(ctx context.Context, key string, dest interface{}, o
 
 func (cs *CacheService) Delete(ctx context.Context, key string, opts CacheOptions) error {
 	fullKey := cs.buildKey(key, opts.Category)
-	
+
 	if err := cs.redisClient.Del(ctx, fullKey).Err(); err != nil {
 		logger.Error("Failed to delete cache", zap.String("key", key), zap.Error(err))
 		return err
@@ -122,10 +122,10 @@ func (cs *CacheService) Delete(ctx context.Context, key string, opts CacheOption
 
 func (cs *CacheService) DeletePattern(ctx context.Context, pattern string, opts CacheOptions) error {
 	fullPattern := cs.buildKey(pattern, opts.Category)
-	
+
 	keys, err := cs.redisClient.Keys(ctx, fullPattern).Result()
 	if err != nil {
-		logger.Error("Failed to get keys for pattern", 
+		logger.Error("Failed to get keys for pattern",
 			zap.String("pattern", pattern),
 			zap.Error(err))
 		return err
@@ -148,7 +148,7 @@ func (cs *CacheService) DeletePattern(ctx context.Context, pattern string, opts 
 
 func (cs *CacheService) Exists(ctx context.Context, key string, opts CacheOptions) (bool, error) {
 	fullKey := cs.buildKey(key, opts.Category)
-	
+
 	count, err := cs.redisClient.Exists(ctx, fullKey).Result()
 	if err != nil {
 		logger.Error("Failed to check cache existence", zap.String("key", key), zap.Error(err))
@@ -174,7 +174,7 @@ func (cs *CacheService) SetWithTags(ctx context.Context, key string, value inter
 				zap.Error(err))
 			return err
 		}
-		
+
 		// 设置标签的过期时间
 		cs.redisClient.Expire(ctx, tagKey, opts.TTL)
 	}
@@ -184,7 +184,7 @@ func (cs *CacheService) SetWithTags(ctx context.Context, key string, value inter
 
 func (cs *CacheService) InvalidateByTag(ctx context.Context, tag string) error {
 	tagKey := fmt.Sprintf("tag:%s", tag)
-	
+
 	keys, err := cs.redisClient.SMembers(ctx, tagKey).Result()
 	if err != nil {
 		logger.Error("Failed to get tagged keys",
@@ -222,7 +222,7 @@ func (cs *CacheService) GetStats(ctx context.Context) (map[string]interface{}, e
 	// 解析Redis信息
 	stats := make(map[string]interface{})
 	stats["redis_info"] = info
-	
+
 	// 获取内存使用
 	memInfo := cs.redisClient.Info(ctx, "memory").Val()
 	stats["memory_info"] = memInfo
@@ -245,7 +245,7 @@ func (cs *CacheService) Cleanup(ctx context.Context) error {
 	// Redis会自动清理过期的键，这里主要是清理标签引用
 	pattern := "tag:*"
 	iter := cs.redisClient.Scan(ctx, 0, pattern, 100).Iterator()
-	
+
 	cleaned := 0
 	for iter.Next(ctx) {
 		tagKey := iter.Val()

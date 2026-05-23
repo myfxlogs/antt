@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+
+// ── Export bars (stream) — used by strategy-service ──
+message ExportBarsRequest {
+  string dataset_id = 1;
+}
+
+message BarBatch {
+  string symbol = 1;
+  string timeframe = 2;
+  repeated Bar bars = 3;
+}
+
+message Bar {
+  google.protobuf.Timestamp time = 1;
+  double open = 2;
+  double high = 3;
+  double low = 4;
+  double close = 5;
+  uint64 volume = 6;
+}

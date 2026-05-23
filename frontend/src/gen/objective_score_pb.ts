@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file objective_score.proto.
  */
 export const file_objective_score: GenFile = /*@__PURE__*/
-  fileDesc("ChVvYmplY3RpdmVfc2NvcmUucHJvdG8SCGFudHJhZGVyIpcBCg5PYmplY3RpdmVLbGluZRIRCglvcGVuX3RpbWUYASABKAkSEgoKY2xvc2VfdGltZRgCIAEoCRISCgpvcGVuX3ByaWNlGAMgASgBEhIKCmhpZ2hfcHJpY2UYBCABKAESEQoJbG93X3ByaWNlGAUgASgBEhMKC2Nsb3NlX3ByaWNlGAYgASgBEg4KBnZvbHVtZRgHIAEoASJkChVPYmplY3RpdmVTY29yZVJlcXVlc3QSDgoGc3ltYm9sGAEgASgJEhEKCXRpbWVmcmFtZRgCIAEoCRIoCgZrbGluZXMYAyADKAsyGC5hbnRyYWRlci5PYmplY3RpdmVLbGluZSKHAQoWT2JqZWN0aXZlU2NvcmVSZXNwb25zZRIQCghkZWNpc2lvbhgBIAEoCRIVCg1vdmVyYWxsX3Njb3JlGAIgASgBEhcKD3RlY2huaWNhbF9zY29yZRgDIAEoARIrCgdzaWduYWxzGAQgASgLMhouYW50cmFkZXIuT2JqZWN0aXZlU2lnbmFscyJ4ChBPYmplY3RpdmVTaWduYWxzEiAKA3JzaRgBIAEoCzITLmFudHJhZGVyLlJTSVNpZ25hbBIiCgRtYWNkGAIgASgLMhQuYW50cmFkZXIuTUFDRFNpZ25hbBIeCgJtYRgDIAEoCzISLmFudHJhZGVyLk1BU2lnbmFsIioKCVJTSVNpZ25hbBINCgV2YWx1ZRgBIAEoARIOCgZzaWduYWwYAiABKAkiYgoKTUFDRFNpZ25hbBINCgV2YWx1ZRgBIAEoARITCgtzaWduYWxfbGluZRgCIAEoARIRCgloaXN0b2dyYW0YAyABKAESDgoGc2lnbmFsGAQgASgJEg0KBXRyZW5kGAUgASgJIkIKCE1BU2lnbmFsEgsKA21hNRgBIAEoARIMCgRtYTEwGAIgASgBEgwKBG1hMjAYAyABKAESDQoFdHJlbmQYBCABKAkydQoVT2JqZWN0aXZlU2NvcmVTZXJ2aWNlElwKF0NhbGN1bGF0ZU9iamVjdGl2ZVNjb3JlEh8uYW50cmFkZXIuT2JqZWN0aXZlU2NvcmVSZXF1ZXN0GiAuYW50cmFkZXIuT2JqZWN0aXZlU2NvcmVSZXNwb25zZUIeWhxhbnR0cmFkZXIvZ2VuL3Byb3RvO2FudHJhZGVyYgZwcm90bzM");
+  fileDesc("ChVvYmplY3RpdmVfc2NvcmUucHJvdG8SCGFudHJhZGVyIpcBCg5PYmplY3RpdmVLbGluZRIRCglvcGVuX3RpbWUYASABKAkSEgoKY2xvc2VfdGltZRgCIAEoCRISCgpvcGVuX3ByaWNlGAMgASgBEhIKCmhpZ2hfcHJpY2UYBCABKAESEQoJbG93X3ByaWNlGAUgASgBEhMKC2Nsb3NlX3ByaWNlGAYgASgBEg4KBnZvbHVtZRgHIAEoASKaAQoVT2JqZWN0aXZlU2NvcmVSZXF1ZXN0Eg4KBnN5bWJvbBgBIAEoCRIRCgl0aW1lZnJhbWUYAiABKAkSKAoGa2xpbmVzGAMgAygLMhguYW50cmFkZXIuT2JqZWN0aXZlS2xpbmUSNAoNbWFya2V0X3JlZ2ltZRgEIAEoCzIdLmFudHJhZGVyLk1hcmtldFJlZ2ltZUNvbnRleHQioQEKFk9iamVjdGl2ZVNjb3JlUmVzcG9uc2USEAoIZGVjaXNpb24YASABKAkSFQoNb3ZlcmFsbF9zY29yZRgCIAEoARIXCg90ZWNobmljYWxfc2NvcmUYAyABKAESKwoHc2lnbmFscxgEIAEoCzIaLmFudHJhZGVyLk9iamVjdGl2ZVNpZ25hbHMSGAoQcmVnaW1lX2ZpdF9zY29yZRgFIAEoASJUChNNYXJrZXRSZWdpbWVDb250ZXh0Eg4KBnJlZ2ltZRgBIAEoCRISCgpjb25maWRlbmNlGAIgASgBEhkKEXN0cmF0ZWd5X2ZhbWlsaWVzGAMgAygJIngKEE9iamVjdGl2ZVNpZ25hbHMSIAoDcnNpGAEgASgLMhMuYW50cmFkZXIuUlNJU2lnbmFsEiIKBG1hY2QYAiABKAsyFC5hbnRyYWRlci5NQUNEU2lnbmFsEh4KAm1hGAMgASgLMhIuYW50cmFkZXIuTUFTaWduYWwiKgoJUlNJU2lnbmFsEg0KBXZhbHVlGAEgASgBEg4KBnNpZ25hbBgCIAEoCSJiCgpNQUNEU2lnbmFsEg0KBXZhbHVlGAEgASgBEhMKC3NpZ25hbF9saW5lGAIgASgBEhEKCWhpc3RvZ3JhbRgDIAEoARIOCgZzaWduYWwYBCABKAkSDQoFdHJlbmQYBSABKAkiQgoITUFTaWduYWwSCwoDbWE1GAEgASgBEgwKBG1hMTAYAiABKAESDAoEbWEyMBgDIAEoARINCgV0cmVuZBgEIAEoCTJ1ChVPYmplY3RpdmVTY29yZVNlcnZpY2USXAoXQ2FsY3VsYXRlT2JqZWN0aXZlU2NvcmUSHy5hbnRyYWRlci5PYmplY3RpdmVTY29yZVJlcXVlc3QaIC5hbnRyYWRlci5PYmplY3RpdmVTY29yZVJlc3BvbnNlQh5aHGFudHRyYWRlci9nZW4vcHJvdG87YW50cmFkZXJiBnByb3RvMw");
 
 /**
  * @generated from message antrader.ObjectiveKline
@@ -77,6 +77,11 @@ export type ObjectiveScoreRequest = Message<"antrader.ObjectiveScoreRequest"> & 
    * @generated from field: repeated antrader.ObjectiveKline klines = 3;
    */
   klines: ObjectiveKline[];
+
+  /**
+   * @generated from field: antrader.MarketRegimeContext market_regime = 4;
+   */
+  marketRegime?: MarketRegimeContext | undefined;
 };
 
 /**
@@ -109,6 +114,11 @@ export type ObjectiveScoreResponse = Message<"antrader.ObjectiveScoreResponse"> 
    * @generated from field: antrader.ObjectiveSignals signals = 4;
    */
   signals?: ObjectiveSignals | undefined;
+
+  /**
+   * @generated from field: double regime_fit_score = 5;
+   */
+  regimeFitScore: number;
 };
 
 /**
@@ -117,6 +127,33 @@ export type ObjectiveScoreResponse = Message<"antrader.ObjectiveScoreResponse"> 
  */
 export const ObjectiveScoreResponseSchema: GenMessage<ObjectiveScoreResponse> = /*@__PURE__*/
   messageDesc(file_objective_score, 2);
+
+/**
+ * @generated from message antrader.MarketRegimeContext
+ */
+export type MarketRegimeContext = Message<"antrader.MarketRegimeContext"> & {
+  /**
+   * @generated from field: string regime = 1;
+   */
+  regime: string;
+
+  /**
+   * @generated from field: double confidence = 2;
+   */
+  confidence: number;
+
+  /**
+   * @generated from field: repeated string strategy_families = 3;
+   */
+  strategyFamilies: string[];
+};
+
+/**
+ * Describes the message antrader.MarketRegimeContext.
+ * Use `create(MarketRegimeContextSchema)` to create a new message.
+ */
+export const MarketRegimeContextSchema: GenMessage<MarketRegimeContext> = /*@__PURE__*/
+  messageDesc(file_objective_score, 3);
 
 /**
  * @generated from message antrader.ObjectiveSignals
@@ -143,7 +180,7 @@ export type ObjectiveSignals = Message<"antrader.ObjectiveSignals"> & {
  * Use `create(ObjectiveSignalsSchema)` to create a new message.
  */
 export const ObjectiveSignalsSchema: GenMessage<ObjectiveSignals> = /*@__PURE__*/
-  messageDesc(file_objective_score, 3);
+  messageDesc(file_objective_score, 4);
 
 /**
  * @generated from message antrader.RSISignal
@@ -165,7 +202,7 @@ export type RSISignal = Message<"antrader.RSISignal"> & {
  * Use `create(RSISignalSchema)` to create a new message.
  */
 export const RSISignalSchema: GenMessage<RSISignal> = /*@__PURE__*/
-  messageDesc(file_objective_score, 4);
+  messageDesc(file_objective_score, 5);
 
 /**
  * @generated from message antrader.MACDSignal
@@ -202,7 +239,7 @@ export type MACDSignal = Message<"antrader.MACDSignal"> & {
  * Use `create(MACDSignalSchema)` to create a new message.
  */
 export const MACDSignalSchema: GenMessage<MACDSignal> = /*@__PURE__*/
-  messageDesc(file_objective_score, 5);
+  messageDesc(file_objective_score, 6);
 
 /**
  * @generated from message antrader.MASignal
@@ -234,7 +271,7 @@ export type MASignal = Message<"antrader.MASignal"> & {
  * Use `create(MASignalSchema)` to create a new message.
  */
 export const MASignalSchema: GenMessage<MASignal> = /*@__PURE__*/
-  messageDesc(file_objective_score, 6);
+  messageDesc(file_objective_score, 7);
 
 /**
  * @generated from service antrader.ObjectiveScoreService

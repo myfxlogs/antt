@@ -19,10 +19,11 @@ const settings = {
       model: 'Mô hình',
       defaultModel: 'Model mặc định',
       availableModels: 'Model khả dụng',
-      availableModelsHint: 'Có thể bật nhiều model dùng chung một API key. Danh sách này hiện trong dropdown của /ai/agents. Mặc định trống — chọn từ dropdown hoặc gõ model id rồi Enter để thêm; chỉ giữ những model bạn chọn rõ ràng.',
+      availableModelsHint:
+        'Có thể bật nhiều model dùng chung một API key. Danh sách này phục vụ các luồng AI cần chọn model (ví dụ debate). Mặc định trống — chọn từ dropdown hoặc gõ model id rồi Enter để thêm; chỉ giữ những model bạn chọn rõ ràng.',
       availableModelsPlaceholder: 'Chọn từ dropdown hoặc gõ model id rồi Enter (mặc định trống)',
       availableModelsEmpty: 'Gõ model id rồi nhấn Enter để thêm',
-      availableModelsTip: 'Lưu ý: xoá một model không tự huỷ các Agent đã liên kết model đó tại /ai/agents, nhưng nó sẽ biến mất khỏi gợi ý dropdown.',
+      availableModelsTip: 'Lưu ý: xoá model sẽ gỡ khỏi gợi ý dropdown; liên kết đã lưu hiển thị theo từng tính năng AI.',
       clear: 'Xoá hết',
       temperature: 'Nhiệt độ (Temperature)',
       timeoutSeconds: 'Thời gian chờ (giây)',

@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+
+// ── Build diagnostics ──
+message GetBuildDiagnosticsRequest {
+  string dataset_id = 1;
+}
+
+message BuildDiagnostics {
+  string id = 1;
+  string dataset_id = 2;
+  string symbol = 3;
+  string timeframe = 4;
+  google.protobuf.Timestamp requested_from = 5;
+  google.protobuf.Timestamp requested_to = 6;
+  string source_path = 7;
+  int32 db_rows = 8;
+  bool remote_attempted = 9;
+  int32 remote_rows = 10;
+  string status = 11;         // ok | partial | failed
+  string error_code = 12;
+  string error_message = 13;
+  string diagnostics_json = 14;
+  google.protobuf.Timestamp created_at = 15;
+}
+
+message GetBuildDiagnosticsResponse {
+  optional BuildDiagnostics diagnostics = 1;
+}

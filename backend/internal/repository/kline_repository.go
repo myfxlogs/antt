@@ -102,3 +102,13 @@ func (r *KlineRepository) DeleteOlderThan(ctx context.Context, olderThan time.Ti
 	_, err := r.db.ExecContext(ctx, query, olderThan)
 	return err
 }
+
+// GetDistinctSymbols returns every symbol that has at least one kline row.
+func (r *KlineRepository) GetDistinctSymbols(ctx context.Context) ([]string, error) {
+	query := `SELECT DISTINCT symbol FROM kline_data ORDER BY symbol`
+	var symbols []string
+	if err := r.db.SelectContext(ctx, &symbols, query); err != nil {
+		return nil, err
+	}
+	return symbols, nil
+}

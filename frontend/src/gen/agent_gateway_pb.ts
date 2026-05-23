@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agent_gateway.proto.
  */
 export const file_agent_gateway: GenFile = /*@__PURE__*/
-  fileDesc("ChNhZ2VudF9nYXRld2F5LnByb3RvEghhbnRyYWRlciKUAwoKQWdlbnRUb2tlbhIKCgJpZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSFAoMdG9rZW5fcHJlZml4GAQgASgJEg4KBnNjb3BlcxgFIAMoCRIZChFhY2NvdW50X2FsbG93bGlzdBgGIAMoCRIYChBzeW1ib2xfYWxsb3dsaXN0GAcgAygJEhIKCnBhcGVyX29ubHkYCCABKAgSGgoScmF0ZV9saW1pdF9wZXJfbWluGAkgASgFEi4KCmV4cGlyZXNfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg4KBnN0YXR1cxgLIAEoCRIwCgxsYXN0X3VzZWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIs8CCg9BZ2VudEF1ZGl0RW50cnkSCgoCaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIWCg5hZ2VudF90b2tlbl9pZBgDIAEoCRISCgphZ2VudF9uYW1lGAQgASgJEhMKC3JwY19zZXJ2aWNlGAUgASgJEhIKCnJwY19tZXRob2QYBiABKAkSDQoFc2NvcGUYByABKAkSEwoLc3RhdHVzX2NvZGUYCCABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAkgASgJEhUKDXJpc2tfZGVjaXNpb24YCiABKAkSFwoPcmVxdWVzdF9zdW1tYXJ5GAsgASgJEhgKEHJlc3BvbnNlX3N1bW1hcnkYDCABKAkSEwoLZHVyYXRpb25fbXMYDSABKAMSLgoKY3JlYXRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiywEKFklzc3VlQWdlbnRUb2tlblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIOCgZzY29wZXMYAiADKAkSGQoRYWNjb3VudF9hbGxvd2xpc3QYAyADKAkSGAoQc3ltYm9sX2FsbG93bGlzdBgEIAMoCRISCgpwYXBlcl9vbmx5GAUgASgIEhoKEnJhdGVfbGltaXRfcGVyX21pbhgGIAEoBRIuCgpleHBpcmVzX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJXChdJc3N1ZUFnZW50VG9rZW5SZXNwb25zZRIjCgV0b2tlbhgBIAEoCzIULmFudHJhZGVyLkFnZW50VG9rZW4SFwoPcGxhaW50ZXh0X3Rva2VuGAIgASgJIhgKFkxpc3RBZ2VudFRva2Vuc1JlcXVlc3QiPwoXTGlzdEFnZW50VG9rZW5zUmVzcG9uc2USJAoGdG9rZW5zGAEgAygLMhQuYW50cmFkZXIuQWdlbnRUb2tlbiIrChdSZXZva2VBZ2VudFRva2VuUmVxdWVzdBIQCgh0b2tlbl9pZBgBIAEoCSJIChVMaXN0QWdlbnRBdWRpdFJlcXVlc3QSEAoIdG9rZW5faWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFIkQKFkxpc3RBZ2VudEF1ZGl0UmVzcG9uc2USKgoHZW50cmllcxgBIAMoCzIZLmFudHJhZGVyLkFnZW50QXVkaXRFbnRyeSIdChtHZXRBZ2VudENhcGFiaWxpdGllc1JlcXVlc3QiWgoRQWdlbnRDYXBhYmlsaXRpZXMSDgoGc2NvcGVzGAEgAygJEhwKFGxpdmVfdHJhZGluZ19lbmFibGVkGAIgASgIEhcKD2F2YWlsYWJsZV90b29scxgDIAMoCTK8AwoMQWdlbnRTZXJ2aWNlElYKD0lzc3VlQWdlbnRUb2tlbhIgLmFudHJhZGVyLklzc3VlQWdlbnRUb2tlblJlcXVlc3QaIS5hbnRyYWRlci5Jc3N1ZUFnZW50VG9rZW5SZXNwb25zZRJWCg9MaXN0QWdlbnRUb2tlbnMSIC5hbnRyYWRlci5MaXN0QWdlbnRUb2tlbnNSZXF1ZXN0GiEuYW50cmFkZXIuTGlzdEFnZW50VG9rZW5zUmVzcG9uc2USSwoQUmV2b2tlQWdlbnRUb2tlbhIhLmFudHJhZGVyLlJldm9rZUFnZW50VG9rZW5SZXF1ZXN0GhQuYW50cmFkZXIuQWdlbnRUb2tlbhJTCg5MaXN0QWdlbnRBdWRpdBIfLmFudHJhZGVyLkxpc3RBZ2VudEF1ZGl0UmVxdWVzdBogLmFudHJhZGVyLkxpc3RBZ2VudEF1ZGl0UmVzcG9uc2USWgoUR2V0QWdlbnRDYXBhYmlsaXRpZXMSJS5hbnRyYWRlci5HZXRBZ2VudENhcGFiaWxpdGllc1JlcXVlc3QaGy5hbnRyYWRlci5BZ2VudENhcGFiaWxpdGllc0IeWhxhbnR0cmFkZXIvZ2VuL3Byb3RvO2FudHJhZGVyYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChNhZ2VudF9nYXRld2F5LnByb3RvEghhbnRyYWRlciLEAwoKQWdlbnRUb2tlbhIKCgJpZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSFAoMdG9rZW5fcHJlZml4GAQgASgJEg4KBnNjb3BlcxgFIAMoCRIZChFhY2NvdW50X2FsbG93bGlzdBgGIAMoCRIYChBzeW1ib2xfYWxsb3dsaXN0GAcgAygJEhIKCnBhcGVyX29ubHkYCCABKAgSGgoScmF0ZV9saW1pdF9wZXJfbWluGAkgASgFEi4KCmV4cGlyZXNfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg4KBnN0YXR1cxgLIAEoCRIwCgxsYXN0X3VzZWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnJldm9rZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIrADCg9BZ2VudEF1ZGl0RW50cnkSCgoCaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIWCg5hZ2VudF90b2tlbl9pZBgDIAEoCRISCgphZ2VudF9uYW1lGAQgASgJEhMKC3JwY19zZXJ2aWNlGAUgASgJEhIKCnJwY19tZXRob2QYBiABKAkSDQoFc2NvcGUYByABKAkSEwoLc3RhdHVzX2NvZGUYCCABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAkgASgJEhUKDXJpc2tfZGVjaXNpb24YCiABKAkSFwoPcmVxdWVzdF9zdW1tYXJ5GAsgASgJEhgKEHJlc3BvbnNlX3N1bW1hcnkYDCABKAkSEwoLZHVyYXRpb25fbXMYDSABKAMSLgoKY3JlYXRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJdG9vbF9uYW1lGA8gASgJEhIKCnNjb3BlX3VzZWQYECABKAkSFAoMcmVxdWVzdF9oYXNoGBEgASgJEg4KBnN0YXR1cxgSIAEoCRISCgplcnJvcl9jb2RlGBMgASgJIswBChdDcmVhdGVBZ2VudFRva2VuUmVxdWVzdBIMCgRuYW1lGAEgASgJEg4KBnNjb3BlcxgCIAMoCRIZChFhY2NvdW50X2FsbG93bGlzdBgDIAMoCRIYChBzeW1ib2xfYWxsb3dsaXN0GAQgAygJEhIKCnBhcGVyX29ubHkYBSABKAgSGgoScmF0ZV9saW1pdF9wZXJfbWluGAYgASgFEi4KCmV4cGlyZXNfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlgKGENyZWF0ZUFnZW50VG9rZW5SZXNwb25zZRIjCgV0b2tlbhgBIAEoCzIULmFudHJhZGVyLkFnZW50VG9rZW4SFwoPcGxhaW50ZXh0X3Rva2VuGAIgASgJIhgKFkxpc3RBZ2VudFRva2Vuc1JlcXVlc3QiPwoXTGlzdEFnZW50VG9rZW5zUmVzcG9uc2USJAoGdG9rZW5zGAEgAygLMhQuYW50cmFkZXIuQWdlbnRUb2tlbiIrChdSZXZva2VBZ2VudFRva2VuUmVxdWVzdBIQCgh0b2tlbl9pZBgBIAEoCSJMChlMaXN0QWdlbnRBdWRpdExvZ3NSZXF1ZXN0EhAKCHRva2VuX2lkGAEgASgJEg0KBWxpbWl0GAIgASgFEg4KBm9mZnNldBgDIAEoBSJIChpMaXN0QWdlbnRBdWRpdExvZ3NSZXNwb25zZRIqCgdlbnRyaWVzGAEgAygLMhkuYW50cmFkZXIuQWdlbnRBdWRpdEVudHJ5Ih0KG0dldEFnZW50Q2FwYWJpbGl0aWVzUmVxdWVzdCJaChFBZ2VudENhcGFiaWxpdGllcxIOCgZzY29wZXMYASADKAkSHAoUbGl2ZV90cmFkaW5nX2VuYWJsZWQYAiABKAgSFwoPYXZhaWxhYmxlX3Rvb2xzGAMgAygJMtADChFBZ2VudFRva2VuU2VydmljZRJZChBDcmVhdGVBZ2VudFRva2VuEiEuYW50cmFkZXIuQ3JlYXRlQWdlbnRUb2tlblJlcXVlc3QaIi5hbnRyYWRlci5DcmVhdGVBZ2VudFRva2VuUmVzcG9uc2USVgoPTGlzdEFnZW50VG9rZW5zEiAuYW50cmFkZXIuTGlzdEFnZW50VG9rZW5zUmVxdWVzdBohLmFudHJhZGVyLkxpc3RBZ2VudFRva2Vuc1Jlc3BvbnNlEksKEFJldm9rZUFnZW50VG9rZW4SIS5hbnRyYWRlci5SZXZva2VBZ2VudFRva2VuUmVxdWVzdBoULmFudHJhZGVyLkFnZW50VG9rZW4SXwoSTGlzdEFnZW50QXVkaXRMb2dzEiMuYW50cmFkZXIuTGlzdEFnZW50QXVkaXRMb2dzUmVxdWVzdBokLmFudHJhZGVyLkxpc3RBZ2VudEF1ZGl0TG9nc1Jlc3BvbnNlEloKFEdldEFnZW50Q2FwYWJpbGl0aWVzEiUuYW50cmFkZXIuR2V0QWdlbnRDYXBhYmlsaXRpZXNSZXF1ZXN0GhsuYW50cmFkZXIuQWdlbnRDYXBhYmlsaXRpZXNCHlocYW50dHJhZGVyL2dlbi9wcm90bzthbnRyYWRlcmIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message antrader.AgentToken
@@ -87,6 +87,11 @@ export type AgentToken = Message<"antrader.AgentToken"> & {
    * @generated from field: google.protobuf.Timestamp updated_at = 14;
    */
   updatedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp revoked_at = 15;
+   */
+  revokedAt?: Timestamp | undefined;
 };
 
 /**
@@ -169,6 +174,33 @@ export type AgentAuditEntry = Message<"antrader.AgentAuditEntry"> & {
    * @generated from field: google.protobuf.Timestamp created_at = 14;
    */
   createdAt?: Timestamp | undefined;
+
+  /**
+   * P4 审计规范字段（与母方案 §13.5 对齐；明文密钥与完整策略代码禁止入库）。
+   *
+   * @generated from field: string tool_name = 15;
+   */
+  toolName: string;
+
+  /**
+   * @generated from field: string scope_used = 16;
+   */
+  scopeUsed: string;
+
+  /**
+   * @generated from field: string request_hash = 17;
+   */
+  requestHash: string;
+
+  /**
+   * @generated from field: string status = 18;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string error_code = 19;
+   */
+  errorCode: string;
 };
 
 /**
@@ -179,9 +211,9 @@ export const AgentAuditEntrySchema: GenMessage<AgentAuditEntry> = /*@__PURE__*/
   messageDesc(file_agent_gateway, 1);
 
 /**
- * @generated from message antrader.IssueAgentTokenRequest
+ * @generated from message antrader.CreateAgentTokenRequest
  */
-export type IssueAgentTokenRequest = Message<"antrader.IssueAgentTokenRequest"> & {
+export type CreateAgentTokenRequest = Message<"antrader.CreateAgentTokenRequest"> & {
   /**
    * @generated from field: string name = 1;
    */
@@ -219,16 +251,16 @@ export type IssueAgentTokenRequest = Message<"antrader.IssueAgentTokenRequest"> 
 };
 
 /**
- * Describes the message antrader.IssueAgentTokenRequest.
- * Use `create(IssueAgentTokenRequestSchema)` to create a new message.
+ * Describes the message antrader.CreateAgentTokenRequest.
+ * Use `create(CreateAgentTokenRequestSchema)` to create a new message.
  */
-export const IssueAgentTokenRequestSchema: GenMessage<IssueAgentTokenRequest> = /*@__PURE__*/
+export const CreateAgentTokenRequestSchema: GenMessage<CreateAgentTokenRequest> = /*@__PURE__*/
   messageDesc(file_agent_gateway, 2);
 
 /**
- * @generated from message antrader.IssueAgentTokenResponse
+ * @generated from message antrader.CreateAgentTokenResponse
  */
-export type IssueAgentTokenResponse = Message<"antrader.IssueAgentTokenResponse"> & {
+export type CreateAgentTokenResponse = Message<"antrader.CreateAgentTokenResponse"> & {
   /**
    * @generated from field: antrader.AgentToken token = 1;
    */
@@ -241,10 +273,10 @@ export type IssueAgentTokenResponse = Message<"antrader.IssueAgentTokenResponse"
 };
 
 /**
- * Describes the message antrader.IssueAgentTokenResponse.
- * Use `create(IssueAgentTokenResponseSchema)` to create a new message.
+ * Describes the message antrader.CreateAgentTokenResponse.
+ * Use `create(CreateAgentTokenResponseSchema)` to create a new message.
  */
-export const IssueAgentTokenResponseSchema: GenMessage<IssueAgentTokenResponse> = /*@__PURE__*/
+export const CreateAgentTokenResponseSchema: GenMessage<CreateAgentTokenResponse> = /*@__PURE__*/
   messageDesc(file_agent_gateway, 3);
 
 /**
@@ -295,9 +327,9 @@ export const RevokeAgentTokenRequestSchema: GenMessage<RevokeAgentTokenRequest> 
   messageDesc(file_agent_gateway, 6);
 
 /**
- * @generated from message antrader.ListAgentAuditRequest
+ * @generated from message antrader.ListAgentAuditLogsRequest
  */
-export type ListAgentAuditRequest = Message<"antrader.ListAgentAuditRequest"> & {
+export type ListAgentAuditLogsRequest = Message<"antrader.ListAgentAuditLogsRequest"> & {
   /**
    * @generated from field: string token_id = 1;
    */
@@ -315,16 +347,16 @@ export type ListAgentAuditRequest = Message<"antrader.ListAgentAuditRequest"> & 
 };
 
 /**
- * Describes the message antrader.ListAgentAuditRequest.
- * Use `create(ListAgentAuditRequestSchema)` to create a new message.
+ * Describes the message antrader.ListAgentAuditLogsRequest.
+ * Use `create(ListAgentAuditLogsRequestSchema)` to create a new message.
  */
-export const ListAgentAuditRequestSchema: GenMessage<ListAgentAuditRequest> = /*@__PURE__*/
+export const ListAgentAuditLogsRequestSchema: GenMessage<ListAgentAuditLogsRequest> = /*@__PURE__*/
   messageDesc(file_agent_gateway, 7);
 
 /**
- * @generated from message antrader.ListAgentAuditResponse
+ * @generated from message antrader.ListAgentAuditLogsResponse
  */
-export type ListAgentAuditResponse = Message<"antrader.ListAgentAuditResponse"> & {
+export type ListAgentAuditLogsResponse = Message<"antrader.ListAgentAuditLogsResponse"> & {
   /**
    * @generated from field: repeated antrader.AgentAuditEntry entries = 1;
    */
@@ -332,10 +364,10 @@ export type ListAgentAuditResponse = Message<"antrader.ListAgentAuditResponse"> 
 };
 
 /**
- * Describes the message antrader.ListAgentAuditResponse.
- * Use `create(ListAgentAuditResponseSchema)` to create a new message.
+ * Describes the message antrader.ListAgentAuditLogsResponse.
+ * Use `create(ListAgentAuditLogsResponseSchema)` to create a new message.
  */
-export const ListAgentAuditResponseSchema: GenMessage<ListAgentAuditResponse> = /*@__PURE__*/
+export const ListAgentAuditLogsResponseSchema: GenMessage<ListAgentAuditLogsResponse> = /*@__PURE__*/
   messageDesc(file_agent_gateway, 8);
 
 /**
@@ -379,19 +411,21 @@ export const AgentCapabilitiesSchema: GenMessage<AgentCapabilities> = /*@__PURE_
   messageDesc(file_agent_gateway, 10);
 
 /**
- * @generated from service antrader.AgentService
+ * AgentTokenService — P4 外部 Agent / MCP 网关的令牌与审计面（母方案 §13、§15.1）。
+ *
+ * @generated from service antrader.AgentTokenService
  */
-export const AgentService: GenService<{
+export const AgentTokenService: GenService<{
   /**
-   * @generated from rpc antrader.AgentService.IssueAgentToken
+   * @generated from rpc antrader.AgentTokenService.CreateAgentToken
    */
-  issueAgentToken: {
+  createAgentToken: {
     methodKind: "unary";
-    input: typeof IssueAgentTokenRequestSchema;
-    output: typeof IssueAgentTokenResponseSchema;
+    input: typeof CreateAgentTokenRequestSchema;
+    output: typeof CreateAgentTokenResponseSchema;
   },
   /**
-   * @generated from rpc antrader.AgentService.ListAgentTokens
+   * @generated from rpc antrader.AgentTokenService.ListAgentTokens
    */
   listAgentTokens: {
     methodKind: "unary";
@@ -399,7 +433,7 @@ export const AgentService: GenService<{
     output: typeof ListAgentTokensResponseSchema;
   },
   /**
-   * @generated from rpc antrader.AgentService.RevokeAgentToken
+   * @generated from rpc antrader.AgentTokenService.RevokeAgentToken
    */
   revokeAgentToken: {
     methodKind: "unary";
@@ -407,15 +441,15 @@ export const AgentService: GenService<{
     output: typeof AgentTokenSchema;
   },
   /**
-   * @generated from rpc antrader.AgentService.ListAgentAudit
+   * @generated from rpc antrader.AgentTokenService.ListAgentAuditLogs
    */
-  listAgentAudit: {
+  listAgentAuditLogs: {
     methodKind: "unary";
-    input: typeof ListAgentAuditRequestSchema;
-    output: typeof ListAgentAuditResponseSchema;
+    input: typeof ListAgentAuditLogsRequestSchema;
+    output: typeof ListAgentAuditLogsResponseSchema;
   },
   /**
-   * @generated from rpc antrader.AgentService.GetAgentCapabilities
+   * @generated from rpc antrader.AgentTokenService.GetAgentCapabilities
    */
   getAgentCapabilities: {
     methodKind: "unary";

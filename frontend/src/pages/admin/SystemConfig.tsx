@@ -1,13 +1,19 @@
-import { useEffect, useState } from 'react';
-import { Card, Table, Button, Modal, Form, Input, message, Space, Switch, Tag, Select, Alert } from 'antd';
+import { useCallback, useState } from 'react';
+import { Alert, Button, Card, Form, Input, message, Modal, Select, Space, Switch, Table, Tag } from 'antd';
 import { IconEdit } from '@tabler/icons-react';
 import { adminApi, type SystemConfig as AdminConfigType } from '@/client/admin';
 import { formatDateTime } from '@/utils/date';
 import { getErrorMessage } from '@/utils/error';
+import { usePageQuery } from '@/hooks/usePageQuery';
+
+const CONFIG_KEYS = new Set([
+  'max_accounts_per_user',
+  'ai.provider_catalog',
+  'econ.translation.ai_config',
+  'strategy.schedule.health_grading_config',
+]);
 
 export default function SystemConfigPage() {
-  const [configs, setConfigs] = useState<AdminConfigType[]>([]);
-  const [loading, setLoading] = useState(true);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [currentConfig, setCurrentConfig] = useState<AdminConfigType | null>(null);
   const [form] = Form.useForm();
@@ -23,28 +29,14 @@ export default function SystemConfigPage() {
     min_sample_size: 1,
   };
 
-  const fetchConfigs = async () => {
-    setLoading(true);
-    try {
-      const result = await adminApi.listConfigs();
-      setConfigs(
-        (result || []).filter((c: any) =>
-          c?.key === 'max_accounts_per_user' ||
-          c?.key === 'ai.provider_catalog' ||
-          c?.key === 'econ.translation.ai_config' ||
-          c?.key === 'strategy.schedule.health_grading_config'
-        ),
-      );
-    } catch (error) {
-      message.error(getErrorMessage(error, '加载配置失败'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchConfigs();
-  }, []);
+  const loadConfigs = useCallback(
+    () =>
+      adminApi.listConfigs().then((result) =>
+        (result || []).filter((c: any) => c?.key && CONFIG_KEYS.has(String(c.key))),
+      ),
+    [],
+  );
+  const { data: configs = [], loading, error, refetch } = usePageQuery(loadConfigs);
 
   const handleEdit = (config: AdminConfigType) => {
     setCurrentConfig(config);
@@ -166,7 +158,7 @@ export default function SystemConfigPage() {
 			}
       message.success('配置已更新');
       setEditModalVisible(false);
-      fetchConfigs();
+      refetch();
     } catch (error) {
       message.error(getErrorMessage(error, '更新失败'));
     }
@@ -195,7 +187,7 @@ export default function SystemConfigPage() {
     try {
       await adminApi.toggleConfigEnabled(key, enabled);
       message.success(enabled ? '配置已启用' : '配置已禁用');
-      fetchConfigs();
+      refetch();
     } catch (error) {
       message.error(getErrorMessage(error, '操作失败'));
     }
@@ -292,6 +284,19 @@ export default function SystemConfigPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold" style={{ color: '#141D22' }}>系统配置</h1>
+
+      {error ? (
+        <Alert
+          type="error"
+          showIcon
+          message={getErrorMessage(error, '加载配置失败')}
+          action={
+            <Button size="small" onClick={() => refetch()}>
+              重试
+            </Button>
+          }
+        />
+      ) : null}
 
       <Card>
         <Table

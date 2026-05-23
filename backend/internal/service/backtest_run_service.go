@@ -21,7 +21,7 @@ type BacktestRunRepo interface {
 	Create(ctx context.Context, run *repository.BacktestRun) (uuid.UUID, error)
 	GetByID(ctx context.Context, userID, runID uuid.UUID) (*repository.BacktestRun, error)
 	ListByUser(ctx context.Context, userID uuid.UUID, accountID *uuid.UUID, limit, offset int) ([]*repository.BacktestRun, error)
-	UpdateAsyncFields(ctx context.Context, userID, runID uuid.UUID, status string, errMsg string, startedAt, finishedAt *time.Time, metrics, equityCurve []byte) error
+	UpdateAsyncFields(ctx context.Context, userID, runID uuid.UUID, status string, errMsg string, startedAt, finishedAt *time.Time, metrics, equityCurve []byte, ext *repository.BacktestRunExplainExt) error
 	ClaimNextForWork(ctx context.Context, leaseUntil time.Time) (*repository.BacktestRun, error)
 	ExtendLease(ctx context.Context, userID, runID uuid.UUID, leaseUntil time.Time) error
 	RequestCancel(ctx context.Context, userID, runID uuid.UUID) error
@@ -32,6 +32,7 @@ type BacktestRunRepo interface {
 	CountActiveByAccount(ctx context.Context, userID, accountID uuid.UUID) (int, error)
 	CountPendingByAccount(ctx context.Context, userID, accountID uuid.UUID) (int, error)
 	GetStatusAndCancelRequestedAt(ctx context.Context, userID, runID uuid.UUID) (string, *time.Time, error)
+	UpdateRegimeAnalysis(ctx context.Context, userID, runID uuid.UUID, regimeAnalysis []byte) error
 }
 
 type BacktestRunService struct {
@@ -43,16 +44,17 @@ func NewBacktestRunService(repo BacktestRunRepo) *BacktestRunService {
 }
 
 type BacktestRunRecordRequest struct {
-	UserID            uuid.UUID
-	AccountID         uuid.UUID
-	Symbol            string
-	Timeframe         string
-	DatasetID         *uuid.UUID
-	StrategyCode      string
-	PythonSvcVersion  string
-	CostModel         *BacktestCostModel
-	Metrics           *BacktestMetricsPython
-	EquityCurve       []float64
+	UserID           uuid.UUID
+	AccountID        uuid.UUID
+	Symbol           string
+	Timeframe        string
+	DatasetID        *uuid.UUID
+	StrategyCode     string
+	PythonSvcVersion string
+	CostModel        *BacktestCostModel
+	Metrics          *BacktestMetricsPython
+	EquityCurve      []float64
+	RegimeAnalysis   []byte
 }
 
 func (s *BacktestRunService) Record(ctx context.Context, req *BacktestRunRecordRequest) (uuid.UUID, error) {
@@ -78,39 +80,43 @@ func (s *BacktestRunService) Record(ctx context.Context, req *BacktestRunRecordR
 	now := time.Now()
 
 	run := &repository.BacktestRun{
-		ID:                  uuid.New(),
-		UserID:              req.UserID,
-		AccountID:           req.AccountID,
-		Symbol:              req.Symbol,
-		Timeframe:           req.Timeframe,
-		DatasetID:           req.DatasetID,
-		StrategyCodeHash:    hashStrategyCode(req.StrategyCode),
+		ID:                   uuid.New(),
+		UserID:               req.UserID,
+		AccountID:            req.AccountID,
+		Symbol:               req.Symbol,
+		Timeframe:            req.Timeframe,
+		DatasetID:            req.DatasetID,
+		StrategyCodeHash:     hashStrategyCode(req.StrategyCode),
 		PythonServiceVersion: verPtr,
-		CostModelSnapshot:   costJSON,
-		Metrics:             metricsJSON,
-		EquityCurve:         equityJSON,
-		Status:              "SUCCEEDED",
-		Error:               "",
-		StartedAt:           &now,
-		FinishedAt:          &now,
+		CostModelSnapshot:    costJSON,
+		Metrics:              metricsJSON,
+		EquityCurve:          equityJSON,
+		RegimeAnalysis:       req.RegimeAnalysis,
+		Status:               "SUCCEEDED",
+		Error:                "",
+		StartedAt:            &now,
+		FinishedAt:           &now,
 	}
 	return s.repo.Create(ctx, run)
 }
 
 type CreateBacktestRunRequest struct {
-	UserID         uuid.UUID
-	AccountID      uuid.UUID
-	Symbol         string
-	Timeframe      string
-	DatasetID      *uuid.UUID
-	Mode           string
-	FromTs         *time.Time
-	ToTs           *time.Time
-	StrategyCode   string
-	InitialCapital float64
+	UserID          uuid.UUID
+	AccountID       uuid.UUID
+	Symbol          string
+	Timeframe       string
+	DatasetID       *uuid.UUID
+	Mode            string
+	FromTs          *time.Time
+	ToTs            *time.Time
+	StrategyCode    string
+	InitialCapital  float64
+	Leverage        *float64
+	ContractSize    *float64
 	TemplateID      *uuid.UUID
 	TemplateDraftID *uuid.UUID
 	ExtraSymbols    []string
+	OOSSplitRatio   float64 // Sprint B: IS/OOS split ratio (0 = no split)
 }
 
 func (s *BacktestRunService) CreatePending(ctx context.Context, req *CreateBacktestRunRequest) (uuid.UUID, error) {
@@ -157,31 +163,41 @@ func (s *BacktestRunService) CreatePending(ctx context.Context, req *CreateBackt
 		Metrics:          []byte("null"),
 		EquityCurve:      []byte("null"),
 		CreatedAt:        now,
+		OOSSplitRatio:    req.OOSSplitRatio,
 	}
 	return s.repo.Create(ctx, run)
 }
 
 func (s *BacktestRunService) MarkRunning(ctx context.Context, userID, runID uuid.UUID) error {
 	now := time.Now()
-	return s.repo.UpdateAsyncFields(ctx, userID, runID, "RUNNING", "", &now, nil, nil, nil)
+	return s.repo.UpdateAsyncFields(ctx, userID, runID, "RUNNING", "", &now, nil, nil, nil, nil)
 }
 
-func (s *BacktestRunService) MarkSucceeded(ctx context.Context, userID, runID uuid.UUID, metrics, equityCurve []byte) error {
+func (s *BacktestRunService) MarkSucceeded(ctx context.Context, userID, runID uuid.UUID, metrics, equityCurve []byte, ext *repository.BacktestRunExplainExt) error {
 	now := time.Now()
-	return s.repo.UpdateAsyncFields(ctx, userID, runID, "SUCCEEDED", "", nil, &now, metrics, equityCurve)
+	return s.repo.UpdateAsyncFields(ctx, userID, runID, "SUCCEEDED", "", nil, &now, metrics, equityCurve, ext)
 }
 
-func (s *BacktestRunService) MarkFailed(ctx context.Context, userID, runID uuid.UUID, errMsg string) error {
+func (s *BacktestRunService) MarkFailed(ctx context.Context, userID, runID uuid.UUID, errMsg string, extra *repository.BacktestRunExplainExt) error {
 	now := time.Now()
 	if errMsg == "" {
 		errMsg = "unknown error"
 	}
-	return s.repo.UpdateAsyncFields(ctx, userID, runID, "FAILED", errMsg, nil, &now, nil, nil)
+	cat := ClassifyBacktestFailure(errMsg)
+	if extra == nil {
+		extra = &repository.BacktestRunExplainExt{}
+	}
+	extra.FailureCategory = &cat
+	return s.repo.UpdateAsyncFields(ctx, userID, runID, "FAILED", errMsg, nil, &now, nil, nil, extra)
+}
+
+func (s *BacktestRunService) UpdateRegimeAnalysis(ctx context.Context, userID, runID uuid.UUID, regimeAnalysis []byte) error {
+	return s.repo.UpdateRegimeAnalysis(ctx, userID, runID, regimeAnalysis)
 }
 
 func (s *BacktestRunService) MarkCanceled(ctx context.Context, userID, runID uuid.UUID, errMsg string) error {
 	now := time.Now()
-	return s.repo.UpdateAsyncFields(ctx, userID, runID, "CANCELED", errMsg, nil, &now, nil, nil)
+	return s.repo.UpdateAsyncFields(ctx, userID, runID, "CANCELED", errMsg, nil, &now, nil, nil, nil)
 }
 
 func (s *BacktestRunService) Get(ctx context.Context, userID, runID uuid.UUID) (*repository.BacktestRun, error) {

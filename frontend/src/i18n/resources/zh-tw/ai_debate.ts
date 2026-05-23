@@ -96,6 +96,8 @@ const aiDebate = {
         saveFieldDesc: '描述（選填）',
         saveNameRequired: '請填寫範本名稱',
         reset: '重置',
+        returnFromIde: '從 Strategy IDE 開啟此頁',
+        backToIde: '返回 IDE',
         validation: {
           passTitle: '程式碼校驗通過，可儲存為範本。',
           passDesc: '',
@@ -123,6 +125,14 @@ const aiDebate = {
           intent: '釐清意圖',
           code: '生成程式碼',
         },
+        playbook: {
+          title: '首次使用辯論（可關閉）',
+          body:
+            '下一步可貼上的示例意圖：\n• 為 EURUSD H1 設計趨勢跟隨策略，並列出硬停損與最大回撤約束。\n• 在既有 RSI 模板上加均值回歸層，說明與純趨勢方案的取捨。\n• 在我要上微實盤前，請各專家從風控角度列檢查清單。\n流程：可選專家 → 釐清意圖 → 多輪對話（可跳過）→ 生成程式碼 → 至「策略模板」驗證與回測。下方黃色提示為能力邊界與免責聲明。',
+        },
+        operationRiskTitle: 'AI 能力與風險說明',
+        operationRiskBullet1: '模型與專家輸出僅為討論草稿，不構成投資建議或收益承諾。',
+        operationRiskBullet2: '產生之程式碼須自行驗證、回測並接入自有風控；實盤風險由你方承擔。',
       },
       guidance: {
         backtestLongTip: '回測已開始，可能需要較長時間。你可以前往策略管理查看進度並進行上線操作。',

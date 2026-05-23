@@ -1,6 +1,6 @@
 """Fill model: pending-order queue + tick matching.
 
-契约：docs/domains/backtest-system.md §7.4.3 · fill.py
+契约：docs/进行中/domains/backtest-system.md §7.4.3 · fill.py
 
 撮合语义严格复刻旧 ``app/backtest.py:175-230``：
 

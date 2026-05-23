@@ -188,6 +188,21 @@ const accounts = {
       symbolDistributionTitle: '品種分布',
       dailyPnLTitle: '📅 每日盈虧',
       hourlyTitle: '⏰ 時段分析',
+      advancedTabs: {
+        hourly: '按小時',
+        daily: '按日',
+      },
+      timeDetail: {
+        lots: '手數',
+        trades: '成交次數',
+        profitAmount: '盈虧金額',
+        balance: '餘額',
+        profitFactor: '盈虧比',
+        maxFloatingLossAmount: '最大浮虧金額',
+        maxFloatingLossRatio: '最大浮虧比例',
+        maxFloatingProfitAmount: '最大浮盈金額',
+        maxFloatingProfitRatio: '最大浮盈比例',
+      },
       stats: {
         winRate: '勝率',
         profitFactor: '盈虧比',
@@ -267,6 +282,11 @@ const accounts = {
         enterPassword: '請輸入密碼',
         bindSuccess: '帳戶綁定成功',
         bindFailed: '帳戶綁定失敗',
+      },
+      playbook: {
+        title: '綁定前請知悉',
+        body:
+          '依序選擇平台、搜尋經紀商與伺服器，再輸入交易帳號與密碼（經 HTTPS 傳輸並由後端安全儲存）。綁定成功後可在帳戶總覽管理連線與策略排程。關閉後依瀏覽器本地記錄不再顯示本提示。',
       },
     },
     card: {

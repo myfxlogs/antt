@@ -9,28 +9,28 @@ import (
 type PlacedType int32
 
 const (
-	PlacedTypeClient    PlacedType = 0
-	PlacedTypeExpert    PlacedType = 1
-	PlacedTypeDealer    PlacedType = 2
-	PlacedTypeSignal    PlacedType = 3
-	PlacedTypeGateway   PlacedType = 4
-	PlacedTypeMobile    PlacedType = 5
-	PlacedTypeWeb       PlacedType = 6
-	PlacedTypeApi       PlacedType = 7
-	PlacedTypeDefault   PlacedType = 8
+	PlacedTypeClient  PlacedType = 0
+	PlacedTypeExpert  PlacedType = 1
+	PlacedTypeDealer  PlacedType = 2
+	PlacedTypeSignal  PlacedType = 3
+	PlacedTypeGateway PlacedType = 4
+	PlacedTypeMobile  PlacedType = 5
+	PlacedTypeWeb     PlacedType = 6
+	PlacedTypeApi     PlacedType = 7
+	PlacedTypeDefault PlacedType = 8
 )
 
 type OrderType int32
 
 const (
-	OpBuy         OrderType = 0
-	OpSell        OrderType = 1
-	OpBuyLimit    OrderType = 2
-	OpSellLimit   OrderType = 3
-	OpBuyStop     OrderType = 4
-	OpSellStop    OrderType = 5
-	OpBalance     OrderType = 6
-	OpCredit      OrderType = 7
+	OpBuy       OrderType = 0
+	OpSell      OrderType = 1
+	OpBuyLimit  OrderType = 2
+	OpSellLimit OrderType = 3
+	OpBuyStop   OrderType = 4
+	OpSellStop  OrderType = 5
+	OpBalance   OrderType = 6
+	OpCredit    OrderType = 7
 )
 
 type Position struct {
@@ -62,20 +62,20 @@ type Position struct {
 }
 
 type Order struct {
-	ID             uuid.UUID  `json:"id"`
-	MTAccountID    uuid.UUID  `json:"mt_account_id"`
-	Platform       string     `json:"platform"`
-	Ticket         int32      `json:"ticket"`
-	Symbol         string     `json:"symbol"`
-	OrderType      OrderType  `json:"order_type"`
-	Volume         float64    `json:"volume"`
-	Price          float64    `json:"price"`
-	StopLoss       float64    `json:"stop_loss"`
-	TakeProfit     float64    `json:"take_profit"`
-	Expiration     *time.Time `json:"expiration"`
-	PlacedType     PlacedType `json:"placed_type"`
-	OrderComment   string     `json:"order_comment"`
-	MagicNumber    int32      `json:"magic_number"`
-	CreatedAt      time.Time  `json:"created_at"`
-	UpdatedAt      time.Time  `json:"updated_at"`
+	ID           uuid.UUID  `json:"id"`
+	MTAccountID  uuid.UUID  `json:"mt_account_id"`
+	Platform     string     `json:"platform"`
+	Ticket       int32      `json:"ticket"`
+	Symbol       string     `json:"symbol"`
+	OrderType    OrderType  `json:"order_type"`
+	Volume       float64    `json:"volume"`
+	Price        float64    `json:"price"`
+	StopLoss     float64    `json:"stop_loss"`
+	TakeProfit   float64    `json:"take_profit"`
+	Expiration   *time.Time `json:"expiration"`
+	PlacedType   PlacedType `json:"placed_type"`
+	OrderComment string     `json:"order_comment"`
+	MagicNumber  int32      `json:"magic_number"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
 }

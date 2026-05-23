@@ -221,7 +221,5 @@ func (m *Manager) RegisterProviderWithConfig(providerType ProviderType, provider
 		m.current = providerType
 	}
 
-	
-
 	return nil
 }

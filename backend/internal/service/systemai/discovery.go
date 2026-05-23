@@ -46,15 +46,16 @@ func authHeader(req *http.Request, secret string) {
 // fetchOpenAIModels iterates the OpenAI-compatible /models endpoint and returns
 // deduplicated model IDs. Pagination follows the `has_more` + `next` cursor
 // convention; absent cursors stop the loop after one request.
-func fetchOpenAIModels(ctx context.Context, baseURL, secret string) ([]string, error) {
+func fetchOpenAIModels(ctx context.Context, baseURL, secret string) ([]string, int32, error) {
 	seen := map[string]struct{}{}
 	out := make([]string, 0, 32)
 	cursor := ""
+	var globalMaxTokens int32
 
 	for page := 0; page < maxPages; page++ {
-		ids, next, more, err := fetchModelsPage(ctx, baseURL, secret, cursor)
+		ids, next, more, pageMaxTokens, err := fetchModelsPage(ctx, baseURL, secret, cursor)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		for _, id := range ids {
 			if _, ok := seen[id]; ok {
@@ -63,18 +64,21 @@ func fetchOpenAIModels(ctx context.Context, baseURL, secret string) ([]string, e
 			seen[id] = struct{}{}
 			out = append(out, id)
 		}
+		if pageMaxTokens > globalMaxTokens {
+			globalMaxTokens = pageMaxTokens
+		}
 		if !more || next == "" || next == cursor {
 			break
 		}
 		cursor = next
 	}
 	if len(out) == 0 {
-		return nil, errors.New("no models returned by upstream /models")
+		return nil, 0, errors.New("no models returned by upstream /models")
 	}
-	return out, nil
+	return out, globalMaxTokens, nil
 }
 
-func fetchModelsPage(ctx context.Context, baseURL, secret, after string) ([]string, string, bool, error) {
+func fetchModelsPage(ctx context.Context, baseURL, secret, after string) ([]string, string, bool, int32, error) {
 	endpoint := baseURL + "/models"
 	if after != "" {
 		v := url.Values{}
@@ -86,7 +90,7 @@ func fetchModelsPage(ctx context.Context, baseURL, secret, after string) ([]stri
 	defer cancel()
 	req, err := http.NewRequestWithContext(rctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		return nil, "", false, err
+		return nil, "", false, 0, err
 	}
 	authHeader(req, secret)
 
@@ -94,28 +98,33 @@ func fetchModelsPage(ctx context.Context, baseURL, secret, after string) ([]stri
 	if err != nil {
 		var ue *url.Error
 		if errors.As(err, &ue) && ue.Timeout() {
-			return nil, "", false, errors.New("upstream timeout while requesting /models")
+			return nil, "", false, 0, errors.New("upstream timeout while requesting /models")
 		}
-		return nil, "", false, fmt.Errorf("upstream unreachable: %w", err)
+		return nil, "", false, 0, fmt.Errorf("upstream unreachable: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if msg := classifyHTTPError(resp); msg != "" {
-		return nil, "", false, errors.New(msg)
+		return nil, "", false, 0, errors.New(msg)
 	}
 
 	var payload struct {
 		Data []struct {
-			ID string `json:"id"`
+			ID        string `json:"id"`
+			MaxTokens *int32 `json:"max_tokens"`
+			// Some providers use context_window or token_limit instead
+			ContextWindow *int32 `json:"context_window"`
+			TokenLimit    *int32 `json:"token_limit"`
 		} `json:"data"`
 		HasMore bool   `json:"has_more"`
 		Next    string `json:"next"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, maxBodyBytes)).Decode(&payload); err != nil {
-		return nil, "", false, errors.New("invalid /models response: cannot parse json")
+		return nil, "", false, 0, errors.New("invalid /models response: cannot parse json")
 	}
 	ids := make([]string, 0, len(payload.Data))
 	last := ""
+	var maxModelTokens int32
 	for _, m := range payload.Data {
 		id := strings.TrimSpace(m.ID)
 		if id == "" {
@@ -123,11 +132,26 @@ func fetchModelsPage(ctx context.Context, baseURL, secret, after string) ([]stri
 		}
 		ids = append(ids, id)
 		last = id
+		// Pick the largest reported token limit across all models
+		if mt := modelTokenLimit(m.MaxTokens, m.ContextWindow, m.TokenLimit); mt > maxModelTokens {
+			maxModelTokens = mt
+		}
 	}
 	if payload.Next != "" && payload.HasMore {
-		return ids, payload.Next, true, nil
+		return ids, payload.Next, true, maxModelTokens, nil
 	}
-	return ids, last, payload.HasMore, nil
+	return ids, last, payload.HasMore, maxModelTokens, nil
+}
+
+// modelTokenLimit picks the most relevant token limit from the various field names
+// that different providers use. Returns 0 if no limit is reported.
+func modelTokenLimit(maxTokens, contextWindow, tokenLimit *int32) int32 {
+	for _, v := range []*int32{maxTokens, contextWindow, tokenLimit} {
+		if v != nil && *v > 0 {
+			return *v
+		}
+	}
+	return 0
 }
 
 // classifyHTTPError returns "" if the response is OK; otherwise a short
@@ -170,7 +194,7 @@ func readBodyTrimmed(rc io.ReadCloser, n int64) string {
 // fetchZhipuModels handles Zhipu GLM's two known list shapes:
 //   - {"data":[{"id"|"model"|"model_id":"..."}]}
 //   - {"data":{"list":[{"id"|"model"|"model_id":"..."}]}}
-func fetchZhipuModels(ctx context.Context, baseURL, secret string) ([]string, error) {
+func fetchZhipuModels(ctx context.Context, baseURL, secret string) ([]string, int32, error) {
 	q := url.Values{}
 	q.Set("limit", "1000")
 	q.Set("page_size", "1000")
@@ -180,17 +204,17 @@ func fetchZhipuModels(ctx context.Context, baseURL, secret string) ([]string, er
 	defer cancel()
 	req, err := http.NewRequestWithContext(rctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	authHeader(req, secret)
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer resp.Body.Close()
 	if msg := classifyHTTPError(resp); msg != "" {
-		return nil, errors.New(msg)
+		return nil, 0, errors.New(msg)
 	}
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, maxBodyBytes))
 
@@ -212,7 +236,7 @@ func fetchZhipuModels(ctx context.Context, baseURL, secret string) ([]string, er
 		Data []item `json:"data"`
 	}
 	if err := json.Unmarshal(body, &flat); err == nil && len(flat.Data) > 0 {
-		return dedupe(flat.Data, pickID), nil
+		return dedupe(flat.Data, pickID), 0, nil
 	}
 
 	var nested struct {
@@ -221,9 +245,9 @@ func fetchZhipuModels(ctx context.Context, baseURL, secret string) ([]string, er
 		} `json:"data"`
 	}
 	if err := json.Unmarshal(body, &nested); err == nil && len(nested.Data.List) > 0 {
-		return dedupe(nested.Data.List, pickID), nil
+		return dedupe(nested.Data.List, pickID), 0, nil
 	}
-	return nil, errors.New("invalid /models response: cannot parse json")
+	return nil, 0, errors.New("invalid /models response: cannot parse json")
 }
 
 func dedupe[T any](in []T, key func(T) string) []string {

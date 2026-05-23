@@ -27,6 +27,12 @@ jobs:
       - name: Check source and generated line limits
         run: python3 scripts/check-file-lines.py
 
+      - name: Banned leaked secret substrings
+        run: python3 scripts/check-leaked-secret-strings.py
+
+      - name: MainLayout nav i18n (no raw CJK labels)
+        run: python3 scripts/check-mainlayout-nav-i18n.py
+
   backend:
     name: Backend (Go test)
     runs-on: ubuntu-latest
@@ -109,3 +115,28 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  strategy-service:
+    name: Strategy service (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: strategy-service
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: strategy-service/requirements.txt
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: compileall
+        run: python -m compileall -q app
+
+      - name: pytest
+        run: pytest -q

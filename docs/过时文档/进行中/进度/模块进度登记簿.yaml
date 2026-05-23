@@ -1,0 +1,97 @@
+# 项目模块进度登记簿（P0：仓库内事实来源）
+# schema 与更新约定见同目录 说明.md
+# percent 为对「当前里程碑」的共识估计，合入前请自检与 summary 一致
+
+version: 1
+updated_at: "2026-05-06"
+# 全局「文档目标完成度」无单一 percent，定性摘要见 docs/新成员一站式导读.md §2～§3
+modules:
+  - module_id: docs-and-onboarding
+    name: 文档体系与上手
+    owner: ""
+    status: in_progress
+    percent: 82
+    summary: 已完成/未完成/进行中三目录物理分区；开发计划与文档地图；UX/工程化落地计划（WP）；**已完成/项目用户体验与工程化专项收口状态** 对照专项 §11；WP1.5/WP1.6 与 ops 链已齐；**WP3.3** `usePageQuery` 说明已链入进行中；专项设计内技术债改为跳转占位；待各业务模块补 owner 与专项复核日期
+    blockers: []
+    doc_refs:
+      - 新成员一站式导读.md
+      - 文档索引与维护状态.md
+      - 开发计划与文档地图.md
+      - 已完成/策略实验与评分专项设计.md
+      - 未完成/项目用户体验与工程化落地计划.md
+      - 进行中/进度/前端周期刷新存量与迁移计划.md
+      - 进行中/ops/功能开关与前后端对齐.md
+      - 已完成/项目用户体验与工程化专项收口状态.md
+      - 进行中/前端usePageQuery数据加载抽象.md
+      - 项目文档与进度管理体系.md
+      - 新成员三日上手指南.md
+      - 已完成/README.md
+      - 未完成/README.md
+      - 进行中/README.md
+
+  - module_id: frontend
+    name: 前端（Vite + Connect + 业务页）
+    owner: ""
+    status: in_progress
+    percent: 61
+    summary: 主路径页面与 Connect 客户端已运行；**WP3.3** **`usePageQuery`** 已覆盖策略域、市场状态识别/指标、管理后台多页、分析 Summary、AISettings、系统日志账户等（见 **进行中/前端usePageQuery数据加载抽象.md** §1）；**`AccountManagement`** 为例外；类型债与部分页面 any 仍多（见技术债清单）
+    blockers: []
+    doc_refs:
+      - 进行中/项目技术全景分析报告.md
+      - 技术债清单与治理状态.md
+      - 进行中/前端usePageQuery数据加载抽象.md
+      - 已完成/策略实验与评分专项设计.md
+
+  - module_id: backend
+    name: 后端 Go（Connect / 领域服务）
+    owner: ""
+    status: in_progress
+    percent: 60
+    summary: 核心 RPC 与 MT 集成持续演进；部分路径仍与文档「全量设计」有差距
+    blockers: []
+    doc_refs:
+      - 接口与数据流架构约定.md
+      - 进行中/domains/trading-core.md
+
+  - module_id: strategy-service
+    name: 策略服务（Python）
+    owner: ""
+    status: in_progress
+    percent: 58
+    summary: 沙箱与策略执行主路径可用；Compose 默认已去掉整容器 privileged（保留 NET_ADMIN+iptables 出站隔离，见 ops/strategy-service容器权限说明.md）；依赖版本升级仍待分批（见技术债）
+    blockers: []
+    doc_refs:
+      - 进行中/domains/strategy-lifecycle.md
+
+  - module_id: market-regime
+    name: 市场状态与内置指标
+    owner: ""
+    status: in_progress
+    percent: 45
+    summary: 规则版检测与内置特征已落地；训练/ML/自定义指标 Runtime 等见专项「延后」
+    blockers: []
+    doc_refs:
+      - 未完成/专项设计/未完成项/市场状态模型训练与集成专项设计.md
+      - 未完成/专项设计/市场指标体验与自定义指标资产设计.md
+
+  - module_id: debate-ai-jobs
+    name: 辩论与代码生成（含异步 Job / SSE）
+    owner: ""
+    status: in_progress
+    percent: 55
+    summary: 以专项设计与二期验收说明为纲；迭代中持续对齐网关与长连接
+    blockers: []
+    doc_refs:
+      - 进行中/辩论与代码生成异步任务设计.md
+      - 已完成/辩论与代码生成二期验收说明.md
+
+  - module_id: progress-product-ui
+    name: 产品内进度看板（Connect + SSE）
+    owner: ""
+    status: not_started
+    percent: 0
+    summary: 见项目文档与进度管理体系 P1+；实施前须单独立项与 proto 评审
+    blockers:
+      - 需与接口纲领统一设计，避免 REST/轮询方案
+    doc_refs:
+      - 项目文档与进度管理体系.md

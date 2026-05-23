@@ -10,6 +10,30 @@ export const PROVIDER_LINKS: Record<string, string> = {
   zhipu: 'https://open.bigmodel.cn/usercenter/apikeys',
 }
 
+/** Per-provider sensible defaults for timeout (seconds) and max_tokens.
+ *  These are used when creating a new provider draft or resetting config.
+ *  Values are based on each provider's documented limits and typical usage. */
+export interface ProviderDefaults {
+  timeout_seconds: number
+  max_tokens: number
+}
+export const PROVIDER_DEFAULTS: Record<string, ProviderDefaults> = {
+  // OpenAI: GPT-4o max output ~16k, but 4096 is a safe default
+  openai: { timeout_seconds: 60, max_tokens: 4096 },
+  // Anthropic: Claude models support up to 8192 output tokens
+  anthropic: { timeout_seconds: 90, max_tokens: 4096 },
+  // DeepSeek: max output 8192, but can be slower
+  deepseek: { timeout_seconds: 120, max_tokens: 4096 },
+  // Qwen (通义千问): max output varies by model, 4096 safe
+  qwen: { timeout_seconds: 60, max_tokens: 4096 },
+  // Moonshot (Kimi): supports long context, 4096 safe output
+  moonshot: { timeout_seconds: 60, max_tokens: 4096 },
+  // Zhipu (智谱 GLM): different models have different limits, 4096 safe
+  zhipu: { timeout_seconds: 60, max_tokens: 4096 },
+  // Custom OpenAI-compatible: conservative defaults
+  openai_compatible: { timeout_seconds: 60, max_tokens: 4096 },
+}
+
 export const ALL_PURPOSES = ['chat', 'embedding', 'summarizer', 'reasoning']
 
 export const OFFICIAL_PROVIDER_BASE_URLS: Record<string, string> = {

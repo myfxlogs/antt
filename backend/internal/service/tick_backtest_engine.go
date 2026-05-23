@@ -374,16 +374,16 @@ func (e *TickBacktestEngine) GetPositions(_ context.Context, _, _ uuid.UUID) ([]
 	out := make([]*PositionResponse, 0, len(e.positions))
 	for _, pos := range e.positions {
 		out = append(out, &PositionResponse{
-			Ticket:    pos.Ticket,
-			Symbol:    pos.Symbol,
-			Type:      pos.Type,
-			Volume:    pos.Volume,
-			OpenPrice: pos.OpenPrice,
-			StopLoss:  pos.StopLoss,
+			Ticket:     pos.Ticket,
+			Symbol:     pos.Symbol,
+			Type:       pos.Type,
+			Volume:     pos.Volume,
+			OpenPrice:  pos.OpenPrice,
+			StopLoss:   pos.StopLoss,
 			TakeProfit: pos.TakeProfit,
-			OpenTime:  pos.OpenTime.Format(time.RFC3339),
-			Comment:   pos.Comment,
-			Magic:     pos.Magic,
+			OpenTime:   pos.OpenTime.Format(time.RFC3339),
+			Comment:    pos.Comment,
+			Magic:      pos.Magic,
 		})
 	}
 	return out, nil

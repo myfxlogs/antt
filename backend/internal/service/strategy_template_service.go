@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -21,12 +22,33 @@ var (
 
 type StrategyTemplateService struct {
 	templateRepo *repository.StrategyTemplateRepository
+	python       *PythonStrategyService
 }
 
-func NewStrategyTemplateService(templateRepo *repository.StrategyTemplateRepository) *StrategyTemplateService {
+func NewStrategyTemplateService(templateRepo *repository.StrategyTemplateRepository, python *PythonStrategyService) *StrategyTemplateService {
 	return &StrategyTemplateService{
 		templateRepo: templateRepo,
+		python:       python,
 	}
+}
+
+func (s *StrategyTemplateService) refreshStrategyType(ctx context.Context, code string) string {
+	if s == nil || s.python == nil || strings.TrimSpace(code) == "" {
+		return ""
+	}
+	meta, err := s.python.ExtractStrategyMetadata(ctx, code)
+	if err != nil || meta == nil {
+		return ""
+	}
+	return strings.TrimSpace(meta.StrategyType)
+}
+
+// ApplyStrategyTypeFromCode refreshes tpl.StrategyType from Python metadata (best-effort).
+func (s *StrategyTemplateService) ApplyStrategyTypeFromCode(ctx context.Context, tpl *model.StrategyTemplate) {
+	if tpl == nil {
+		return
+	}
+	tpl.StrategyType = s.refreshStrategyType(ctx, tpl.Code)
 }
 
 func (s *StrategyTemplateService) CreateTemplate(ctx context.Context, userID uuid.UUID, name, description, code string, parameters []model.TemplateParameter, isPublic bool, tags []string) (*model.StrategyTemplate, error) {
@@ -48,6 +70,7 @@ func (s *StrategyTemplateService) CreateTemplate(ctx context.Context, userID uui
 			return nil, err
 		}
 	}
+	template.StrategyType = s.refreshStrategyType(ctx, code)
 
 	if err := s.templateRepo.Create(ctx, template); err != nil {
 		logger.Error("Failed to create template", zap.Error(err))
@@ -103,6 +126,7 @@ func (s *StrategyTemplateService) PublishDraft(ctx context.Context, userID, tplI
 	if tpl.Code == "" {
 		return nil, ErrTemplateCodeEmpty
 	}
+	tpl.StrategyType = s.refreshStrategyType(ctx, tpl.Code)
 	tpl.Status = model.StrategyTemplateStatusPublished
 	if err := s.templateRepo.Update(ctx, tpl); err != nil {
 		return nil, err
@@ -128,8 +152,8 @@ func (s *StrategyTemplateService) GetTemplate(ctx context.Context, templateID uu
 	return s.templateRepo.GetByID(ctx, templateID)
 }
 
-func (s *StrategyTemplateService) GetTemplatesByUser(ctx context.Context, userID uuid.UUID) ([]*model.StrategyTemplate, error) {
-	return s.templateRepo.GetByUserID(ctx, userID)
+func (s *StrategyTemplateService) GetTemplatesByUser(ctx context.Context, userID uuid.UUID, strategyType string) ([]*model.StrategyTemplate, error) {
+	return s.templateRepo.GetByUserID(ctx, userID, strategyType)
 }
 
 func (s *StrategyTemplateService) GetPublicTemplates(ctx context.Context, limit, offset int) ([]*model.StrategyTemplate, error) {

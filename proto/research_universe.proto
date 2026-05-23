@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package antrader;
+
+option go_package = "anttrader/gen/proto;antrader";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+// ── Universe spec ──
+message UniverseSpec {
+  string mode = 1;              // static | rule
+  repeated string symbols = 2;  // static explicit list
+  string rule = 3;              // DSL rule e.g. "FX major + XAUUSD"
+  string account_id = 4;
+}
+
+// ── Universe ──
+message ResearchUniverse {
+  string id = 1;
+  string name = 2;
+  string owner_id = 3;
+  UniverseSpec spec = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+// ── CRUD ──
+message CreateUniverseRequest {
+  string name = 1;
+  UniverseSpec spec = 2;
+}
+message CreateUniverseResponse {
+  ResearchUniverse universe = 1;
+}
+
+message UpdateUniverseRequest {
+  string universe_id = 1;
+  optional string name = 2;
+  optional UniverseSpec spec = 3;
+}
+message UpdateUniverseResponse {
+  ResearchUniverse universe = 1;
+}
+
+message DeleteUniverseRequest {
+  string universe_id = 1;
+}
+message DeleteUniverseResponse {}
+
+message ListUniversesRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+message ListUniversesResponse {
+  repeated ResearchUniverse universes = 1;
+}
+
+message GetUniverseRequest {
+  string universe_id = 1;
+}
+message GetUniverseResponse {
+  ResearchUniverse universe = 1;
+}
+
+// ── Resolve returns the concrete symbol list at call time ──
+message ResolveUniverseRequest {
+  string universe_id = 1;
+}
+message ResolveUniverseResponse {
+  repeated string symbols = 1;
+}
+
+// ── Service ──
+service ResearchUniverseService {
+  rpc CreateUniverse(CreateUniverseRequest) returns (CreateUniverseResponse);
+  rpc UpdateUniverse(UpdateUniverseRequest) returns (UpdateUniverseResponse);
+  rpc DeleteUniverse(DeleteUniverseRequest) returns (DeleteUniverseResponse);
+  rpc ListUniverses(ListUniversesRequest) returns (ListUniversesResponse);
+  rpc GetUniverse(GetUniverseRequest) returns (GetUniverseResponse);
+  rpc ResolveUniverse(ResolveUniverseRequest) returns (ResolveUniverseResponse);
+}

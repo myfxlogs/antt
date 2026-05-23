@@ -73,11 +73,11 @@ func (s *TradingService) OrderSend(ctx context.Context, req *connect.Request[v1.
 		resp.Retcode = 1
 		resp.Message = errMessage
 		resp.RiskError = toProtoRiskError(riskErr, map[string]interface{}{
-			"request_id": requestID,
-			"account_id": req.Msg.AccountId,
-			"symbol":     req.Msg.Symbol,
-			"order_type": req.Msg.Type,
-			"volume":     req.Msg.Volume,
+			"request_id":     requestID,
+			"account_id":     req.Msg.AccountId,
+			"symbol":         req.Msg.Symbol,
+			"order_type":     req.Msg.Type,
+			"volume":         req.Msg.Volume,
 			"trigger_source": service.TradeTriggerSourceFromContext(ctx),
 		})
 		if isRisk {
@@ -183,9 +183,9 @@ func (s *TradingService) OrderModify(ctx context.Context, req *connect.Request[v
 		resp.Retcode = 1
 		resp.Message = errMessage
 		resp.RiskError = toProtoRiskError(riskErr, map[string]interface{}{
-			"request_id": requestID,
-			"account_id": req.Msg.AccountId,
-			"ticket":     req.Msg.Ticket,
+			"request_id":     requestID,
+			"account_id":     req.Msg.AccountId,
+			"ticket":         req.Msg.Ticket,
 			"trigger_source": service.TradeTriggerSourceFromContext(ctx),
 		})
 		if isRisk {
@@ -280,11 +280,11 @@ func (s *TradingService) OrderClose(ctx context.Context, req *connect.Request[v1
 		resp.Retcode = 1
 		resp.Message = errMessage
 		resp.RiskError = toProtoRiskError(riskErr, map[string]interface{}{
-			"request_id": requestID,
-			"account_id": req.Msg.AccountId,
-			"ticket":     req.Msg.Ticket,
-			"volume":     req.Msg.Volume,
-			"close_reason": req.Msg.CloseReason,
+			"request_id":     requestID,
+			"account_id":     req.Msg.AccountId,
+			"ticket":         req.Msg.Ticket,
+			"volume":         req.Msg.Volume,
+			"close_reason":   req.Msg.CloseReason,
 			"trigger_source": service.TradeTriggerSourceFromContext(ctx),
 		})
 		if isRisk {
@@ -376,15 +376,15 @@ func (s *TradingService) logTradeRiskValidation(
 		log.ErrorMessage = riskMessage
 	}
 	log.NewValue = map[string]interface{}{
-		"request_id": requestID,
-		"account_id": accountID,
-		"action":     action,
-		"result":     result,
-		"risk_code":  riskCode,
-		"message":    riskMessage,
-		"symbol":     symbol,
-		"order_type": orderType,
-		"volume":     volume,
+		"request_id":     requestID,
+		"account_id":     accountID,
+		"action":         action,
+		"result":         result,
+		"risk_code":      riskCode,
+		"message":        riskMessage,
+		"symbol":         symbol,
+		"order_type":     orderType,
+		"volume":         volume,
 		"trigger_source": service.TradeTriggerSourceFromContext(ctx),
 	}
 	logCtx := ctx
@@ -407,10 +407,10 @@ func toProtoRiskError(riskErr *service.RiskError, contextMap map[string]interfac
 		}
 	}
 	return &v1.RiskError{
-		Code:       string(riskErr.Code),
-		Reason:     riskErr.Reason,
+		Code:        string(riskErr.Code),
+		Reason:      riskErr.Reason,
 		UserMessage: riskErr.UserMessage,
-		Retryable:  riskErr.Retryable,
+		Retryable:   riskErr.Retryable,
 		ContextJson: ctxJSON,
 	}
 }
